@@ -6,7 +6,21 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.5';
+const BUILD = '2026.11.29.6';
+
+/* Organization pass (build 2026.11.29.6) — Steven's order: "Every
+   thing is organized by the type and subtype." Every live film's
+   types were re-filed from its OWN source record (Eporner keywords
+   by ID; RedTube's full search-API tag lists by ID — the by-ID
+   endpoint returns only a subset of tags, proven the same day).
+   Films gained every type + sub-shelf their metadata verifies under
+   the house's own definitions; 46 sub-shelf filings whose records
+   carry zero evidence for the pairing (45 of them mainstream films
+   merged onto Trans & Couples by loose hunt merges) were removed as
+   settled filing errors. Nothing was added to or taken from the
+   shelves: 1,277 live / 214 deck before and after. The full
+   per-film evidence log is organization-2026-11-29.json beside this
+   house's design files. */
 
 const SETTINGS = {
   houseName: 'The Velvet Reel',

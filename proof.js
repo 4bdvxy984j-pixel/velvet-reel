@@ -91,6 +91,40 @@ async function main() {
   t('classics: the unproven Deep Throat print waits in the deck, flagged for the keeper',
     Object.values(store.state.videos).some(v => v.status === 'deck' && v.title === 'Deep Throat' && typeof v.keeperNote === 'string' && v.keeperNote.length > 10));
 
+
+  /* organization pass (build 2026.11.29.6): every live film filed
+     by type + subtype from its own source record. The counts below
+     are the organized house, asserted at boot; the per-film evidence
+     lives in organization-2026-11-29.json. */
+  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 37, 'classics-80s': 28, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 112, 'feet-in-heels': 29, 'foot-fetish': 257, 'foot-worship': 131, 'full-features': 50, 'golden-age-70s': 18, 'happy-ending-massage': 74, 'lesbian': 261, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 42, 'massage': 143, 'massage-pov': 28, 'milf': 445, 'milf-and-women': 81, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 28, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 50, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 136, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 224, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
+  const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
+  t('org: every shelf + sub-shelf carries its organized count',
+    Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
+  t('org: total filings across the house', Object.keys(ORG_COUNTS).reduce((a, s) => a + ORG_COUNTS[s], 0) ===
+    orgLive.reduce((a, v) => a + v.types.length, 0));
+  t('org: every filing names a roster shelf, no duplicates, no film left unfiled',
+    orgLive.every(v => v.types.length >= 1 && new Set(v.types).size === v.types.length &&
+      v.types.every(s => store.state.roster.some(r => r.slug === s))));
+  t('org: a classic cross-shelves by its own record — Debbie Does Dallas also stands on Threesomes',
+    (() => { const d = orgLive.find(v => /debbie does dallas/i.test(v.title) && v.types.includes('old-classics')); return !!d && d.types.includes('threesomes'); })());
+  t('org: MILF & Women filled honestly from the records (was empty)',
+    orgLive.filter(v => v.types.includes('milf-and-women')).length === 81);
+  t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
+    orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
+  t('org: only two documented unsettled sub-without-parent filings remain',
+    orgLive.filter(v => v.types.some(s => { const r = store.state.roster.find(x => x.slug === s); return r && r.parent && !v.types.includes(r.parent); }))
+      .map(v => v.title).sort().join('|') ===
+      ['ASMR Lady Demitrescu sucking two Big Cocks', 'Petite Latina Fucked'].sort().join('|'));
+  t('org: collections assigned only where the record names her',
+    (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
+    (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
+  r = await req(anon, 'GET', '/type/threesomes');
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('224 approved films'));
+  r = await req(anon, 'GET', '/type/foot-fetish');
+  t('org: Foot Fetish page prints its organized count', r.text.includes('257 approved films'));
+  r = await req(anon, 'GET', '/type/creampie');
+  t('org: Creampie page prints its organized count', r.text.includes('242 approved films'));
+
   /* membership is free + auth */
   r = await req(mem, 'POST', '/age/enter');
   r = await req(mem, 'POST', '/join', { name: 'Proof Member', email: 'proof@example.com', password: 'proofpass1' });
