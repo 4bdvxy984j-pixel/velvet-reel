@@ -6,7 +6,21 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.10';
+const BUILD = '2026.11.29.11';
+
+/* Build 2026.11.29.11 — Steven's standing order: "Make every
+   collection tap to open." Build .10 made the collection pill a
+   link, but to a fragment inside the collection's shelf page —
+   on the keeper's phone the jump landed mid-page among
+   late-loading thumbnails and was lost, and he reported it still
+   did not open. Now every performer collection stands on its OWN
+   page (/collection/<slug>: its name, its true count, its films,
+   the same chrome and cards), and every pill, button, chip and
+   search result that names a collection — film cards, watch
+   pages, search, the models page, profile chips — opens that
+   page. No fragment hrefs remain anywhere. The collection
+   sections inside the shelf pages stay as they were, for
+   browsing within the shelf. */
 
 /* Build 2026.11.29.10 — Steven's orders of 2026-11-29: (1) "Find
    rare and nice feet and creampie videos and make sure everything

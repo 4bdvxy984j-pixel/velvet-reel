@@ -351,11 +351,12 @@ function tile(v, m) {
   const hunt = v.collection && (S().performerHunts || []).find(h => h.collection === v.collection);
   /* tap-to-open collections (build 2026.11.29.10, Steven's order:
      "Make every collection tap to open from now on") — the gold
-     collection pill on every film card is a real link to the
-     collection's standing place on its shelf, the same route the
-     watch page and profile chips already use. Same pill, same
-     look; it simply works now. */
-  if (hunt) badges.push('<a class="pill" href="/type/' + hunt.typeSlug + '#collection-' + hunt.collection + '" style="border-color:var(--brass);color:var(--brass2)" title="Open the ' + esc(hunt.label) + ' Collection">★ ' + esc(hunt.label) + ' Collection</a>');
+     collection pill on every film card is a real link, same pill,
+     same look; it simply works now. Build 2026.11.29.11: the pill
+     opens the collection's OWN page (/collection/<slug>) — a
+     fragment jump into a giant shelf page was not opening, and
+     the keeper said so on his phone. */
+  if (hunt) badges.push('<a class="pill" href="/collection/' + hunt.collection + '" style="border-color:var(--brass);color:var(--brass2)" title="Open the ' + esc(hunt.label) + ' Collection">★ ' + esc(hunt.label) + ' Collection</a>');
   if (v.badges && v.badges.fullscreen) badges.push('<span class="pill">Fullscreen</span>');
   if (v.badges && v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
   if (v.badges && v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
@@ -481,6 +482,33 @@ function typePage(req, slug) {
   return layout(req, r.name, body + CLIENT_JS);
 }
 
+/* Dedicated collection pages (build 2026.11.29.11) — every
+   performer collection stands on its own page at
+   /collection/<slug>, so a tap on any collection pill anywhere
+   in the house OPENS the collection: its name, its true count,
+   its films. (Build .10 pointed the pills at a fragment inside
+   the shelf page; on a phone the jump was lost among late-loading
+   thumbnails, and the keeper reported it still did not open.) */
+function collectionPage(req, slug) {
+  const h = huntOf(slug);
+  if (!h) return null;
+  const m = member(req);
+  const vids = liveVideos().filter(v => v.collection === slug);
+  const colFav = isFavCollection(m, slug);
+  let body = '<h1>★ The ' + esc(h.label) + ' Collection' + (colFav ? ' ' + FAV_PILL : '') + '</h1>' +
+    '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' in this collection.</p>' +
+    '<p class="small">Part of the <a href="/type/' + h.typeSlug + '">' + esc(typeName(h.typeSlug)) + '</a> shelf — every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper.</p>' +
+    (m ? '<form class="inline" method="POST" action="/favcol/' + slug + '"><button class="btn small' + (colFav ? ' faved' : ' brass') + '" type="submit">' + (colFav ? '★ Favorited — tap to remove' : '★ Favorite this collection') + '</button></form>' +
+      (colFav ? '<p class="small">One of your favorite collections: its new arrivals surface in your favorites rail, and the Scout gives it a bigger share of its daily hunt.</p>' : '<p class="small">Favorite a collection and its new arrivals surface on your home page — and the Scout hunts it harder, every day.</p>')
+      : '<p class="small"><a href="/join">Join free</a> to favorite this collection — its new arrivals will surface on your home page, and the Scout will hunt it harder for you.</p>');
+  if (!vids.length) {
+    body += '<div class="card">Nothing approved in this collection yet — the Scout is hunting.</div>';
+  } else {
+    body += '<div class="grid" style="margin-top:18px">' + vids.map(v => tile(v, m)).join('') + '</div>';
+  }
+  return layout(req, 'The ' + h.label + ' Collection', body + CLIENT_JS);
+}
+
 function watchPage(req, id) {
   const v = S().videos[id];
   if (!v || v.status !== 'live') return null;
@@ -512,7 +540,7 @@ function watchPage(req, id) {
     '</div>' +
     '<div class="row" style="margin-top:12px"><span class="small">On the shelves:</span>' +
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
-    (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/type/' + huntOf(v.collection).typeSlug + '#collection-' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
+    (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
@@ -596,7 +624,7 @@ function runSearch(q) {
     if ((nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) || (labelN && (labelN === qNorm || qNorm.includes(labelN)))) score = 100;
     else if (tokens.some(t => t.length >= 3 && (nameN + ' ' + labelN).split(' ').some(w => w.startsWith(t) || w.includes(t)))) score = 70;
     if (score) {
-      shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/type/' + h.typeSlug + '#collection-' + h.collection, score, collection: h.collection });
+      shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/collection/' + h.collection, score, collection: h.collection });
     }
   }
   /* classic models resolve to their profiles, by the same name
@@ -665,7 +693,7 @@ function searchPage(req, q) {
     body += '<div class="card"><h3 style="margin-top:0">Nothing on the shelves matches \u201C' + esc(query) + '\u201D yet</h3>' +
       '<p class="lede">The Scout hunts every day and the keeper approves the best of what it finds — a shelf for those words may still be coming. Meanwhile, try the nearest shelves:</p>' +
       '<div class="chips">' + top.map(x => '<a class="btn small' + (isFavType(m, x.r.slug) ? ' faved' : '') + '" href="/type/' + x.r.slug + '">' + (isFavType(m, x.r.slug) ? '★ ' : '') + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
-      perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') +
+      perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/collection/' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') +
       classicModels().slice(0, 6).map(x => '<a class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" href="/model/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + ' (' + x.count + ')</a>').join('') + '</div></div>';
   } else if (!films.length) {
     body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
@@ -802,12 +830,12 @@ function profilePage(req) {
   if (hasFavoriteTypes(m)) {
     body += '<div class="tastechips">' +
       favTypeSlugs(m).map(slug => '<a class="chip" href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a>').join('') +
-      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
       '</div>' +
       '<div class="card" style="margin-top:0">' +
       favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
-      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + slug + '">★ ' + esc(x.name) + ' — Classic Model</a><form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
       '</div>';
   } else {
@@ -956,6 +984,10 @@ const server = http.createServer(async (req, res) => {
     if ((m = path.match(/^\/type\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = typePage(req, m[1]);
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such shelf</h1>'));
+    }
+    if ((m = path.match(/^\/collection\/([a-z0-9-]+)$/)) && req.method === 'GET') {
+      const p = collectionPage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such collection</h1>'));
     }
     if ((m = path.match(/^\/watch\/([a-z0-9]+)$/)) && req.method === 'GET') {
       const p = watchPage(req, m[1]);

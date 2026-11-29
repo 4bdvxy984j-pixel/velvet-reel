@@ -762,40 +762,75 @@ async function main() {
   vault.setFetcher(null); vault._reset();
   store.state.members = admSavedMembers; store.state.memberByEmail = admSavedByEmail; store.saveNow();
 
-  /* tap-to-open collections (build 2026.11.29.10) — Steven's order:
-     "Make every collection tap to open from now on." The gold
-     collection pill on every film card (the shared tile renderer:
-     shelves, feeds, search, rails) is a real anchor to the
-     collection's standing route — the same /type/<shelf>#collection-
-     <slug> the watch page and profile chips already use — and every
-     collection section itself opens with its films. */
+  /* tap-to-open collections (build 2026.11.29.11) — Steven's
+     standing order: "Make every collection tap to open." Every
+     performer collection now stands on its OWN page at
+     /collection/<slug> (name, true count, exactly its films), and
+     every pill, button, chip and search result that names a
+     collection opens that page. Build .10 pointed the pills at a
+     #collection- fragment inside the shelf page and the jump was
+     lost on the keeper's phone — so no fragment href may remain
+     on any rendered surface. */
   const colHunts = (store.state.performerHunts || []).filter(h => h.status === 'active');
   t('collections: the house carries its five performer collections',
     ['lisa-ann', 'brandi-love', 'cory-chase', 'alexis-fawx', 'danger'].every(c => colHunts.some(h => h.collection === c)));
+  const colSurfaces = [];
   for (const h of colHunts) {
-    const film = Object.values(store.state.videos).find(v => v.status === 'live' && v.collection === h.collection);
-    if (!film) continue; // a hunt with nothing live yet (the deck's own test hunt) has no card to tap
+    const expected = Object.values(store.state.videos).filter(v => v.status === 'live' && v.collection === h.collection);
+    r = await req(anon, 'GET', '/collection/' + h.collection);
+    colSurfaces.push(r.text);
+    const pageIds = [...new Set([...r.text.matchAll(/\/watch\/([a-z0-9]+)/g)].map(x => x[1]))];
+    t('collections: the ' + h.label + ' collection has its own page, named and counted true',
+      r.status === 200 && r.text.includes('<h1>★ The ' + escHtml(h.label) + ' Collection') &&
+      r.text.includes(expected.length + ' approved film'));
+    t('collections: the ' + h.label + ' page carries exactly its ' + expected.length + ' films, no more, no fewer',
+      pageIds.length === expected.length && expected.every(v => pageIds.includes(v.id)));
     r = await req(anon, 'GET', '/type/' + h.typeSlug);
-    t('collections: the ' + h.label + ' collection page opens with its films',
-      r.status === 200 && r.text.includes('id="collection-' + h.collection + '"') && !!film && r.text.includes(escHtml(film.title)));
-    t('collections: a ' + h.label + ' film card pill is an anchor to the collection, not a span',
-      r.text.includes('<a class="pill" href="/type/' + h.typeSlug + '#collection-' + h.collection + '"') &&
-      !r.text.includes('<span class="pill" style="border-color:var(--brass);color:var(--brass2)">★ ' + escHtml(h.label) + ' Collection</span>'));
+    colSurfaces.push(r.text);
+    /* the in-shelf section and the card pill stand on the shelf page
+       only when the collection's films actually stand on that shelf
+       (the deck's own test hunt files its film under another type) */
+    if (expected.some(v => v.types.includes(h.typeSlug))) {
+      t('collections: the ' + h.label + ' section still stands inside its shelf page for browsing',
+        r.status === 200 && r.text.includes('id="collection-' + h.collection + '"'));
+      t('collections: a ' + h.label + ' film card pill is an anchor to the collection page, not a span',
+        r.text.includes('<a class="pill" href="/collection/' + h.collection + '"') &&
+        !r.text.includes('<span class="pill" style="border-color:var(--brass);color:var(--brass2)">★ ' + escHtml(h.label) + ' Collection</span>'));
+    }
+    const film = expected[0];
     if (film) {
       r = await req(anon, 'GET', '/watch/' + film.id);
-      t('collections: the watch page links the ' + h.label + ' collection by its standing route',
-        r.text.includes('href="/type/' + h.typeSlug + '#collection-' + h.collection + '"'));
+      colSurfaces.push(r.text);
+      t('collections: the watch page opens the ' + h.label + ' collection page',
+        r.text.includes('href="/collection/' + h.collection + '"'));
     }
   }
+  r = await req(anon, 'GET', '/collection/no-such-collection');
+  t('collections: an unknown collection slug 404s', r.status === 404);
   const chaseFilm = Object.values(store.state.videos).find(v => v.status === 'live' && v.collection === 'cory-chase');
   r = await req(anon, 'GET', '/search?q=' + encodeURIComponent('Cory Chase'));
+  colSurfaces.push(r.text);
   t('collections: search results carry the tappable collection pill too',
-    !!chaseFilm && r.text.includes('<a class="pill" href="/type/milf#collection-cory-chase"'));
+    !!chaseFilm && r.text.includes('<a class="pill" href="/collection/cory-chase"'));
+  t('collections: the search matchcard for a collection opens its page',
+    r.text.includes('<a class="matchcard" href="/collection/cory-chase">'));
+  r = await req(anon, 'GET', '/search?q=' + encodeURIComponent('zzzzqqq'));
+  colSurfaces.push(r.text);
+  t('collections: the search fallback performer buttons open collection pages',
+    colHunts.every(h => r.text.includes('href="/collection/' + h.collection + '">★ ' + escHtml(h.label) + ' Collection</a>')));
+  r = await req(anon, 'GET', '/');
+  colSurfaces.push(r.text);
+  r = await req(anon, 'GET', '/models');
+  colSurfaces.push(r.text);
+  r = await req(mem, 'GET', '/profile');
+  colSurfaces.push(r.text);
+  t('collections: no #collection- fragment href survives on any rendered surface',
+    colSurfaces.every(x => !x.includes('#collection-')));
 
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.10', seed.BUILD === '2026.11.29.10');
+  t('profile8: build is 2026.11.29.11', seed.BUILD === '2026.11.29.11');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -811,7 +846,7 @@ async function main() {
   t('profile8: privacy line stands on the page', r.text.includes('Your profile is yours alone — no other member can see it.'));
   t('profile8: the name form posts to /profile/name', r.text.includes('action="/profile/name"'));
   t('profile8: Your Taste chips link the member\u2019s own shelves + collections',
-    r.text.includes('<a class="chip" href="/type/milf">★ MILF</a>') && r.text.includes('<a class="chip" href="/type/foot-fetish#collection-danger">'));
+    r.text.includes('<a class="chip" href="/type/milf">★ MILF</a>') && r.text.includes('<a class="chip" href="/collection/danger">'));
   t('profile8: New in Your Favorites stands on the profile', r.text.includes('New in your favorites'));
   t('profile8: member key card intact', r.text.includes('Your member key (recovery)') && r.text.includes(memberRec.memberKey));
 
