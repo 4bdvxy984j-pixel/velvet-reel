@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.8';
+const BUILD = '2026.11.29.9';
 
 /* Member profiles (build 2026.11.29.8) — Steven's order of
    2026-11-29: "Fix it where people have their own profile and
@@ -110,6 +110,7 @@ const ROSTER = [
 const SUBS = [
   ['solo-feet', 'Solo Feet', 'foot-fetish'], ['feet-in-heels', 'Feet in Heels', 'foot-fetish'],
   ['foot-worship', 'Foot Worship', 'foot-fetish'], ['feet-and-men', 'Feet & Men', 'foot-fetish'],
+  ['rare-finds', 'Rare Finds', 'foot-fetish'],
   ['milf-solo', 'MILF Solo', 'milf'], ['milf-creampie', 'MILF Creampie', 'milf'],
   ['milf-pov', 'MILF POV', 'milf'], ['milf-and-women', 'MILF & Women', 'milf'],
   ['creampie-pov', 'Creampie POV', 'creampie'], ['creampie-couples', 'Creampie Couples', 'creampie'],
@@ -130,6 +131,15 @@ const SUBS = [
   ['pov-milf', 'POV with MILFs', 'pov'], ['pov-feet', 'POV Feet', 'pov']
 ];
 for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'active', parent });
+
+/* Rare Finds (build 2026.11.29.9, Steven's order: "rare foot movies
+   and videos that are very nice but hard to find") — a sub-shelf of
+   Foot Fetish where a film stands only when its own source record
+   proves it hard to find (a full-length feature, a scarce title, an
+   old or low-circulation print) AND it cleared the Scout's highest
+   band. The standard is printed on the shelf, not just claimed. */
+const RARE_FINDS_REC = ROSTER.find(r => r.slug === 'rare-finds');
+if (RARE_FINDS_REC) RARE_FINDS_REC.intro = 'The hardest foot films in the house to find. A film stands here only when its own record proves it rare — a full-length feature, a title barely carried anywhere, an old or low-circulation print — and it cleared the Scout\u2019s highest band. Nothing is here on a nickname; the evidence is in each film\u2019s record.';
 
 /* Performer hunts — Steven's orders, 2026-11-29:
    (1) "Add a lot of the foot videos by the last name Danger" — CONFIRMED

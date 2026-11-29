@@ -331,7 +331,7 @@ function layout(req, title, body, opts) {
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     '</div></body></html>';
 }
 
@@ -382,6 +382,18 @@ function newTodayRail(m, live) {
   return '<h2>Latest arrivals <span class="small">landed ' + last + ' — nothing new yet today; the Scout\u2019s finds wait in the Keeper\u2019s deck</span></h2><div class="grid">' + recent.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
 }
 
+/* Ember's door (build 2026.11.29.9, Steven's order: "Tie ember into
+   this good place for it") — a card HIGH on the Reel's home page,
+   directly under the New Today rail, before every shelf (Steven's
+   correction, 2026-11-29: "Don't put it on the end of the page
+   make it easier to see"). One direction only: the card
+   links to Ember's own public door, where Ember's own age gate
+   stands; the copy claims nothing about Ember beyond what it is. */
+const EMBER_CARD = '<div class="card" style="border-color:var(--brass);background:radial-gradient(620px 240px at 50% 0%,rgba(232,201,135,.14),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))">' +
+  '<h3 style="margin-top:0;font-size:22px">Ember</h3>' +
+  '<p class="lede" style="margin-bottom:14px">The candlelit dating house — where adults meet, from the same keeper.</p>' +
+  '<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a></div>';
+
 function homePage(req) {
   const m = member(req);
   const live = liveVideos();
@@ -390,6 +402,7 @@ function homePage(req) {
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
   body += newTodayRail(m, live);
+  body += EMBER_CARD;
   if (!live.length) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';

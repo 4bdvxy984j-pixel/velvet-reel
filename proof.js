@@ -71,8 +71,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1294 live / 214 deck (1277/214 at .6 + the keeper-approved Deep Throat print pinned live + the Taboo batch: 16 shelved live, 1 staged)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1294 &&
+  t('catalog counts: 1297 live / 214 deck (1294/214 at .8 + the rare-feet batch: 3 shelved live on Rare Finds)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1297 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 214);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -111,7 +111,7 @@ async function main() {
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 51, 'classics-80s': 41, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 112, 'feet-in-heels': 29, 'foot-fetish': 257, 'foot-worship': 131, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 263, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 43, 'massage': 143, 'massage-pov': 28, 'milf': 459, 'milf-and-women': 83, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 28, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 136, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 229, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
+  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 51, 'classics-80s': 41, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 113, 'feet-in-heels': 29, 'foot-fetish': 260, 'foot-worship': 134, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 265, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 44, 'massage': 143, 'massage-pov': 28, 'milf': 461, 'milf-and-women': 84, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 137, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 230, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37, 'rare-finds': 3 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -122,8 +122,8 @@ async function main() {
       v.types.every(s => store.state.roster.some(r => r.slug === s))));
   t('org: a classic cross-shelves by its own record — Debbie Does Dallas also stands on Threesomes',
     (() => { const d = orgLive.find(v => /debbie does dallas/i.test(v.title) && v.types.includes('old-classics')); return !!d && d.types.includes('threesomes'); })());
-  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics cross-shelved by their own records at .7)',
-    orgLive.filter(v => v.types.includes('milf-and-women')).length === 83);
+  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics at .7, +1 rare find at .9, each by its own record)',
+    orgLive.filter(v => v.types.includes('milf-and-women')).length === 84);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
   t('org: only two documented unsettled sub-without-parent filings remain',
@@ -134,11 +134,41 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('229 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('230 approved films'));
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('257 approved films'));
+  t('org: Foot Fetish page prints its organized count', r.text.includes('260 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
   t('org: Creampie page prints its organized count', r.text.includes('242 approved films'));
+
+  /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
+     A film stands on Rare Finds only when its own source record
+     proved it hard to find (here: a full-length foot feature with a
+     title barely carried on either source) AND it cleared the
+     Scout's highest band. The hunt scanned 2,437 unique candidates
+     and gated the 1,599 that carried a rarity signal; the evidence
+     per film lives in rare-feet-2026-11-29.json. Asserted at boot. */
+  t('rare: roster carries Rare Finds as a sub-shelf of Foot Fetish, its standard printed',
+    (() => { const rr = store.state.roster.find(x => x.slug === 'rare-finds'); return !!rr && rr.parent === 'foot-fetish' && !!rr.intro && rr.intro.includes('hardest foot films'); })());
+  const rareBoot = orgLive.filter(v => v.types.includes('rare-finds'));
+  t('rare: exactly the 3 measured finds stand live', rareBoot.length === 3);
+  t('rare: every find also stands on Foot Fetish, in the highest band, a full feature, landed today',
+    rareBoot.every(v => v.types.includes('foot-fetish') && v.band === 'elite' && v.durationSec >= 1800 && v.landedDate === store.todayKey()));
+  r = await req(anon, 'GET', '/type/rare-finds');
+  t('rare: the sub-shelf page renders its true count and a find',
+    r.text.includes('Rare Finds') && r.text.includes('3 approved films') && r.text.includes('Sara Luvv - Luvv to Tease'));
+  r = await req(anon, 'GET', '/type/foot-fetish');
+  t('rare: a find renders on the Foot Fetish shelf too', r.text.includes('Luvv to Tease'));
+
+  /* ember door (build 2026.11.29.9): the door card on the home page
+     and the sister-house line in the footer. The card links to
+     Ember's own public door and claims nothing beyond what Ember
+     is; the catalog totals asserted above are untouched by it. */
+  r = await req(anon, 'GET', '/');
+  t('ember: the door card renders on the home page with the exact line and Ember\u2019s own door',
+    r.text.includes('The candlelit dating house \u2014 where adults meet, from the same keeper.') &&
+    r.text.includes('<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a>'));
+  t('ember: the footer carries the sister-house line',
+    r.text.includes('Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a>'));
 
   /* membership is free + auth */
   r = await req(mem, 'POST', '/age/enter');
@@ -618,7 +648,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.8', seed.BUILD === '2026.11.29.8');
+  t('profile8: build is 2026.11.29.9', seed.BUILD === '2026.11.29.9');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));

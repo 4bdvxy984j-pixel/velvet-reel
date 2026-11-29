@@ -93,7 +93,15 @@ const TYPE_QUERIES = {
   'pov-blowjob':  { queries: [{ search: 'pov blowjob' }], epornerTerms: ['pov blowjob'], requireGroups: [['pov'], ['blowjob', 'bj', 'sucking']] },
   'pov-creampie': { queries: [{ search: 'pov creampie' }], epornerTerms: ['pov creampie'], requireGroups: [['pov'], ['creampie']] },
   'pov-milf':     { queries: [{ search: 'pov milf' }], epornerTerms: ['pov milf'], requireGroups: [['pov'], ['milf', 'mom', 'mature']] },
-  'pov-feet':     { queries: [{ search: 'pov footjob' }, { search: 'pov feet' }], epornerTerms: ['pov footjob'], requireGroups: [['pov'], ['foot', 'feet', 'footjob']] }
+  'pov-feet':     { queries: [{ search: 'pov footjob' }, { search: 'pov feet' }], epornerTerms: ['pov footjob'], requireGroups: [['pov'], ['foot', 'feet', 'footjob']] },
+
+  /* Rare Finds (build 2026.11.29.9): future rounds hunt the same
+     ground the first batch came from — full foot features and
+     vintage/retro foot prints. A survivor still lands in the deck;
+     the Rare Finds standard (record-proven rarity + the highest
+     band) is the keeper's to apply, exactly as the first batch was
+     measured. */
+  'rare-finds':   { queries: [{ search: 'foot fetish full movie' }, { search: 'vintage foot fetish' }, { search: 'classic foot fetish' }], epornerTerms: ['foot fetish full movie', 'vintage feet'], keywords: ['foot', 'feet', 'toes', 'soles'] }
 };
 
 const SPAM_PATTERNS = [
