@@ -40,7 +40,9 @@
   "status": "live",
   "at": "2026-11-29T11:09:52.252Z",
   "landedDate": "2026-11-29",
-  "year": 1980
+  "year": 1980,
+  "series": "taboo",
+  "installment": 1
  },
  {
   "id": "v80fadb7741ac50",
@@ -88,7 +90,9 @@
   "status": "live",
   "at": "2026-11-29T11:09:52.252Z",
   "landedDate": "2026-11-29",
-  "year": 1982
+  "year": 1982,
+  "series": "taboo",
+  "installment": 2
  },
  {
   "id": "v46f83a71d5e4bf",
@@ -820,6 +824,8 @@
   "status": "deck",
   "at": "2026-11-29T11:09:52.252Z",
   "keeperNote": "Taboo sequel print: passed every gate with era proof, but the source record names no cast, so the mid-80s cast check could not be run from the record itself. Shelve only on the keeper’s judgment.",
-  "year": 1990
+  "year": 1990,
+  "series": "taboo",
+  "installment": 3
  }
 ]

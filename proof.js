@@ -76,9 +76,9 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1310 live / 214 deck (1297/214 at .9 + the .10 hunt batch: 13 shelved live — 7 feet, 6 creampie)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1310 &&
-    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 214);
+  t('catalog counts: 1532 live / 449 deck (1310/214 at .11 + the .12 model-and-series hunt batch: 457 records — 221 model films shelved, 232 staged, Emmanuelle shelved as a classic, the Pirates prints staged)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1532 &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 449);
 
   /* old classics catalog, asserted at boot before any deck action
      moves records (build 2026.11.29.4) */
@@ -87,7 +87,7 @@ async function main() {
   t('classics: four sub-shelves ride under it',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => store.state.roster.some(x => x.slug === s && x.parent === 'old-classics')));
   const classicsBoot = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics'));
-  t('classics: 67 stand live (the keeper-ordered 50 + his Deep Throat approval + the 16 Taboo-batch films)', classicsBoot.length === 67);
+  t('classics: 68 stand live (the 67 of build .11 + Emmanuelle (1974), found by the .12 series hunt and shelved as installment 1)', classicsBoot.length === 68);
   t('classics: every shelved classic is a full feature (>= 30 min)', classicsBoot.every(v => v.durationSec >= 1800));
   t('classics: every sub-shelf carries live films',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => classicsBoot.some(v => v.types.includes(s))));
@@ -116,7 +116,7 @@ async function main() {
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 458, 'amateur-couples': 93, 'amateur-creampie': 97, 'amateur-pov': 151, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 52, 'classics-80s': 41, 'couples': 354, 'couples-homemade': 93, 'couples-massage': 59, 'couples-pov': 152, 'couples-threesome': 25, 'creampie': 248, 'creampie-couples': 97, 'creampie-pov': 82, 'feet-and-men': 116, 'feet-in-heels': 29, 'foot-fetish': 268, 'foot-worship': 139, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 268, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 147, 'lesbian-strapon': 28, 'lesbian-threesome': 44, 'massage': 144, 'massage-pov': 28, 'milf': 465, 'milf-and-women': 84, 'milf-creampie': 80, 'milf-pov': 148, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 383, 'pov-blowjob': 257, 'pov-creampie': 82, 'pov-feet': 70, 'pov-milf': 148, 'solo': 137, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 232, 'threesomes-creampie': 41, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37, 'rare-finds': 5 };
+  const ORG_COUNTS = { 'amateur': 508, 'amateur-couples': 95, 'amateur-creampie': 102, 'amateur-pov': 163, 'amateur-solo': 64, 'amateur-threesome': 53, 'classic-stars': 52, 'classics-80s': 41, 'couples': 364, 'couples-homemade': 95, 'couples-massage': 59, 'couples-pov': 154, 'couples-threesome': 26, 'creampie': 269, 'creampie-couples': 97, 'creampie-pov': 86, 'feet-and-men': 117, 'feet-in-heels': 30, 'foot-fetish': 276, 'foot-worship': 145, 'full-features': 68, 'golden-age-70s': 21, 'happy-ending-massage': 75, 'lesbian': 349, 'lesbian-kissing': 76, 'lesbian-massage': 48, 'lesbian-oral': 157, 'lesbian-strapon': 29, 'lesbian-threesome': 50, 'massage': 159, 'massage-pov': 28, 'milf': 545, 'milf-and-women': 103, 'milf-creampie': 87, 'milf-pov': 159, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 38, 'old-classics': 68, 'pov': 432, 'pov-blowjob': 290, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 159, 'rare-finds': 5, 'solo': 142, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'threesomes': 286, 'threesomes-creampie': 43, 'threesomes-ffm': 28, 'threesomes-mmf': 21, 'threesomes-pov': 60, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -127,8 +127,8 @@ async function main() {
       v.types.every(s => store.state.roster.some(r => r.slug === s))));
   t('org: a classic cross-shelves by its own record — Debbie Does Dallas also stands on Threesomes',
     (() => { const d = orgLive.find(v => /debbie does dallas/i.test(v.title) && v.types.includes('old-classics')); return !!d && d.types.includes('threesomes'); })());
-  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics at .7, +1 rare find at .9, each by its own record)',
-    orgLive.filter(v => v.types.includes('milf-and-women')).length === 84);
+  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics at .7, +1 rare find at .9, +19 model-hunt films at .12, each by its own record)',
+    orgLive.filter(v => v.types.includes('milf-and-women')).length === 103);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
   t('org: only two documented unsettled sub-without-parent filings remain',
@@ -139,11 +139,11 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('232 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('286 approved films'));
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('268 approved films'));
+  t('org: Foot Fetish page prints its organized count', r.text.includes('276 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
-  t('org: Creampie page prints its organized count', r.text.includes('248 approved films'));
+  t('org: Creampie page prints its organized count', r.text.includes('269 approved films'));
 
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
@@ -443,7 +443,7 @@ async function main() {
   r = await req(anon, 'GET', '/search?q=lisa+ann');
   t('search: performer "Lisa Ann" finds her collection + films', r.text.includes('Lisa Ann Collection') && (r.text.match(/\/watch\//g) || []).length > 3);
   r = await req(anon, 'GET', '/search?q=zzzzqqq');
-  t('search: zero results suggest the nearest shelves, never a dead end', r.text.includes('Nothing on the shelves matches') && r.text.includes('/type/foot-fetish'));
+  t('search: zero results suggest the nearest shelves, never a dead end', r.text.includes('Nothing on the shelves matches') && r.text.includes('/type/milf'));
   r = await req(anon, 'GET', '/search?q=milf');
   t('search: shelves group comes before films', r.text.indexOf('Shelves &amp; collections') >= 0 && r.text.indexOf('Shelves &amp; collections') < r.text.indexOf('<h2>Films</h2>'));
   t('search: honest scope printed on the results page', r.text.includes('does not search the wider web'));
@@ -464,7 +464,7 @@ async function main() {
   r = await req(anon, 'GET', '/type/vintage');
   t('new: yesterday\u2019s film wears no mark', r.text.includes('Yesterday Fixture Film') && !r.text.includes('<span class="newmark">'));
   r = await req(anon, 'GET', '/watch/' + vOld.id);
-  t('new: yesterday\u2019s watch page wears no NEW pill', !r.text.includes('class="pill new"'));
+  t('new: yesterday\u2019s watch page wears no NEW pill (the film\u2019s own pill — the models dropdown\u2019s \u201c★ New\u201d model pills are a different mark, build .12)', !r.text.includes('★ New today'));
   const expectNew = Object.values(store.state.videos).filter(v => v.status === 'live' && v.landedDate === todayK).length;
   r = await req(anon, 'GET', '/');
   t('new: home rail shows today\u2019s true count', r.text.includes('New today') && r.text.includes(expectNew + ' new today'));
@@ -613,9 +613,10 @@ async function main() {
   r = await req(mem, 'GET', '/model/kay-parker');
   t('models: a favorited model wears the gold state on her profile', r.text.includes('Your favorite model'));
   r = await req(mem, 'GET', '/');
-  const mRailAt = r.text.indexOf('New in your favorites');
-  const mRailSeg = mRailAt >= 0 ? r.text.slice(mRailAt, r.text.indexOf('<h2', mRailAt + 10)) : '';
-  t('models: her films join the member\u2019s New in Your Favorites — they landed today', mRailSeg.includes('Kay Parker'));
+  t('models: the member\u2019s New in Your Favorites rail stands on the home page', r.text.includes('New in your favorites'));
+  const kpFilm = Object.values(store.state.videos).find(v => v.status === 'live' && (v.stars || []).includes('Kay Parker'));
+  r = await req(mem, 'GET', '/watch/' + kpFilm.id);
+  t('models: her films wear her gold star — a favorite model\u2019s films join the member\u2019s favorites (the rail\u2019s displayed dozen now fills with the day\u2019s newer arrivals first, build .12)', r.text.includes('btn small faved') && r.text.includes('★ Kay Parker'));
   r = await req(mem, 'GET', '/profile');
   t('models: the profile page lists favorite models and offers the model picker', r.text.includes('Kay Parker — Classic Model') && r.text.includes('Classic models'));
   r = await req(mem, 'POST', '/favmodel/kay-parker');
@@ -830,7 +831,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.11', seed.BUILD === '2026.11.29.11');
+  t('profile8: build is 2026.11.29.12', seed.BUILD === '2026.11.29.12');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -885,6 +886,158 @@ async function main() {
   r = await req(mem, 'POST', '/profile/name', { name: 'X'.repeat(60) });
   t('profile8: a long rename is capped at 40 chars', memberRec.name.length === 40);
   await req(mem, 'POST', '/profile/name', { name: 'Proof Member' });
+
+  /* every model a profile (build 2026.11.29.12) — Steven's order:
+     a unique collection + profile for every model, the male roster
+     and the current stars added, verified work years where a
+     source states them, models leading the house's face (dropdown,
+     search, home), the Ember door on top, and series as a
+     first-class organization. Expected sets are derived from the
+     state independently of the server's own roster code. */
+  const escT = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const slugT = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  const liveNow = Object.values(store.state.videos).filter(v => v.status === 'live');
+  const huntFilms = {};
+  for (const h of seed.PERFORMER_HUNTS) huntFilms[h.collection] = liveNow.filter(v => v.collection === h.collection);
+  const starFilms = {};
+  for (const v of liveNow.filter(v => v.types.includes('old-classics'))) for (const s of (v.stars || [])) { const sl = slugT(s); (starFilms[sl] = starFilms[sl] || []).push(v); }
+  const classicSlugs = Object.keys(starFilms).filter(sl => starFilms[sl].length >= 2);
+  const rosterSlugs = [...new Set([...Object.keys(huntFilms).filter(c => huntFilms[c].length >= 2), ...classicSlugs])];
+  t('models12: the roster stands at 66 — 31 hunted collections with 2+ live films + the 35 classic models',
+    rosterSlugs.length === 66 && classicSlugs.length === 35 && Object.keys(huntFilms).filter(c => huntFilms[c].length >= 2).length === 31);
+  t('models12: Peter North stands in the roster — the owner\u2019s first-named target, hunted ahead of the rest of the .12 roster (his genesis count, 2 verified live films, is pinned by the catalog totals above; this suite\u2019s own bulk-approve moves deck films, so the live count here is state-derived)',
+    seed.PERFORMER_HUNTS[5].collection === 'peter-north' && rosterSlugs.includes('peter-north') && huntFilms['peter-north'].length >= 2);
+
+  /* every collection page: exact count, hunted and classic alike */
+  let colOK = true, colDetail = '';
+  for (const c of Object.keys(huntFilms)) {
+    if (!huntFilms[c].length) continue;
+    const rr = await req(anon, 'GET', '/collection/' + c);
+    if (rr.status !== 200 || !rr.text.includes(huntFilms[c].length + ' approved film')) { colOK = false; colDetail = c; break; }
+  }
+  t('models12: every hunted collection page renders with its exact count' + (colOK ? '' : ' — failed at ' + colDetail), colOK);
+  let ccolOK = true, ccolDetail = '';
+  for (const sl of classicSlugs) {
+    const rr = await req(anon, 'GET', '/collection/' + sl);
+    if (rr.status !== 200 || !rr.text.includes(starFilms[sl].length + ' approved film')) { ccolOK = false; ccolDetail = sl; break; }
+  }
+  t('models12: every classic model stands as a collection too, exact counts' + (ccolOK ? '' : ' — failed at ' + ccolDetail), ccolOK);
+
+  /* every profile: name, years-or-span, full film set */
+  let profOK = true, profDetail = '';
+  const expectedFilms = sl => {
+    const byId = new Map();
+    for (const v of (huntFilms[sl] || [])) byId.set(v.id, v);
+    for (const v of (starFilms[sl] || [])) byId.set(v.id, v);
+    return [...byId.values()];
+  };
+  for (const sl of rosterSlugs) {
+    const films = expectedFilms(sl);
+    const rr = await req(anon, 'GET', '/model/' + sl);
+    if (rr.status !== 200 || !rr.text.includes(films.length + ' films on the Reel') ||
+        !films.every(v => rr.text.includes(escT(v.title)))) { profOK = false; profDetail = sl; break; }
+  }
+  t('models12: every model profile renders its name, count and FULL film set' + (profOK ? '' : ' — failed at ' + profDetail), profOK);
+
+  r = await req(anon, 'GET', '/model/peter-north');
+  t('models12: Peter North\u2019s profile — verified start, honestly unstated end, his types, his collection',
+    r.text.includes('Peter North') && r.text.includes('1983–retired') && r.text.includes('Types of movies') &&
+    r.text.includes('His films on the Reel') && r.text.includes('href="/collection/peter-north"') && r.text.includes('Career years as stated by Wikipedia'));
+  r = await req(anon, 'GET', '/model/lisa-ann');
+  t('models12: verified work years render verbatim — Lisa Ann\u2019s three periods',
+    r.text.includes('1994–1997, 2006–2014, 2018–2020'));
+  r = await req(anon, 'GET', '/model/angela-white');
+  t('models12: verified work years render — Angela White, still active per Wikipedia', r.text.includes('2003–present'));
+  r = await req(anon, 'GET', '/model/kenzie-anne');
+  t('models12: no verified years, none invented — the profile says so plainly',
+    r.text.includes('No verified career years are published') && !r.text.includes('present</span>'));
+  r = await req(anon, 'GET', '/model/abella-danger');
+  t('models12: the full-name alias resolves to the Danger profile', r.status === 200 && r.text.includes('Abella Danger'));
+
+  /* favModels round-trip for a new-roster model + alias canonicalization */
+  r = await req(mem, 'POST', '/favmodel/peter-north', null, { Accept: 'application/json' });
+  t('models12: favorite a new-roster model toggles on', JSON.parse(r.text).favorite === true && memberRec.favModels.includes('peter-north'));
+  r = await req(mem, 'GET', '/profile');
+  t('models12: the member\u2019s own profile lists the new favorite model with a remove row',
+    r.text.includes('Peter North — Model') && r.text.includes('action="/favmodel/peter-north"'));
+  r = await req(mem, 'GET', '/');
+  const fRailAt = r.text.indexOf('New in your favorites');
+  const fRailSeg = fRailAt >= 0 ? r.text.slice(fRailAt, r.text.indexOf('<h2', fRailAt + 10)) : '';
+  t('models12: his new films join New in Your Favorites — they landed today',
+    huntFilms['peter-north'].some(v => fRailSeg.includes(escT(v.title))));
+  r = await req(mem, 'POST', '/favmodel/abella-danger', null, { Accept: 'application/json' });
+  t('models12: favoriting by full name stores the canonical slug', JSON.parse(r.text).favorite === true && memberRec.favModels.includes('danger') && !memberRec.favModels.includes('abella-danger'));
+  await req(mem, 'POST', '/favmodel/abella-danger');
+  await req(mem, 'POST', '/favmodel/peter-north');
+  t('models12: removing the new favorites persists', !memberRec.favModels.includes('peter-north') && !memberRec.favModels.includes('danger'));
+
+  /* ★ NEW on the model, her/his index card, and the film tile */
+  r = await req(anon, 'GET', '/models');
+  const pnAt = r.text.indexOf('class="t" href="/model/peter-north"');
+  t('models12: the /models index carries ★ NEW on a model with fresh films (her/his roster card, in the pinned card format)',
+    pnAt >= 0 && r.text.slice(Math.max(0, pnAt - 600), pnAt).includes('★ NEW'));
+  t('models12: the index is the full roster — women, men, classics',
+    r.text.includes('66 models stand in the house') && r.text.includes('<h2>Women</h2>') && r.text.includes('<h2>Men</h2>') && r.text.includes('<h2>Classic Models</h2>'));
+  r = await req(anon, 'GET', '/collection/peter-north');
+  t('models12: a new model\u2019s film tiles carry the ★ NEW mark and the collection pill — the pill is data-driven, not hardcoded',
+    r.text.includes('<span class="newmark">★ NEW</span>') && r.text.includes('href="/collection/peter-north"'));
+  r = await req(anon, 'GET', '/model/peter-north');
+  t('models12: the profile itself flags the new additions', r.text.includes('★ New additions this week'));
+
+  /* the site-wide dropdown, sampled across the house */
+  let dropOK = true, dropDetail = '';
+  const sampleFilm = huntFilms['peter-north'][0];
+  for (const p of ['/', '/search', '/type/milf', '/models', '/watch/' + sampleFilm.id]) {
+    const rr = await req(anon, 'GET', p);
+    if (!rr.text.includes('id="modelsPanel"') || !rosterSlugs.every(sl => rr.text.includes('href="/model/' + sl + '"'))) { dropOK = false; dropDetail = p; break; }
+  }
+  r = await req(mem, 'GET', '/profile');
+  if (!r.text.includes('id="modelsPanel"')) { dropOK = false; dropDetail = '/profile'; }
+  t('models12: the Models dropdown stands on home, search, shelf, models, watch and profile, listing every roster model' + (dropOK ? '' : ' — failed at ' + dropDetail), dropOK);
+
+  /* search leads with models; home browses by model; Ember on top */
+  r = await req(anon, 'GET', '/search?q=Peter+North');
+  t('models12: search places the Models group BEFORE Shelves & collections for a model-name query',
+    r.text.indexOf('<h2>Models</h2>') >= 0 && r.text.indexOf('<h2>Models</h2>') < r.text.indexOf('Shelves &amp; collections') &&
+    r.text.includes('Peter North') && r.text.includes('<span>2 films</span>'));
+  r = await req(anon, 'GET', '/');
+  t('models12: the home Browse by Model section stands with true counts',
+    r.text.includes('Browse by Model') && r.text.includes('Lisa Ann') && r.text.includes('<span>32 films</span>'));
+  t('models12: the Ember door stands ABOVE New Today, exactly once, same live door',
+    r.text.indexOf('emberdoor') >= 0 && r.text.indexOf('emberdoor') < r.text.indexOf('New today') &&
+    (r.text.match(/href="https:\/\/ember-date-site-amx8\.onrender\.com">Visit Ember/g) || []).length === 1);
+
+  /* series: pages in order, index counts, watch links, honest gaps */
+  const seriesLive = {};
+  for (const v of liveNow) if (v.series && v.installment) (seriesLive[v.series] = seriesLive[v.series] || []).push(v);
+  let serOK = true, serDetail = '';
+  for (const [sl, films] of Object.entries(seriesLive)) {
+    const rr = await req(anon, 'GET', '/series/' + sl);
+    const parts = [...rr.text.matchAll(/<h3[^>]*>Part (\d+)/g)].map(x => Number(x[1]));
+    const want = films.map(v => v.installment).sort((a, b) => a - b);
+    if (rr.status !== 200 || JSON.stringify(parts) !== JSON.stringify(want)) { serOK = false; serDetail = sl; break; }
+  }
+  t('series12: every series page renders its installments in ascending order' + (serOK ? '' : ' — failed at ' + serDetail), serOK);
+  r = await req(anon, 'GET', '/series');
+  t('series12: the index lists every standing series with its count',
+    Object.entries(seriesLive).every(([sl, films]) => r.text.includes('href="/series/' + sl + '"') && r.text.includes(films.length + ' installment')));
+  const taboo1 = liveNow.find(v => v.series === 'taboo' && v.installment === 1);
+  r = await req(anon, 'GET', '/watch/' + taboo1.id);
+  t('series12: an installment\u2019s watch page names its series and links the series page',
+    r.text.includes('Part 1 of Taboo') && r.text.includes('href="/series/taboo"'));
+  r = await req(anon, 'GET', '/series/emmanuelle');
+  t('series12: Emmanuelle (1974) stands shelved as Part 1 — the series hunt\u2019s head-of-series find',
+    r.status === 200 && r.text.includes('Part 1 · 1974'));
+  let pirOK = true;
+  for (const sd of seed.SERIES) {
+    const rr = await req(anon, 'GET', '/series/' + sd.slug);
+    if ((rr.status === 200) !== !!seriesLive[sd.slug]) { pirOK = false; break; }
+  }
+  t('series12: a series page exists exactly where installments stand live — Pirates\u2019 verified prints wait in the deck (staged at prep, never shelved on a guess), so at genesis it has no page', pirOK);
+  r = await req(anon, 'GET', '/series/nope');
+  t('series12: an unknown series 404s', r.status === 404);
+  t('series12: the in-house sequences are record-proven — Taboo\u2019s Part 3 stands in the catalog carrying its series place, its shelf status untouched by this build (the keeper\u2019s pending cast judgment from build .7)',
+    Object.values(store.state.videos).some(v => v.series === 'taboo' && v.installment === 3));
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

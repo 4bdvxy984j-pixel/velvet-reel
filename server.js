@@ -115,9 +115,19 @@ function isFavModel(m, slug) { return !!m && !!slug && favModelSlugs(m).includes
 function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0 || favModelSlugs(m).length > 0); }
 function huntOf(collection) { return (S().performerHunts || []).find(h => h.collection === collection) || null; }
 const FAV_PILL = '<span class="pill favstar">★ Your favorite</span>';
+/* A star credit resolves to the model's canonical slug: her/his
+   collection slug when the house hunts a collection for them
+   (Abella Danger's films credit her full name; her slug is
+   'danger'), else the name's own slug (the classic standard). */
+function modelSlugForStar(name) {
+  const ns = slugify(name);
+  const h = (S().performerHunts || []).find(h => h.collection === ns || slugify(h.name) === ns);
+  return h ? h.collection : ns;
+}
 function filmInFavorites(m, v) {
   return v.types.some(t => isFavType(m, t)) || isFavCollection(m, v.collection) ||
-    (v.stars || []).some(s => isFavModel(m, slugify(s)));
+    (v.collection && isFavModel(m, v.collection)) ||
+    (v.stars || []).some(s => isFavModel(m, modelSlugForStar(s)));
 }
 /* ---------- classic models (build 2026.11.29.7) ----------
    Steven's order: "get the old taboo movies and organized by model
@@ -153,7 +163,92 @@ function classicModels() {
   out.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   return out;
 }
-function modelBySlug(slug) { return classicModels().find(x => x.slug === slug) || null; }
+/* ---------- every model a profile (build 2026.11.29.12) ---------- */
+/* One roster, three kinds: hunted collections (women and men),
+   classic models folded in from the Old Classics credits, and
+   anyone who is both. A model stands with 2+ live films — the
+   standing classic standard — and the roster is rebuilt from the
+   catalog on every read, so a keeper's approval surfaces her or
+   him everywhere at once: profile, collection, dropdown, cards. */
+const MODEL_FACTS = seed.MODEL_FACTS || {};
+function modelFacts(slug) { return MODEL_FACTS[slug] || null; }
+function factsSpan(f) {
+  if (!f) return '';
+  if (f.span) return f.span;
+  if (f.display) return f.display;
+  if (typeof f.start !== 'number') return '';
+  return f.end ? (f.start + '–' + f.end) : (f.start + '–present');
+}
+function allModels() {
+  const live = liveVideos();
+  const bySlug = new Map();
+  for (const h of (S().performerHunts || [])) {
+    const films = live.filter(v => v.collection === h.collection);
+    bySlug.set(h.collection, { name: h.name, slug: h.collection, nameSlug: slugify(h.name), gender: h.gender || 'f', classic: false, collection: h.collection, films });
+  }
+  for (const x of classicModels()) {
+    const ex = bySlug.get(x.slug);
+    if (ex) {
+      const ids = new Set(ex.films.map(v => v.id));
+      ex.films = ex.films.concat(x.films.filter(v => !ids.has(v.id)));
+      ex.classic = true; ex.classicEra = x.era;
+    } else {
+      bySlug.set(x.slug, { name: x.name, slug: x.slug, nameSlug: x.slug, gender: 'f', classic: true, collection: null, films: x.films.slice(), classicEra: x.era });
+    }
+  }
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const today = store.todayKey();
+  const out = [];
+  for (const x of bySlug.values()) {
+    if (x.films.length < 2) continue;
+    x.films.sort((a, b) => ((a.year || 9999) - (b.year || 9999)) || ((b.views || 0) - (a.views || 0)));
+    x.count = x.films.length;
+    x.portrait = x.films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+    x.facts = modelFacts(x.slug);
+    x.factsText = factsSpan(x.facts);
+    const yrs = x.films.map(v => v.year).filter(y => typeof y === 'number');
+    x.filmSpan = !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs));
+    /* Verified work years where a source states them; else the
+       films' own span, plainly labeled; the classic cards keep
+       the span they have always printed. */
+    x.yearsText = x.factsText || (x.classic ? (x.classicEra || '') : (x.filmSpan ? 'Films here: ' + x.filmSpan : ''));
+    /* A model carries ★ NEW while any of her/his films sits in the
+       house's seven-day new-arrivals window (the window the
+       favorites rail uses); the films themselves keep the stricter
+       landed-today ★ NEW tile mark. */
+    x.hasNew = x.films.some(v => v.landedDate && v.landedDate >= weekAgo && v.landedDate <= today);
+    const tc = new Map();
+    for (const v of x.films) for (const t of v.types) tc.set(t, (tc.get(t) || 0) + 1);
+    x.typeCounts = [...tc.entries()].sort((a, b) => b[1] - a[1]);
+    out.push(x);
+  }
+  out.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return out;
+}
+function modelBySlug(slug) { return allModels().find(x => x.slug === slug || x.nameSlug === slug) || null; }
+
+/* ---------- series (build 2026.11.29.12) ---------- */
+function seriesDef(slug) { return (seed.SERIES || []).find(s => s.slug === slug) || null; }
+function allSeries() {
+  const live = liveVideos().filter(v => v.series && v.installment);
+  const bySlug = new Map();
+  for (const v of live) {
+    if (!bySlug.has(v.series)) bySlug.set(v.series, []);
+    bySlug.get(v.series).push(v);
+  }
+  const out = [];
+  for (const [slug, films] of bySlug) {
+    const def = seriesDef(slug) || { slug, name: slug, kind: 'movies' };
+    films.sort((a, b) => a.installment - b.installment || (a.year || 9999) - (b.year || 9999));
+    const yrs = films.map(v => v.year).filter(y => typeof y === 'number');
+    out.push({ slug, name: def.name, kind: def.kind || 'movies', films, count: films.length,
+      portrait: films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0],
+      span: !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs)) });
+  }
+  out.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return out;
+}
+function seriesBySlug(slug) { return allSeries().find(s => s.slug === slug) || null; }
 
 /* New in your favorites: films that landed today first, then the last
    seven days, in the member's favorite types/collections — newest
@@ -198,7 +293,8 @@ function recommendationsFor(m, live, capN) {
     let s = 0;
     if (v.collection && favCols.has(v.collection)) s += 4;
     else if (v.collection && sigCols.has(v.collection)) s += 3;
-    if ((v.stars || []).some(n => favModels.has(slugify(n)))) s += 4;
+    if (v.collection && favModels.has(v.collection)) s += 4;
+    if ((v.stars || []).some(n => favModels.has(modelSlugForStar(n)))) s += 4;
     else if ((v.stars || []).some(n => sigModels.has(slugify(n)))) s += 3;
     if (v.types.some(t => favTypes.has(t))) s += 3;
     else if (v.types.some(t => kinTypes.has(t))) s += 2;
@@ -318,6 +414,17 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .stat .l{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif;margin-top:3px}
 .tastechips{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 6px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--brass);background:linear-gradient(180deg,#4a3410,#2a1c08);color:var(--brass2);font-size:14.5px}
+.navdrop{position:relative;display:inline-flex}
+.navdrop>a.btn{border-radius:999px 0 0 999px}
+.dropbtn{border-radius:0 999px 999px 0;margin-left:-7px;padding-left:4px;padding-right:11px}
+.dropanel{position:absolute;top:calc(100% + 10px);right:0;width:min(330px,88vw);max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--brass);border-radius:16px;padding:8px 10px 14px;z-index:60;box-shadow:0 18px 44px rgba(0,0,0,.62);text-align:left}
+.dropanel h4{margin:12px 4px 4px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif;font-weight:normal}
+.modelrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--ink);font-family:Arial,sans-serif}
+.modelrow:hover{background:rgba(201,163,92,.14);text-decoration:none}
+.modelrow .mn{flex:1;font-size:16px;font-family:Georgia,serif}
+.modelrow.all{color:var(--brass2);font-size:16px}
+.emberdoor{text-align:center;border-color:var(--brass);padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(232,201,135,.26),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
+.emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
 footer a{color:var(--brass2)}
 @media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}}
@@ -330,6 +437,7 @@ function layout(req, title, body, opts) {
   const m = member(req);
   const nav = [
     '<a class="btn small" href="/">Shelves</a>',
+    modelsNav(),
     '<a class="btn small" href="/search">Search</a>',
     m ? '<a class="btn small" href="/profile">My Reel (' + esc(m.name.split(' ')[0]) + ')</a>' : '<a class="btn small" href="/signin">Sign in</a>',
     m ? '<a class="btn small" href="/signout">Sign out</a>' : '<a class="btn small brass" href="/join">Join free</a>'
@@ -342,8 +450,35 @@ function layout(req, title, body, opts) {
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     body +
     (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : DROP_JS) +
     '</div></body></html>';
 }
+/* The Models dropdown (build 2026.11.29.12, Steven's order:
+   "Replace with the models and a click drop down menu site wide").
+   The nav control is a plain link to /models (that is the no-JS
+   path — it always works); the ▾ button opens the panel by tap or
+   click, closes on outside tap or Esc. Rows are compact by design:
+   name, ★ NEW, film count. */
+function modelsNav() {
+  const groups = [['Women', []], ['Men', []], ['Classic Models', []]];
+  for (const x of allModels()) {
+    if (x.classic && !x.collection) groups[2][1].push(x);
+    else if (x.gender === 'm') groups[1][1].push(x);
+    else groups[0][1].push(x);
+  }
+  const row = x => '<a class="modelrow" href="/model/' + x.slug + '"><span class="mn">' + esc(x.name) + '</span>' + (x.hasNew ? '<span class="pill new">★ New</span>' : '') + '<span class="pill">' + x.count + ' films</span></a>';
+  const panel = groups.filter(g => g[1].length).map(g => '<h4>' + g[0] + '</h4>' + g[1].map(row).join('')).join('') +
+    '<h4>Browse</h4><a class="modelrow all" href="/models">All models →</a><a class="modelrow all" href="/series">Series →</a>';
+  return '<span class="navdrop"><a class="btn small" href="/models">Models</a><button class="btn small dropbtn" id="modelsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open the models menu">▾</button>' +
+    '<span class="dropanel" id="modelsPanel" hidden>' + panel + '</span></span>';
+}
+const DROP_JS = '<script>' +
+  '(function(){var b=document.getElementById("modelsBtn"),p=document.getElementById("modelsPanel");if(!b||!p)return;' +
+  'function close(){p.hidden=true;b.setAttribute("aria-expanded","false");}' +
+  'b.addEventListener("click",function(e){e.stopPropagation();var open=p.hidden;p.hidden=!open;b.setAttribute("aria-expanded",String(open));});' +
+  'document.addEventListener("click",function(e){if(!p.hidden&&!p.contains(e.target)&&e.target!==b)close();});' +
+  'document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});})();' +
+  '</script>';
 
 function tile(v, m) {
   const fav = m && m.favorites.includes(v.id);
@@ -367,6 +502,29 @@ function tile(v, m) {
     (m ? '<button class="heart' + (fav ? ' on' : '') + '" data-fav="' + v.id + '" title="Favorite" aria-label="Save to favorites">' + (fav ? '♥' : '♡') + '</button>' : '') +
     '<div class="pad"><a class="t" href="/watch/' + v.id + '">' + esc(v.title) + '</a>' +
     '<div class="meta"><span>' + fmtViews(v.views) + ' views</span>' + badges.join('') + '</div></div></div>';
+}
+/* The roster card — Steven's pinned presentation (build .12, his
+   words on the Classic Models page: "Make sure all the models are
+   listed like this, it's nice"): portrait film still, name big,
+   "N films · years" line. Used on /models, the home Browse by
+   Model section, and model entries in search results. */
+function modelCard(x, m, opts) {
+  opts = opts || {};
+  const fav = isFavModel(m, x.slug);
+  const corner = (x.hasNew ? '<span class="newmark">★ NEW</span>' : '') +
+    (fav && !x.hasNew ? '<span class="newmark" style="background:linear-gradient(180deg,#e8c987,#b98c3e);color:#2a1802;border-color:#f0d9a0">★ Favorite</span>' : '');
+  return '<div class="tile modelcard">' + corner +
+    '<a href="/model/' + x.slug + '"><img loading="lazy" src="' + esc(x.portrait.thumb) + '" alt=""></a>' +
+    '<div class="pad"><a class="t" href="/model/' + x.slug + '">' + esc(x.name) + '</a>' +
+    '<div class="meta"><span>' + x.count + ' films</span>' + (x.yearsText ? '<span>' + esc(x.yearsText) + '</span>' : '') +
+    (fav && x.hasNew ? '<span>★ Favorite</span>' : '') +
+    (opts.kind ? '<span>' + (x.classic && !x.collection ? 'Classic model' : 'Model') + '</span>' : '') +
+    '</div></div></div>';
+}
+function seriesCard(s) {
+  return '<div class="tile modelcard"><a href="/series/' + s.slug + '"><img loading="lazy" src="' + esc(s.portrait.thumb) + '" alt=""></a>' +
+    '<div class="pad"><a class="t" href="/series/' + s.slug + '">' + esc(s.name) + '</a>' +
+    '<div class="meta"><span>' + s.count + ' installment' + (s.count === 1 ? '' : 's') + '</span>' + (s.span ? '<span>' + esc(s.span) + '</span>' : '') + '<span>Series</span></div></div></div>';
 }
 const CLIENT_JS = '<script>' +
   'document.addEventListener("click",function(e){var b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();' +
@@ -406,10 +564,29 @@ function newTodayRail(m, live) {
    make it easier to see"). One direction only: the card
    links to Ember's own public door, where Ember's own age gate
    stands; the copy claims nothing about Ember beyond what it is. */
-const EMBER_CARD = '<div class="card" style="border-color:var(--brass);background:radial-gradient(620px 240px at 50% 0%,rgba(232,201,135,.14),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))">' +
-  '<h3 style="margin-top:0;font-size:22px">Ember</h3>' +
-  '<p class="lede" style="margin-bottom:14px">The candlelit dating house — where adults meet, from the same keeper.</p>' +
+/* Build 2026.11.29.12 (Steven's order: "Make ember more visible
+   and nice — up top") — the Ember door moved to the very TOP of
+   the home page, the first feature a visitor meets under the
+   hero, above New Today and every rail, and made a full-width
+   doorway in Ember's own candlelit-gothic identity. Exactly one
+   door, same live URL as always. */
+const EMBER_DOOR = '<div class="card emberdoor">' +
+  '<div class="small" style="letter-spacing:.16em;color:var(--brass2)">A SISTER HOUSE</div>' +
+  '<h3>Ember</h3>' +
+  '<p class="lede" style="margin:0 auto 16px;max-width:560px">The candlelit dating house — where adults meet, from the same keeper.</p>' +
   '<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a></div>';
+function browseModelsSection(m) {
+  const models = allModels();
+  if (!models.length) return '';
+  return '<h2>Browse by Model <a class="small" href="/models">all ' + models.length + ' models →</a></h2><div class="grid">' +
+    models.slice(0, 12).map(x => modelCard(x, m)).join('') + '</div>';
+}
+function browseSeriesSection() {
+  const list = allSeries();
+  if (!list.length) return '';
+  return '<h2>Series <a class="small" href="/series">all series →</a></h2><div class="grid">' +
+    list.slice(0, 6).map(s => seriesCard(s)).join('') + '</div>';
+}
 
 function homePage(req) {
   const m = member(req);
@@ -418,8 +595,10 @@ function homePage(req) {
   body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
+  body += EMBER_DOOR;
   body += newTodayRail(m, live);
-  body += EMBER_CARD;
+  body += browseModelsSection(m);
+  body += browseSeriesSection();
   if (!live.length) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
@@ -491,12 +670,29 @@ function typePage(req, slug) {
    thumbnails, and the keeper reported it still did not open.) */
 function collectionPage(req, slug) {
   const h = huntOf(slug);
-  if (!h) return null;
+  if (!h) {
+    /* A classic model stands as a collection too (build .12):
+       her films are the ones the sources credit to her on the
+       Old Classics shelf, and her favorite runs through the
+       model favorite, same as her profile's. */
+    const cm = classicModels().find(x => x.slug === slug) || null;
+    if (!cm) return null;
+    const m = member(req);
+    const fav = isFavModel(m, slug);
+    let cbody = '<h1>★ The ' + esc(cm.name) + ' Collection' + (fav ? ' ' + FAV_PILL : '') + '</h1>' +
+      '<p class="lede">' + cm.films.length + ' approved film' + (cm.films.length === 1 ? '' : 's') + ' in this collection.</p>' +
+      '<p class="small">The classic films of <a href="/model/' + slug + '">' + esc(cm.name) + '</a> — her full profile stands with the Models, and every film here was deep-scanned through six gates and approved by the keeper.</p>' +
+      (m ? '<form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small' + (fav ? ' faved' : ' brass') + '" type="submit">' + (fav ? '★ Favorited — tap to remove' : '★ Favorite this model') + '</button></form>'
+        : '<p class="small"><a href="/join">Join free</a> to favorite her — her films will join your favorites.</p>') +
+      '<div class="grid" style="margin-top:18px">' + cm.films.map(v => tile(v, m)).join('') + '</div>';
+    return layout(req, 'The ' + cm.name + ' Collection', cbody + CLIENT_JS);
+  }
   const m = member(req);
   const vids = liveVideos().filter(v => v.collection === slug);
   const colFav = isFavCollection(m, slug);
   let body = '<h1>★ The ' + esc(h.label) + ' Collection' + (colFav ? ' ' + FAV_PILL : '') + '</h1>' +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' in this collection.</p>' +
+    '<p class="small">' + (h.gender === 'm' ? 'His' : 'Her') + ' full profile: <a href="/model/' + slug + '">' + esc(h.name) + '</a> — years, types, and every film.</p>' +
     '<p class="small">Part of the <a href="/type/' + h.typeSlug + '">' + esc(typeName(h.typeSlug)) + '</a> shelf — every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper.</p>' +
     (m ? '<form class="inline" method="POST" action="/favcol/' + slug + '"><button class="btn small' + (colFav ? ' faved' : ' brass') + '" type="submit">' + (colFav ? '★ Favorited — tap to remove' : '★ Favorite this collection') + '</button></form>' +
       (colFav ? '<p class="small">One of your favorite collections: its new arrivals surface in your favorites rail, and the Scout gives it a bigger share of its daily hunt.</p>' : '<p class="small">Favorite a collection and its new arrivals surface on your home page — and the Scout hunts it harder, every day.</p>')
@@ -542,6 +738,7 @@ function watchPage(req, id) {
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
+    (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (seriesDef(v.series).kind === 'show' ? 'Episode ' : 'Part ') + v.installment + ' of ' + esc(seriesDef(v.series).name) + '</a></div>' : '') +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -627,15 +824,19 @@ function runSearch(q) {
       shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/collection/' + h.collection, score, collection: h.collection });
     }
   }
-  /* classic models resolve to their profiles, by the same name
-     standard as the performer collections */
-  for (const x of classicModels()) {
+  /* models resolve to their profiles, by the same name standard
+     as the performer collections — and since build .12 they are
+     their OWN group, shown FIRST (Steven's order: "everything is
+     organized by model"). */
+  const models = [];
+  for (const x of allModels()) {
     const nameN = normText(x.name);
     let score = 0;
     if (nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) score = 100;
     else if (tokens.some(t => t.length >= 3 && nameN.split(' ').some(w => w.startsWith(t) || w.includes(t)))) score = 70;
-    if (score) shelves.push({ kind: 'Classic model', name: x.name, sub: 'Classic Models · Old Classics', count: x.count, href: '/model/' + x.slug, score, model: x.slug });
+    if (score) models.push({ x, score });
   }
+  models.sort((a, b) => b.score - a.score || b.x.count - a.x.count);
   shelves.sort((a, b) => b.score - a.score || b.count - a.count);
 
   /* group 2: films — every typed word must match somewhere honest:
@@ -658,7 +859,7 @@ function runSearch(q) {
     }
     scored.sort((a, b) => b.score - a.score || (b.v.views || 0) - (a.v.views || 0));
   }
-  return { shelves, films: scored.map(f => f.v), totalFilms: scored.length };
+  return { shelves, films: scored.map(f => f.v), totalFilms: scored.length, models };
 }
 
 function searchPage(req, q) {
@@ -673,10 +874,13 @@ function searchPage(req, q) {
     return layout(req, 'Search', body + CLIENT_JS);
   }
   const found = runSearch(query);
-  const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms;
+  const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms, models = found.models || [];
+  if (models.length) {
+    body += '<h2>Models</h2><div class="grid">' + models.map(({ x }) => modelCard(x, m, { kind: true })).join('') + '</div>';
+  }
   if (shelves.length) {
     body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s => {
-      const fav = s.collection ? isFavCollection(m, s.collection) : s.model ? isFavModel(m, s.model) : isFavType(m, s.slug);
+      const fav = s.collection ? isFavCollection(m, s.collection) : isFavType(m, s.slug);
       return '<a class="matchcard' + (fav ? ' fav' : '') + '" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span>' + (fav ? FAV_PILL : '') + '<span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
     }).join('');
   }
@@ -685,7 +889,7 @@ function searchPage(req, q) {
     body += '<h2>Films</h2><p class="lede">' + totalFilms + ' film' + (totalFilms === 1 ? '' : 's') + ' match' + (totalFilms === 1 ? 'es' : '') + ' \u201C' + esc(query) + '\u201D' + (totalFilms > shown.length ? ' — showing the ' + shown.length + ' best matches; add a word to narrow it down' : '') + '.</p>' +
       '<div class="grid">' + shown.map(v => tile(v, m)).join('') + '</div>';
   }
-  if (!shelves.length && !films.length) {
+  if (!shelves.length && !films.length && !models.length) {
     const live = liveVideos();
     const top = S().roster.filter(r => r.status === 'active' && !r.parent)
       .map(r => ({ r, n: live.filter(v => v.types.includes(r.slug)).length })).sort((a, b) => b.n - a.n).slice(0, 6);
@@ -694,28 +898,36 @@ function searchPage(req, q) {
       '<p class="lede">The Scout hunts every day and the keeper approves the best of what it finds — a shelf for those words may still be coming. Meanwhile, try the nearest shelves:</p>' +
       '<div class="chips">' + top.map(x => '<a class="btn small' + (isFavType(m, x.r.slug) ? ' faved' : '') + '" href="/type/' + x.r.slug + '">' + (isFavType(m, x.r.slug) ? '★ ' : '') + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
       perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/collection/' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') +
-      classicModels().slice(0, 6).map(x => '<a class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" href="/model/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + ' (' + x.count + ')</a>').join('') + '</div></div>';
+      allModels().slice(0, 6).map(x => '<a class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" href="/model/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + ' (' + x.count + ')</a>').join('') + '</div></div>';
   } else if (!films.length) {
     body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
   }
   return layout(req, 'Search', body + scope + CLIENT_JS);
 }
 
-/* ---------- classic model profiles (build 2026.11.29.7) ---------- */
+/* ---------- model profiles (builds .7 classic models, .12 every model) ---------- */
 function modelsPage(req) {
   const m = member(req);
-  const models = classicModels();
-  let body = '<h1>Classic Models</h1>' +
-    '<p class="lede">The women of the golden age, organized from the house\u2019s own shelves. Every name below is credited by the sources themselves on the classic films the Reel carries — in a film\u2019s own title or its own tags. Nothing is guessed from a film\u2019s reputation, and nothing is written about a model that her films\u2019 records do not carry.</p>' +
-    '<p class="lede">' + models.length + ' models with two or more films on the <a href="/type/old-classics">Old Classics</a> shelf.</p><div class="grid">' +
-    models.map(x => {
-      const fav = isFavModel(m, x.slug);
-      return '<div class="tile modelcard"><a href="/model/' + x.slug + '"><img loading="lazy" src="' + esc(x.portrait.thumb) + '" alt=""></a>' +
-        (fav ? '<span class="newmark" style="background:linear-gradient(180deg,#e8c987,#b98c3e);color:#2a1802;border-color:#f0d9a0">★ Favorite</span>' : '') +
-        '<div class="pad"><a class="t" href="/model/' + x.slug + '">' + esc(x.name) + '</a>' +
-        '<div class="meta"><span>' + x.count + ' films</span><span>' + esc(x.era) + '</span></div></div></div>';
-    }).join('') + '</div>';
-  return layout(req, 'Classic Models', body + CLIENT_JS);
+  const q = new URLSearchParams(new URL(req.url, 'http://x').search).get('q') || '';
+  const all = allModels();
+  const classics = all.filter(x => x.classic && !x.collection);
+  let body = '<h1>Models</h1>' +
+    '<p class="lede">Every model in the house with a collection and a profile — women, men, and the classic models of the golden age. Every name below is credited by the sources themselves on the films the Reel carries — in a film\u2019s own title or its own tags. Nothing is guessed, and no biography is written that the records do not carry.</p>' +
+    '<form class="searchbar" method="GET" action="/models" role="search"><input type="search" name="q" value="' + esc(q) + '" placeholder="Search the models\u2026" aria-label="Search the models" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
+    '<p class="small">Looking for a film instead? <a href="/search">Search the whole Reel</a>.</p>';
+  if (q) {
+    const hits = all.filter(x => x.name.toLowerCase().includes(q.toLowerCase()));
+    body += '<h2>' + hits.length + ' model' + (hits.length === 1 ? '' : 's') + ' matching \u201C' + esc(q) + '\u201D</h2>' +
+      (hits.length ? '<div class="grid">' + hits.map(x => modelCard(x, m)).join('') + '</div>' : '<p class="lede">No model by that name stands in the house yet — the Scout hunts new faces every day.</p>');
+    return layout(req, 'Models', body + CLIENT_JS);
+  }
+  const women = all.filter(x => x.gender !== 'm' && (!x.classic || x.collection));
+  const men = all.filter(x => x.gender === 'm');
+  body += '<p class="lede">' + all.length + ' models stand in the house.</p>';
+  if (women.length) body += '<h2>Women</h2><div class="grid">' + women.map(x => modelCard(x, m)).join('') + '</div>';
+  if (men.length) body += '<h2>Men</h2><div class="grid">' + men.map(x => modelCard(x, m)).join('') + '</div>';
+  if (classics.length) body += '<h2>Classic Models</h2><p class="lede">The women of the golden age, organized from the house\u2019s own shelves — ' + classics.length + ' models with two or more films on the <a href="/type/old-classics">Old Classics</a> shelf.</p><div class="grid">' + classics.map(x => modelCard(x, m)).join('') + '</div>';
+  return layout(req, 'Models', body + CLIENT_JS);
 }
 
 function modelPage(req, slug) {
@@ -723,16 +935,47 @@ function modelPage(req, slug) {
   if (!x) return null;
   const m = member(req);
   const fav = isFavModel(m, x.slug);
-  let body = '<p class="small" style="margin-top:14px"><a href="/models">← All Classic Models</a> · <a href="/type/old-classics">Old Classics</a></p>' +
+  const his = x.gender === 'm';
+  let body = '<p class="small" style="margin-top:14px"><a href="/models">← All Models</a>' +
+    (x.collection ? ' · <a href="/collection/' + x.collection + '">The ' + esc(x.name) + ' Collection</a>' : '') +
+    (x.classic ? ' · <a href="/type/old-classics">Old Classics</a>' : '') + '</p>' +
     '<h1 class="masthead">' + esc(x.name) + '</h1>' +
-    '<p class="eraspan">' + esc(x.era) + ' · ' + x.count + ' films on the Reel</p>' +
+    '<p class="eraspan">' + (x.yearsText ? esc(x.yearsText) + ' · ' : '') + x.count + ' films on the Reel</p>' +
+    (x.hasNew ? '<p><span class="pill new">★ New additions this week</span></p>' : '') +
     '<div class="modelhero"><img src="' + esc(x.portrait.thumb) + '" alt=""></div>' +
     (m ? '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn' + (fav ? ' faved' : ' brass') + '" type="submit">' + (fav ? '★ Your favorite model — tap to remove' : '★ Favorite this model') + '</button></form>' +
-      (fav ? '<p class="small">One of your favorite models: her new arrivals lead your home page, and your recommendations are picked with her in mind.</p>' : '<p class="small">Favorite her and her films join your favorites — her new arrivals will lead your home page.</p>')
-      : '<p class="small"><a href="/join">Join free</a> to favorite her — her films will join your favorites.</p>') +
-    '<h2>Her films on the Reel</h2><div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>' +
-    '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags. No biography is written here, because the records carry none.</p>';
+      (fav ? '<p class="small">One of your favorite models: ' + (his ? 'his' : 'her') + ' new arrivals lead your home page, and your recommendations are picked with ' + (his ? 'him' : 'her') + ' in mind.</p>' : '<p class="small">Favorite ' + (his ? 'him' : 'her') + ' and ' + (his ? 'his' : 'her') + ' films join your favorites — ' + (his ? 'his' : 'her') + ' new arrivals will lead your home page.</p>')
+      : '<p class="small"><a href="/join">Join free</a> to favorite ' + (his ? 'him' : 'her') + ' — ' + (his ? 'his' : 'her') + ' films will join your favorites.</p>');
+  if (x.facts) body += '<p class="small">Career years as stated by ' + esc(x.facts.sourceName || 'a public record') + '.</p>';
+  if (x.typeCounts.length) {
+    body += '<h2>Types of movies</h2><div class="chips">' + x.typeCounts.map(([t, n]) => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + ' (' + n + ')</a>').join('') + '</div>';
+  }
+  if (x.collection) {
+    body += '<div class="card" style="margin-top:18px"><h3 style="margin-top:0">★ The ' + esc(x.name) + ' Collection</h3><p class="lede" style="margin:0 0 10px">' + (his ? 'His' : 'Her') + ' standing collection in the house — every film the Scout hunted under ' + (his ? 'his' : 'her') + ' name and the keeper approved.</p><a class="btn brass" href="/collection/' + x.collection + '">Open the collection</a></div>';
+  }
+  body += '<h2>' + (his ? 'His' : 'Her') + ' films on the Reel</h2><div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>' +
+    '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags.' +
+    (x.facts ? '' : ' No verified career years are published for ' + (his ? 'him' : 'her') + ', so none are printed — the house never invents them.') + '</p>';
   return layout(req, x.name, body + CLIENT_JS);
+}
+
+/* ---------- series pages (build 2026.11.29.12) ---------- */
+function seriesPage(req, slug) {
+  const s = seriesBySlug(slug);
+  if (!s) return null;
+  const m = member(req);
+  let body = '<p class="small" style="margin-top:14px"><a href="/series">← All Series</a></p>' +
+    '<h1>' + esc(s.name) + '</h1>' +
+    '<p class="lede">' + s.count + ' installment' + (s.count === 1 ? '' : 's') + ' on the Reel' + (s.span ? ' · ' + esc(s.span) : '') + ' — in order, first installment first. A series stands here only where each film\u2019s own record carries its place; a missing installment is a gap, never papered over.</p>';
+  body += s.films.map(v => '<h3 style="margin-top:26px">' + (s.kind === 'show' ? 'Episode ' : 'Part ') + v.installment + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>').join('');
+  return layout(req, s.name + ' — Series', body + CLIENT_JS);
+}
+function seriesIndexPage(req) {
+  const m = member(req);
+  const list = allSeries();
+  const body = '<h1>Series</h1><p class="lede">Movie series and X-rated shows, organized as sequences — first installment first, every installment in its place, from the films\u2019 own records.</p>' +
+    '<p class="lede">' + list.length + ' series stand in the house.</p><div class="grid">' + list.map(s => seriesCard(s)).join('') + '</div>';
+  return layout(req, 'Series', body + CLIENT_JS);
 }
 
 /* ---------- links page (Steven's approved backlink decision, 2026-11-29) ----------
@@ -836,7 +1079,7 @@ function profilePage(req) {
       '<div class="card" style="margin-top:0">' +
       favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
-      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + slug + '">★ ' + esc(x.name) + ' — Classic Model</a><form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
+      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + x.slug + '">★ ' + esc(x.name) + (x.classic && !x.collection ? ' — Classic Model' : ' — Model') + '</a><form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
       '</div>';
   } else {
     body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
@@ -848,11 +1091,11 @@ function profilePage(req) {
     body += '<h3>Performer collections</h3><div class="row">' +
       hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
   }
-  const models = classicModels();
-  if (models.length) {
-    body += '<h3>Classic models</h3><div class="row">' +
-      models.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
-  }
+  const pickerRow = list => '<div class="row">' + list.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
+  const rosterMods = allModels().filter(x => x.collection);
+  if (rosterMods.length) body += '<h3>Models</h3>' + pickerRow(rosterMods);
+  const classicMods = allModels().filter(x => x.classic && !x.collection);
+  if (classicMods.length) body += '<h3>Classic models</h3>' + pickerRow(classicMods);
 
   /* (f) New in Your Favorites, standing on the profile itself */
   if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, liveVideos());
@@ -998,7 +1241,12 @@ const server = http.createServer(async (req, res) => {
     if (path === '/models' && req.method === 'GET') return send(200, modelsPage(req));
     if ((m = path.match(/^\/model\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = modelPage(req, m[1]);
-      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such model</h1><p class="lede">Profiles stand for the classic models the sources credit on two or more of the house\u2019s classic films.</p>'));
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such model</h1><p class="lede">Profiles stand for the models the sources credit on two or more of the house\u2019s films.</p>'));
+    }
+    if (path === '/series' && req.method === 'GET') return send(200, seriesIndexPage(req));
+    if ((m = path.match(/^\/series\/([a-z0-9-]+)$/)) && req.method === 'GET') {
+      const p = seriesPage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such series</h1>'));
     }
 
     // auth
@@ -1103,11 +1351,13 @@ const server = http.createServer(async (req, res) => {
     if ((m = path.match(/^\/favmodel\/([a-z0-9-]+)$/)) && req.method === 'POST') {
       const mem = member(req);
       if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
-      if (!modelBySlug(m[1])) return send(404, layout(req, 'Not found', '<h1>No such model</h1>'));
+      const mx = modelBySlug(m[1]);
+      if (!mx) return send(404, layout(req, 'Not found', '<h1>No such model</h1>'));
+      const modelSlug = mx.slug; /* canonical: 'abella-danger' stores as 'danger' */
       if (!Array.isArray(mem.favModels)) mem.favModels = [];
-      const i = mem.favModels.indexOf(m[1]);
+      const i = mem.favModels.indexOf(modelSlug);
       let on;
-      if (i >= 0) { mem.favModels.splice(i, 1); on = false; } else { mem.favModels.push(m[1]); on = true; }
+      if (i >= 0) { mem.favModels.splice(i, 1); on = false; } else { mem.favModels.push(modelSlug); on = true; }
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');

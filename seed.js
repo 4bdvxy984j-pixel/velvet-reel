@@ -6,7 +6,33 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.11';
+const BUILD = '2026.11.29.12';
+
+/* Build 2026.11.29.12 — EVERY MODEL A PROFILE (Steven's orders of
+   2026-11-29): "Make every model have a unique collection and
+   where you can see their profile with all their movies and types
+   of movies — a nice collection profile — and add the male model
+   also, and add Peter North, and other great ones and ones of
+   today, add their work years and everything, very nice and
+   beautiful." Plus his presentation orders the same day: models
+   lead the face of the house (a Models menu in the header on every
+   page, a Browse by Model section on the home page, model cards
+   first in search — every roster surface in the Classic Models
+   card format he approved: a portrait still, the name big, and the
+   "N films · years" line); Ember's door moves to the TOP of the
+   home page as a full-width candlelit feature; and SERIES stand
+   as their own organization — the sequences the records themselves
+   prove, hunted first-season-first, gaps reported never papered.
+   The model hunt (hunt-12) verified 26 new models through the six
+   gates inside the day's 500-scan cap (458 model scans + 30 series
+   scans = 488): every name shelved, Peter North first. Verified
+   films whose own records file under no shelf in the house's
+   vocabulary wait in the deck under their collections — nothing
+   was filed on a guess. Work years print only where IAFD or
+   Wikipedia states them (MODEL_FACTS below, evidence in
+   hunt-12/model-facts.json); everywhere else the profile shows
+   the films-here span from the films' own recorded years, or no
+   years line at all. */
 
 /* Build 2026.11.29.11 — Steven's standing order: "Make every
    collection tap to open." Build .10 made the collection pill a
@@ -188,12 +214,99 @@ if (RARE_FINDS_REC) RARE_FINDS_REC.intro = 'The hardest foot films in the house 
    both APIs; every find still runs the six gates, and the Truth gate
    additionally requires the performer's surname in the title/tags. */
 const PERFORMER_HUNTS = [
-  { id: 'hunt-danger', name: 'Abella Danger', typeSlug: 'foot-fetish', collection: 'danger', label: 'Danger', status: 'active', extraTerms: ['Abella Danger footjob', 'Abella Danger feet worship', 'Abella Danger soles', 'Abella Danger foot fetish'] },
-  { id: 'hunt-brandi-love', name: 'Brandi Love', typeSlug: 'milf', collection: 'brandi-love', label: 'Brandi Love', status: 'active' },
-  { id: 'hunt-alexis-fawx', name: 'Alexis Fawx', typeSlug: 'milf', collection: 'alexis-fawx', label: 'Alexis Fawx', status: 'active' },
-  { id: 'hunt-lisa-ann', name: 'Lisa Ann', typeSlug: 'milf', collection: 'lisa-ann', label: 'Lisa Ann', status: 'active' },
-  { id: 'hunt-cory-chase', name: 'Cory Chase', typeSlug: 'milf', collection: 'cory-chase', label: 'Cory Chase', status: 'active' }
+  { id: 'hunt-danger', name: 'Abella Danger', typeSlug: 'foot-fetish', collection: 'danger', label: 'Danger', status: 'active', gender: 'f', extraTerms: ['Abella Danger footjob', 'Abella Danger feet worship', 'Abella Danger soles', 'Abella Danger foot fetish'] },
+  { id: 'hunt-brandi-love', name: 'Brandi Love', typeSlug: 'milf', collection: 'brandi-love', label: 'Brandi Love', status: 'active', gender: 'f' },
+  { id: 'hunt-alexis-fawx', name: 'Alexis Fawx', typeSlug: 'milf', collection: 'alexis-fawx', label: 'Alexis Fawx', status: 'active', gender: 'f' },
+  { id: 'hunt-lisa-ann', name: 'Lisa Ann', typeSlug: 'milf', collection: 'lisa-ann', label: 'Lisa Ann', status: 'active', gender: 'f' },
+  { id: 'hunt-cory-chase', name: 'Cory Chase', typeSlug: 'milf', collection: 'cory-chase', label: 'Cory Chase', status: 'active', gender: 'f' },
+  /* Build 2026.11.29.12 — the full model roster (Steven's order:
+     Peter North first, the male greats, and the current stars).
+     Each hunt was run offline through the same six gates inside
+     the day's scan cap (evidence: hunt-12/); the Scout keeps
+     hunting them on its rounds like every standing collection. */
+  { id: 'hunt-peter-north', name: 'Peter North', typeSlug: 'couples', collection: 'peter-north', label: 'Peter North', status: 'active', gender: 'm' },
+  { id: 'hunt-tom-byron', name: 'Tom Byron', typeSlug: 'milf', collection: 'tom-byron', label: 'Tom Byron', status: 'active', gender: 'm' },
+  { id: 'hunt-randy-spears', name: 'Randy Spears', typeSlug: 'milf', collection: 'randy-spears', label: 'Randy Spears', status: 'active', gender: 'm' },
+  { id: 'hunt-evan-stone', name: 'Evan Stone', typeSlug: 'couples', collection: 'evan-stone', label: 'Evan Stone', status: 'active', gender: 'm' },
+  { id: 'hunt-lexington-steele', name: 'Lexington Steele', typeSlug: 'couples', collection: 'lexington-steele', label: 'Lexington Steele', status: 'active', gender: 'm' },
+  { id: 'hunt-mick-blue', name: 'Mick Blue', typeSlug: 'couples', collection: 'mick-blue', label: 'Mick Blue', status: 'active', gender: 'm' },
+  { id: 'hunt-keiran-lee', name: 'Keiran Lee', typeSlug: 'milf', collection: 'keiran-lee', label: 'Keiran Lee', status: 'active', gender: 'm' },
+  { id: 'hunt-johnny-sins', name: 'Johnny Sins', typeSlug: 'milf', collection: 'johnny-sins', label: 'Johnny Sins', status: 'active', gender: 'm' },
+  { id: 'hunt-danny-d', name: 'Danny D', typeSlug: 'milf', collection: 'danny-d', label: 'Danny D', status: 'active', gender: 'm' },
+  { id: 'hunt-manuel-ferrara', name: 'Manuel Ferrara', typeSlug: 'pov', collection: 'manuel-ferrara', label: 'Manuel Ferrara', status: 'active', gender: 'm' },
+  { id: 'hunt-tommy-pistol', name: 'Tommy Pistol', typeSlug: 'amateur', collection: 'tommy-pistol', label: 'Tommy Pistol', status: 'active', gender: 'm' },
+  { id: 'hunt-xander-corvus', name: 'Xander Corvus', typeSlug: 'couples', collection: 'xander-corvus', label: 'Xander Corvus', status: 'active', gender: 'm' },
+  { id: 'hunt-small-hands', name: 'Small Hands', typeSlug: 'couples', collection: 'small-hands', label: 'Small Hands', status: 'active', gender: 'm' },
+  { id: 'hunt-isiah-maxwell', name: 'Isiah Maxwell', typeSlug: 'couples', collection: 'isiah-maxwell', label: 'Isiah Maxwell', status: 'active', gender: 'm' },
+  { id: 'hunt-jax-slayher', name: 'Jax Slayher', typeSlug: 'couples', collection: 'jax-slayher', label: 'Jax Slayher', status: 'active', gender: 'm' },
+  { id: 'hunt-dredd', name: 'Dredd', typeSlug: 'couples', collection: 'dredd', label: 'Dredd', status: 'active', gender: 'm' },
+  { id: 'hunt-angela-white', name: 'Angela White', typeSlug: 'threesomes', collection: 'angela-white', label: 'Angela White', status: 'active', gender: 'f' },
+  { id: 'hunt-riley-reid', name: 'Riley Reid', typeSlug: 'threesomes', collection: 'riley-reid', label: 'Riley Reid', status: 'active', gender: 'f' },
+  { id: 'hunt-lana-rhoades', name: 'Lana Rhoades', typeSlug: 'couples', collection: 'lana-rhoades', label: 'Lana Rhoades', status: 'active', gender: 'f' },
+  { id: 'hunt-mia-malkova', name: 'Mia Malkova', typeSlug: 'couples', collection: 'mia-malkova', label: 'Mia Malkova', status: 'active', gender: 'f' },
+  { id: 'hunt-adriana-chechik', name: 'Adriana Chechik', typeSlug: 'threesomes', collection: 'adriana-chechik', label: 'Adriana Chechik', status: 'active', gender: 'f' },
+  { id: 'hunt-emily-willis', name: 'Emily Willis', typeSlug: 'pov', collection: 'emily-willis', label: 'Emily Willis', status: 'active', gender: 'f' },
+  { id: 'hunt-gianna-dior', name: 'Gianna Dior', typeSlug: 'pov', collection: 'gianna-dior', label: 'Gianna Dior', status: 'active', gender: 'f' },
+  { id: 'hunt-kenzie-anne', name: 'Kenzie Anne', typeSlug: 'couples', collection: 'kenzie-anne', label: 'Kenzie Anne', status: 'active', gender: 'f' },
+  { id: 'hunt-blake-blossom', name: 'Blake Blossom', typeSlug: 'couples', collection: 'blake-blossom', label: 'Blake Blossom', status: 'active', gender: 'f' },
+  { id: 'hunt-violet-myers', name: 'Violet Myers', typeSlug: 'amateur', collection: 'violet-myers', label: 'Violet Myers', status: 'active', gender: 'f' }
 ];
+
+/* Series (build 2026.11.29.12, Steven's order: "have series of
+   movies and get the first season first"). A series stands here
+   only where the films' own records carry their places — title
+   markers and recorded years; membership lives on the film
+   records themselves (`series` + `installment`). The hunt went
+   first-installment-first and reported its gaps honestly:
+   Insatiable II, Deep Throat Part II, Emmanuelle 2, Debbie Does
+   Dallas III and Brazzers House S1E1 were hunted and NOT found in
+   verifiable form (evidence: hunt-12/hunt-12-provenance.json). */
+const SERIES = [
+  { slug: 'taboo', name: 'Taboo', kind: 'movies' },
+  { slug: 'aunt-peg', name: 'Aunt Peg', kind: 'movies' },
+  { slug: 'devil-in-miss-jones', name: 'The Devil in Miss Jones', kind: 'movies' },
+  { slug: 'debbie-does-dallas', name: 'Debbie Does Dallas', kind: 'movies' },
+  { slug: 'behind-the-green-door', name: 'Behind the Green Door', kind: 'movies' },
+  { slug: 'insatiable', name: 'Insatiable', kind: 'movies' },
+  { slug: 'deep-throat', name: 'Deep Throat', kind: 'movies' },
+  { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies' },
+  { slug: 'pirates', name: 'Pirates', kind: 'movies' }
+];
+
+/* Verified career years (build 2026.11.29.12) — ONLY where IAFD or
+   Wikipedia states them; the evidence file with the exact source
+   URL per model is hunt-12/model-facts.json. A model absent here
+   has NO verified years: her/his profile shows the films-here span
+   from the films' own recorded years, or no years line at all.
+   `span` prints verbatim where a career ran in separate periods. */
+const MODEL_FACTS = {
+  'adriana-chechik': { start: 2013, end: null, source: 'https://en.wikipedia.org/wiki/Adriana_Chechik', sourceName: 'Wikipedia' },
+  'alexis-fawx': { start: 2010, end: null, source: 'https://en.wikipedia.org/wiki/Alexis_Fawx', sourceName: 'Wikipedia' },
+  'angela-white': { start: 2003, end: null, source: 'https://en.wikipedia.org/wiki/Angela_White', sourceName: 'Wikipedia' },
+  'annette-haven': { start: 1973, end: null, source: 'https://en.wikipedia.org/wiki/Annette_Haven', sourceName: 'Wikipedia' },
+  'blake-blossom': { start: 2020, end: null, source: 'https://en.wikipedia.org/wiki/Blake_Blossom', sourceName: 'Wikipedia' },
+  'brandi-love': { start: 2003, end: null, source: 'https://en.wikipedia.org/wiki/Brandi_Love', sourceName: 'Wikipedia' },
+  'christy-canyon': { start: 1984, end: null, source: 'https://en.wikipedia.org/wiki/Christy_Canyon', sourceName: 'Wikipedia' },
+  'danger': { start: 2014, end: 2022, source: 'https://en.wikipedia.org/wiki/Abella_Danger', sourceName: 'Wikipedia' },
+  'danny-d': { start: 2006, end: null, source: 'https://en.wikipedia.org/wiki/Danny_D', sourceName: 'Wikipedia' },
+  'desiree-cousteau': { start: 1978, end: 1981, source: 'https://en.wikipedia.org/wiki/D%C3%A9sir%C3%A9e_Cousteau', sourceName: 'Wikipedia' },
+  'emily-willis': { start: 2017, end: 2024, source: 'https://en.wikipedia.org/wiki/Emily_Willis', sourceName: 'Wikipedia' },
+  'evan-stone': { start: 1997, end: null, source: 'https://en.wikipedia.org/wiki/Evan_Stone', sourceName: 'Wikipedia' },
+  'gianna-dior': { start: 2018, end: null, source: 'https://en.wikipedia.org/wiki/Gianna_Dior', sourceName: 'Wikipedia' },
+  'ginger-lynn': { start: 1982, end: null, source: 'https://en.wikipedia.org/wiki/Ginger_Lynn', sourceName: 'Wikipedia' },
+  'jax-slayher': { start: 2013, end: null, source: 'https://en.wikipedia.org/wiki/Jax_Slayher', sourceName: 'Wikipedia' },
+  'johnny-sins': { start: 2006, end: null, source: 'https://en.wikipedia.org/wiki/Johnny_Sins', sourceName: 'Wikipedia' },
+  'keiran-lee': { start: 2002, end: null, source: 'https://en.wikipedia.org/wiki/Keiran_Lee', sourceName: 'Wikipedia' },
+  'lana-rhoades': { start: 2016, end: 2017, source: 'https://en.wikipedia.org/wiki/Lana_Rhoades', sourceName: 'Wikipedia' },
+  'lexington-steele': { start: 1994, end: null, source: 'https://en.wikipedia.org/wiki/Lexington_Steele', sourceName: 'Wikipedia' },
+  'lisa-ann': { span: '1994–1997, 2006–2014, 2018–2020', source: 'https://en.wikipedia.org/wiki/Lisa_Ann', sourceName: 'Wikipedia' },
+  'manuel-ferrara': { start: 1997, end: null, source: 'https://en.wikipedia.org/wiki/Manuel_Ferrara', sourceName: 'Wikipedia' },
+  'mia-malkova': { start: 2012, end: 2021, source: 'https://en.wikipedia.org/wiki/Mia_Malkova', sourceName: 'Wikipedia' },
+  'peter-north': { display: '1983–retired', source: 'https://en.wikipedia.org/wiki/Peter_North_(actor)', sourceName: 'Wikipedia' },
+  'riley-reid': { start: 2010, end: null, source: 'https://en.wikipedia.org/wiki/Riley_Reid', sourceName: 'Wikipedia' },
+  'samantha-fox': { start: 1975, end: 1984, source: 'https://en.wikipedia.org/wiki/Samantha_Fox_(American_actress)', sourceName: 'Wikipedia' },
+  'tom-byron': { span: '1982–1993, 1996–present', source: 'https://en.wikipedia.org/wiki/Tom_Byron', sourceName: 'Wikipedia' }
+};
 
 /* The pinned catalog ships in chunks (catalog-seed.json,
    catalog-seed-2.json, …) so every file stays pushable. */
@@ -226,4 +339,4 @@ try {
   }
 } catch (e) { MEMBERS = []; }
 
-module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, CATALOG, MEMBERS };
+module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, SERIES, MODEL_FACTS, CATALOG, MEMBERS };
