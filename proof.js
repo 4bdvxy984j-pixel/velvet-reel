@@ -391,6 +391,92 @@ async function main() {
   r = await req(anon, 'GET', '/search?q=golden+age');
   t('classics: search "golden age" finds the 70s sub-shelf', r.text.includes('<span class="nm">Golden Age 70s</span>'));
 
+  /* favorite types + recommendations + Scout steering (build 2026.11.29.5) */
+  t('favtypes: member record carries favCollections', Array.isArray(memberRec.favCollections));
+  t('favtypes: scout share is a no-op at zero fans', scout.shareCap(20, 0) === 20 && scout.shareCap(60, 0) === 60);
+  t('favtypes: scout share grows with aggregate fans', scout.shareCap(20, 1) === 30 && scout.shareCap(20, 2) === 40);
+  t('favtypes: scout share is capped at 4x', scout.shareCap(10, 100) === 40);
+  const zeroDemand = scout.favoriteDemand({ members: {} });
+  t('favtypes: zero favorites anywhere reads as zero demand', zeroDemand.members === 0 && Object.keys(zeroDemand.type).length === 0 && Object.keys(zeroDemand.collection).length === 0);
+
+  const weekAgoK = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const staleK = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10);
+  const threeDaysK = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const vFavNew = fixtureVideo({ status: 'live', title: 'Lesbian Fresh Fixture', types: ['lesbian'], landedDate: todayK });
+  const vFavWeek = fixtureVideo({ status: 'live', title: 'Lesbian Week Fixture', types: ['lesbian'], landedDate: threeDaysK });
+  const vFavStale = fixtureVideo({ status: 'live', title: 'Lesbian Stale Fixture', types: ['lesbian'], landedDate: staleK });
+  const vNonFav = fixtureVideo({ status: 'live', title: 'Solo Fresh Fixture', types: ['solo'], landedDate: todayK });
+  const vRec = fixtureVideo({ status: 'live', title: 'Recs Danger Fixture', types: ['milf'], collection: 'danger', views: 999999999, landedDate: ydayK });
+  const vFavDeck = fixtureVideo({ status: 'deck', title: 'Fav Driven Deck Fixture', types: ['milf'], band: 'good', score: 74, favDriven: true });
+  for (const v of [vFavNew, vFavWeek, vFavStale, vNonFav, vRec]) { store.state.videos[v.id] = v; store.state.videoOrder.push(v.id); }
+  store.state.videos[vFavDeck.id] = vFavDeck; store.state.videoOrder.unshift(vFavDeck.id);
+  store.saveNow();
+
+  r = await req(mem, 'POST', '/follow/lesbian');
+  t('favtypes: favorite a type persists', memberRec.follows.includes('lesbian'));
+  r = await req(mem, 'POST', '/favcol/danger', null, { Accept: 'application/json' });
+  t('favtypes: favorite a collection toggles on', JSON.parse(r.text).favorite === true && memberRec.favCollections.includes('danger'));
+  r = await req(mem, 'POST', '/favcol/nope-collection', null, { Accept: 'application/json' });
+  t('favtypes: unknown collection refused', r.status === 404 && !memberRec.favCollections.includes('nope-collection'));
+  const demand = scout.favoriteDemand(store.state);
+  t('favtypes: aggregate demand counts fans, types and collections',
+    demand.members >= 1 && demand.type.milf >= 1 && demand.type.lesbian >= 1 && demand.collection.danger === 1);
+
+  const inFavOf = v => v.types.some(x => memberRec.follows.includes(x)) || (v.collection && memberRec.favCollections.includes(v.collection));
+  r = await req(mem, 'GET', '/');
+  const railAt = r.text.indexOf('New in your favorites');
+  const railSeg = railAt >= 0 ? r.text.slice(railAt, r.text.indexOf('<h2', railAt + 10)) : '';
+  const favToday = Object.values(store.state.videos).filter(v => v.status === 'live' && v.landedDate === todayK && inFavOf(v)).length;
+  const favWeek = Object.values(store.state.videos).filter(v => v.status === 'live' && v.landedDate && v.landedDate >= weekAgoK && v.landedDate <= todayK && inFavOf(v)).length;
+  t('favtypes: home shows the New in Your Favorites rail', railAt >= 0);
+  t('favtypes: rail carries today\u2019s film from a favorite type', railSeg.includes('Lesbian Fresh Fixture'));
+  t('favtypes: rail keeps non-favorite types and stale films out', !railSeg.includes('Solo Fresh Fixture') && !railSeg.includes('Lesbian Stale Fixture'));
+  t('favtypes: rail prints the honest counts', railSeg.includes(favToday + ' new today') && railSeg.includes(favWeek + ' this week'));
+  const recAt = r.text.indexOf('Recommended for you');
+  const recSeg = recAt >= 0 ? r.text.slice(recAt, r.text.indexOf('<h2', recAt + 10)) : '';
+  t('favtypes: recommendations carry the honest label', r.text.includes('Picked from your favorites and what you\u2019ve watched'));
+  t('favtypes: recommendations surface an unwatched film tied to favorites', recSeg.includes('Recs Danger Fixture'));
+  t('favtypes: recommendations leave out what was already watched', !recSeg.includes('Live Fixture MILF Film'));
+  t('favtypes: home highlights a favorite shelf in gold', r.text.includes('★ MILF — your type') && r.text.includes('Your favorite'));
+
+  r = await req(mem, 'GET', '/type/milf');
+  t('favtypes: favorited shelf page wears the gold toggle + pill', r.text.includes('Favorited — tap to remove') && r.text.includes('Your favorite'));
+  r = await req(mem, 'GET', '/type/solo');
+  t('favtypes: unfavorited shelf offers the favorite toggle plainly', r.text.includes('Favorite this type') && !r.text.includes('Favorited — tap to remove'));
+  r = await req(mem, 'GET', '/type/foot-fetish');
+  t('favtypes: favorited collection is marked on its shelf', r.text.includes('The Danger Collection') && r.text.includes('Favorited — tap to remove'));
+  r = await req(mem, 'GET', '/search?q=milf');
+  t('favtypes: search matchcard highlights the favorite shelf', r.text.includes('matchcard fav') && r.text.includes('Your favorite'));
+  r = await req(anon, 'GET', '/search?q=milf');
+  t('favtypes: signed-out visitors see no favorite highlight', !r.text.includes('Your favorite'));
+
+  r = await req(mem, 'GET', '/profile');
+  t('favtypes: profile lists My Favorite Types with types + collections',
+    r.text.includes('My Favorite Types') && r.text.includes('★ MILF') && r.text.includes('The Danger Collection'));
+  r = await req(mem, 'POST', '/favcol/danger');
+  t('favtypes: removing a collection favorite persists', !memberRec.favCollections.includes('danger'));
+  r = await req(mem, 'POST', '/follow/lesbian');
+  t('favtypes: removing a type favorite persists', !memberRec.follows.includes('lesbian'));
+  await req(mem, 'POST', '/favcol/danger');
+
+  const mem4 = jar(); await req(mem4, 'POST', '/age/enter');
+  r = await req(mem4, 'POST', '/join', { name: 'Fresh Member', email: 'fresh@example.com', password: 'freshpass1' });
+  r = await req(mem4, 'GET', '/');
+  t('favtypes: a fresh member is prompted to pick favorites, not shown empty picks',
+    r.text.includes('Pick some favorite types') && !r.text.includes('New in your favorites'));
+  r = await req(anon, 'GET', '/');
+  t('favtypes: signed-out visitors get the join prompt for recommendations', r.text.includes('tell the Reel your favorite types'));
+
+  r = await req(own, 'GET', '/deck');
+  t('favtypes: deck reports favorites steering the Scout', r.text.includes('steering the Scout'));
+  t('favtypes: deck marks a favorite-driven pending find', r.text.includes('Fav Driven Deck Fixture') && r.text.includes('members\u2019 favorite'));
+  t('favtypes: deck offers the members download', r.text.includes('/deck/members.json'));
+  r = await req(own, 'GET', '/deck/members.json');
+  const mems = JSON.parse(r.text);
+  t('favtypes: members download carries favorites + favorite types',
+    Array.isArray(mems) && mems.some(x => x.email === 'proof@example.com' && x.follows.includes('milf') && x.favCollections.includes('danger') && Array.isArray(x.favorites)));
+  t('favtypes: pinned members seed loads as an array', Array.isArray(seed.MEMBERS));
+
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
   process.exit(fail ? 1 : 0);

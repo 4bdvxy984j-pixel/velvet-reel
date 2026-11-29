@@ -92,6 +92,91 @@ function typeName(slug) {
   const r = S().roster.find(r => r.slug === slug);
   return r ? r.name : slug;
 }
+/* ---------- favorite types + recommendations (build 2026.11.29.5) ----------
+   A member's favorite TYPES are their followed shelves/sub-shelves
+   (m.follows) plus their favorite performer collections
+   (m.favCollections). Everything below derives from the house's own
+   records — the member's lists and their Continue Watching shelf —
+   never from anywhere else. */
+function favTypeSlugs(m) { return m ? (m.follows || []) : []; }
+function favCollectionSlugs(m) { return m ? (m.favCollections || []) : []; }
+function isFavType(m, slug) { return !!m && favTypeSlugs(m).includes(slug); }
+function isFavCollection(m, collection) { return !!m && !!collection && favCollectionSlugs(m).includes(collection); }
+function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0); }
+function huntOf(collection) { return (S().performerHunts || []).find(h => h.collection === collection) || null; }
+const FAV_PILL = '<span class="pill favstar">★ Your favorite</span>';
+function filmInFavorites(m, v) {
+  return v.types.some(t => isFavType(m, t)) || isFavCollection(m, v.collection);
+}
+/* New in your favorites: films that landed today first, then the last
+   seven days, in the member's favorite types/collections — newest
+   first, with the true counts, never a dressed-up number. */
+function newInFavorites(m, live) {
+  const today = store.todayKey();
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const films = live.filter(v => filmInFavorites(m, v) && v.landedDate && v.landedDate >= weekAgo && v.landedDate <= today)
+    .sort((a, b) => (b.landedDate || '').localeCompare(a.landedDate || '') || (b.at || '').localeCompare(a.at || ''));
+  return { films, todayCount: films.filter(v => v.landedDate === today).length };
+}
+/* Recommendations: unwatched, un-hearted films scored from the
+   member's own signals — favorite collections and types first, then
+   collections/types shared with films they favorited or watched,
+   then sibling sub-shelves (and parents) of favorited shelves. */
+function recommendationsFor(m, live, capN) {
+  if (!m) return [];
+  const watched = new Set((m.continueWatching || []).map(c => c.id));
+  const hearted = new Set(m.favorites || []);
+  const favTypes = new Set(favTypeSlugs(m));
+  const favCols = new Set(favCollectionSlugs(m));
+  if (!favTypes.size && !favCols.size && !watched.size && !hearted.size) return [];
+  const kinTypes = new Set();
+  for (const slug of favTypes) {
+    const r = S().roster.find(x => x.slug === slug);
+    if (!r) continue;
+    if (r.parent) kinTypes.add(r.parent);
+    for (const c of S().roster.filter(x => x.parent === slug)) kinTypes.add(c.slug);
+  }
+  const sigCols = new Set(favCols), sigTypes = new Set();
+  for (const id of [...watched, ...hearted]) {
+    const v = S().videos[id];
+    if (!v) continue;
+    if (v.collection) sigCols.add(v.collection);
+    (v.types || []).forEach(t => sigTypes.add(t));
+  }
+  const scored = [];
+  for (const v of live) {
+    if (watched.has(v.id) || hearted.has(v.id)) continue;
+    let s = 0;
+    if (v.collection && favCols.has(v.collection)) s += 4;
+    else if (v.collection && sigCols.has(v.collection)) s += 3;
+    if (v.types.some(t => favTypes.has(t))) s += 3;
+    else if (v.types.some(t => kinTypes.has(t))) s += 2;
+    else if (v.types.some(t => sigTypes.has(t))) s += 1;
+    if (s > 0) scored.push({ v, s });
+  }
+  scored.sort((a, b) => b.s - a.s || (b.v.views || 0) - (a.v.views || 0));
+  return scored.slice(0, capN || 12).map(x => x.v);
+}
+function newInFavoritesRail(m, live) {
+  const { films, todayCount } = newInFavorites(m, live);
+  if (!films.length) {
+    return '<h2>New in your favorites</h2><div class="card"><p class="lede" style="margin:0">Nothing new in your favorites this week — the Scout hunts your types every day, and the keeper approves the best of what it finds. When something lands, it shows up here first.</p></div>';
+  }
+  return '<h2>New in your favorites <span class="small">' + todayCount + ' new today · ' + films.length + ' this week</span></h2><div class="grid">' + films.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+}
+function recommendationsRail(req, m, live) {
+  if (!m) {
+    return '<h2>Recommended for you</h2><div class="card"><h3 style="margin-top:0">Picks that learn your taste</h3><p class="lede">Join free and tell the Reel your favorite types — it will flag what\u2019s new in them, hunt for more of them every day, and pick films for you from them.</p><p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p></div>';
+  }
+  const recs = recommendationsFor(m, live, 12);
+  if (!recs.length) {
+    if (!hasFavoriteTypes(m) && !(m.continueWatching || []).length) {
+      return '<h2>Recommended for you</h2><div class="card"><p class="lede" style="margin:0">Pick some favorite types and this rail fills with picks from them — tap ★ Favorite on any shelf or collection, or choose them on <a href="/profile">your profile</a>.</p></div>';
+    }
+    return '<h2>Recommended for you</h2><div class="card"><p class="lede" style="margin:0">You\u2019ve already been through everything the shelves hold for your favorites — the Scout hunts for more every day.</p></div>';
+  }
+  return '<h2>Recommended for you <span class="small">Picked from your favorites and what you\u2019ve watched — this house\u2019s own shelves only, nothing tracked anywhere else</span></h2><div class="grid">' + recs.map(v => tile(v, m)).join('') + '</div>';
+}
 function slugify(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 }
@@ -160,6 +245,10 @@ footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 10px;colo
 .matchcard .grow{flex:1}
 .matchcard .nm{font-size:19px;color:var(--ink)}
 .matchcard .kind{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif}
+.pill.favstar{background:linear-gradient(180deg,#e8c987,#b98c3e);color:#2a1802;border-color:#f0d9a0;font-weight:bold;text-transform:none;letter-spacing:.02em}
+.matchcard.fav{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.btn.faved{border-color:var(--brass);color:var(--brass2);background:linear-gradient(180deg,#4a3410,#2a1c08)}
+h2 .favstar{vertical-align:middle;margin-left:8px}
 @media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}}
 `;
 
@@ -244,19 +333,21 @@ function homePage(req) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
   }
-  const shelf = (title, vids, href) => {
+  const shelf = (title, vids, href, fav) => {
     if (!vids.length) return '';
-    return '<h2>' + esc(title) + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+    return '<h2>' + (fav ? '★ ' : '') + esc(title) + (fav ? FAV_PILL : '') + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
   };
+  if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, live);
+  body += recommendationsRail(req, m, live);
   if (m && m.follows.length) {
     for (const slug of m.follows) {
-      body += shelf(typeName(slug) + ' — your type', live.filter(v => v.types.includes(slug)), '/type/' + slug);
+      body += shelf(typeName(slug) + ' — your type', live.filter(v => v.types.includes(slug)), '/type/' + slug, true);
     }
   }
   body += shelf('New on the Reel', [...live].sort((a, b) => (b.at || '').localeCompare(a.at || '')), null);
   for (const r of S().roster.filter(r => r.status === 'active')) {
     if (m && m.follows.includes(r.slug)) continue;
-    body += shelf(r.name, live.filter(v => v.types.includes(r.slug)), '/type/' + r.slug);
+    body += shelf(r.name, live.filter(v => v.types.includes(r.slug)), '/type/' + r.slug, isFavType(m, r.slug));
   }
   return layout(req, 'Shelves', body + CLIENT_JS, { homeSearch: true });
 }
@@ -269,12 +360,14 @@ function typePage(req, slug) {
   const following = m && m.follows.includes(slug);
   const parentRec = r.parent ? S().roster.find(x => x.slug === r.parent) : null;
   const children = S().roster.filter(x => x.parent === slug && x.status === 'active');
-  let body = '<h1>' + esc(r.name) + '</h1>' +
-    (parentRec ? '<p class="small">A sub-shelf of <a href="/type/' + parentRec.slug + '">' + esc(parentRec.name) + '</a></p>' : '') +
+  let body = '<h1>' + esc(r.name) + (following ? ' ' + FAV_PILL : '') + '</h1>' +
+    (parentRec ? '<p class="small">A sub-shelf of <a href="/type/' + parentRec.slug + '">' + esc(parentRec.name) + '</a>' + (isFavType(m, parentRec.slug) ? ' ' + FAV_PILL : '') + '</p>' : '') +
     (r.intro ? '<p class="lede">' + esc(r.intro) + '</p>' : '') +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' on this shelf.</p>' +
-    (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small" href="/type/' + c.slug + '">' + esc(c.name) + '</a>').join('') + '</div>' : '');
-  if (m) body += '<form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small' + (following ? '' : ' brass') + '" type="submit">' + (following ? 'Following — tap to unfollow' : 'Follow this type') + '</button></form>';
+    (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small' + (isFavType(m, c.slug) ? ' faved' : '') + '" href="/type/' + c.slug + '">' + (isFavType(m, c.slug) ? '★ ' : '') + esc(c.name) + '</a>').join('') + '</div>' : '');
+  if (m) body += '<form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small' + (following ? ' faved' : ' brass') + '" type="submit">' + (following ? '★ Favorited — tap to remove' : '★ Favorite this type') + '</button></form>' +
+    (following ? '<p class="small">One of your favorite types: new arrivals in it lead your home page, and the Scout gives it a bigger share of its daily hunt.</p>' : '<p class="small">Favorite a type and its new arrivals lead your home page — and the Scout hunts it harder, every day.</p>');
+  else body += '<p class="small"><a href="/join">Join free</a> to favorite this type — its new arrivals will lead your home page, and the Scout will hunt it harder for you.</p>';
   if (!vids.length) {
     body += '<div class="card">Nothing approved on this shelf yet — the Scout is hunting.</div>';
   } else {
@@ -283,7 +376,10 @@ function typePage(req, slug) {
       const cv = vids.filter(v => v.collection === h.collection);
       if (!cv.length) continue;
       cv.forEach(v => inCollection.add(v.id));
-      body += '<h2 id="collection-' + h.collection + '">★ The ' + esc(h.label) + ' Collection</h2><div class="grid">' + cv.map(v => tile(v, m)).join('') + '</div>';
+      const colFav = isFavCollection(m, h.collection);
+      body += '<h2 id="collection-' + h.collection + '">★ The ' + esc(h.label) + ' Collection' + (colFav ? FAV_PILL : '') + '</h2>' +
+        (m ? '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (colFav ? ' faved' : ' brass') + '" type="submit">' + (colFav ? '★ Favorited — tap to remove' : '★ Favorite this collection') + '</button></form>' : '') +
+        '<div class="grid" style="margin-top:14px">' + cv.map(v => tile(v, m)).join('') + '</div>';
     }
     const rest = vids.filter(v => !inCollection.has(v.id));
     if (rest.length) body += (inCollection.size ? '<h2>More on this shelf</h2>' : '') + '<div class="grid" style="margin-top:18px">' + rest.map(v => tile(v, m)).join('') + '</div>';
@@ -319,6 +415,10 @@ function watchPage(req, id) {
     (m ? '<button class="btn' + (fav ? ' brass' : '') + '" data-fav="' + v.id + '" type="button">' + (fav ? '♥ In favorites' : '♡ Favorite') + '</button>' +
           '<form class="inline" method="POST" action="/later/' + v.id + '"><button class="btn" type="submit">' + (later ? 'In Watch Later ✓' : 'Watch Later') + '</button></form>'
         : '<a class="btn brass" href="/join">Join free to save favorites</a>') +
+    '</div>' +
+    '<div class="row" style="margin-top:12px"><span class="small">On the shelves:</span>' +
+    v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
+    (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/type/' + huntOf(v.collection).typeSlug + '#collection-' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -393,7 +493,7 @@ function runSearch(q) {
     if (nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) score = 100;
     else if (synTypes.has(r.slug)) score = 80;
     else if (tokens.some(t => t.length >= 3 && nameN.split(' ').some(w => w.includes(t) || (w.length >= 3 && t.includes(w))))) score = 60;
-    if (score) shelves.push({ kind: r.parent ? 'Sub-shelf' : 'Shelf', name: r.name, sub: r.parent ? 'under ' + typeName(r.parent) : '', count: filmCount(r.slug), href: '/type/' + r.slug, score });
+    if (score) shelves.push({ kind: r.parent ? 'Sub-shelf' : 'Shelf', name: r.name, sub: r.parent ? 'under ' + typeName(r.parent) : '', count: filmCount(r.slug), href: '/type/' + r.slug, score, slug: r.slug });
   }
   for (const h of hunts) {
     const nameN = normText(h.name), labelN = normText(h.label);
@@ -401,7 +501,7 @@ function runSearch(q) {
     if ((nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) || (labelN && (labelN === qNorm || qNorm.includes(labelN)))) score = 100;
     else if (tokens.some(t => t.length >= 3 && (nameN + ' ' + labelN).split(' ').some(w => w.startsWith(t) || w.includes(t)))) score = 70;
     if (score) {
-      shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/type/' + h.typeSlug + '#collection-' + h.collection, score });
+      shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/type/' + h.typeSlug + '#collection-' + h.collection, score, collection: h.collection });
     }
   }
   shelves.sort((a, b) => b.score - a.score || b.count - a.count);
@@ -437,14 +537,16 @@ function searchPage(req, q) {
   let body = '<h1>Search the Reel</h1>' + form;
   if (!query) {
     body += '<p class="lede">Type a film title, a performer\u2019s name, or a type — plain words work: try \u201Cfeet\u201D, \u201Cmoms\u201D, or \u201CDanger\u201D.</p>' +
-      '<h2>Browse the shelves</h2><div class="chips">' + S().roster.filter(r => r.status === 'active' && !r.parent).map(r => '<a class="btn small" href="/type/' + r.slug + '">' + esc(r.name) + '</a>').join('') + '</div>' + scope;
+      '<h2>Browse the shelves</h2><div class="chips">' + S().roster.filter(r => r.status === 'active' && !r.parent).map(r => '<a class="btn small' + (isFavType(m, r.slug) ? ' faved' : '') + '" href="/type/' + r.slug + '">' + (isFavType(m, r.slug) ? '★ ' : '') + esc(r.name) + '</a>').join('') + '</div>' + scope;
     return layout(req, 'Search', body + CLIENT_JS);
   }
   const found = runSearch(query);
   const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms;
   if (shelves.length) {
-    body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s =>
-      '<a class="matchcard" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span><span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>').join('');
+    body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s => {
+      const fav = s.collection ? isFavCollection(m, s.collection) : isFavType(m, s.slug);
+      return '<a class="matchcard' + (fav ? ' fav' : '') + '" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span>' + (fav ? FAV_PILL : '') + '<span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
+    }).join('');
   }
   if (films.length) {
     const shown = films.slice(0, 60);
@@ -458,8 +560,8 @@ function searchPage(req, q) {
     const perfs = (S().performerHunts || []).filter(h => h.status === 'active');
     body += '<div class="card"><h3 style="margin-top:0">Nothing on the shelves matches \u201C' + esc(query) + '\u201D yet</h3>' +
       '<p class="lede">The Scout hunts every day and the keeper approves the best of what it finds — a shelf for those words may still be coming. Meanwhile, try the nearest shelves:</p>' +
-      '<div class="chips">' + top.map(x => '<a class="btn small" href="/type/' + x.r.slug + '">' + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
-      perfs.map(h => '<a class="btn small brass" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') + '</div></div>';
+      '<div class="chips">' + top.map(x => '<a class="btn small' + (isFavType(m, x.r.slug) ? ' faved' : '') + '" href="/type/' + x.r.slug + '">' + (isFavType(m, x.r.slug) ? '★ ' : '') + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
+      perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') + '</div></div>';
   } else if (!films.length) {
     body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
   }
@@ -501,8 +603,23 @@ function profilePage(req) {
   body += section('Continue watching', cont, 'Films you open will wait for you here.');
   body += section('Favorites', shelfOf(m.favorites), 'Tap the heart on any film and it lands here.');
   body += section('Watch Later', shelfOf(m.later), 'Nothing saved for later yet.');
-  body += '<h2>My Types</h2><p class="lede">Types you follow move to the top of your home shelves.</p><div class="row">' +
-    S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' brass' : '') + '" type="submit">' + esc(r.name) + (m.follows.includes(r.slug) ? ' ✓' : '') + '</button></form>').join('') + '</div>';
+  body += '<h2>My Favorite Types</h2><p class="lede">Your favorites wear gold ★ everywhere in the house. New arrivals in them lead your home page, the Scout hunts them harder every day, and your recommendations are picked from them.</p>';
+  if (hasFavoriteTypes(m)) {
+    body += '<div class="card" style="margin-top:0">' +
+      favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
+      '</div>';
+  } else {
+    body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
+  }
+  body += '<h3>Shelves &amp; sub-shelves</h3><div class="row">' +
+    S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' faved' : '') + '" type="submit">' + (m.follows.includes(r.slug) ? '★ ' : '') + esc(r.name) + '</button></form>').join('') + '</div>';
+  const hunts = (S().performerHunts || []).filter(h => h.status === 'active');
+  if (hunts.length) {
+    body += '<h3>Performer collections</h3><div class="row">' +
+      hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
+  }
+  body += recommendationsRail(req, m, liveVideos());
   return layout(req, 'My Reel', body + CLIENT_JS);
 }
 
@@ -521,7 +638,7 @@ function deckPage(req, msg) {
   if (msg) body += '<div class="ok">' + esc(msg) + '</div>';
   body += '<div class="card"><h3 style="margin-top:0">The house, plainly</h3>' +
     '<p><b>' + live.length + '</b> films live on the shelves · <b>' + deck.length + '</b> verified finds waiting in this deck · <b>' + live.filter(isNewToday).length + '</b> marked new today · <b>' + Object.keys(st.members).length + '</b> members · membership is <b>free</b> — no paid tier, no prices, by the keeper\u2019s order.</p>' +
-    '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; members and approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>.</p>' +
+    '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; members and approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>. MEMBER ACCOUNTS ride in a second file — names, member keys, favorite films, favorite types and collections, watch-later and continue-watching: <a href="/deck/members.json">download members (JSON)</a>. Pin it as members-seed.json beside the catalog and a redeploy brings the members back with their favorites included; without it, members do not return — that is the honest state of the free disk.</p>' +
     '<form class="inline" method="POST" action="/deck/scout/run"><button class="btn primary" type="submit">Run a Scout round now</button></form> ' +
     '<span class="small">Daily cap ' + st.settings.dailyScanCap + ' scans · used today: ' + st.scout.dayScanned + (st.scout.running ? ' · A ROUND IS RUNNING' : '') + '</span></div>';
 
@@ -530,6 +647,14 @@ function deckPage(req, msg) {
     body += '<p>Last round: ' + esc(last.startedAt) + ' → ' + esc(last.finishedAt || 'running') + '<br>Hunted <b>' + last.hunted + '</b> · deep-scanned <b>' + last.scanned + '</b> · survivors brought to you <b>' + last.survivors + '</b></p>' +
       '<table><tr><th>Gate</th><th>Kills</th></tr>' + Object.entries(last.kills || {}).map(([g, n]) => '<tr><td>' + esc(g) + '</td><td>' + n + '</td></tr>').join('') + '</table>';
   } else body += '<p>No round has run on this boot yet.</p>';
+  const demand = scout.favoriteDemand(st);
+  if (!demand.members) {
+    body += '<p class="small">Member favorites: <b>none yet</b> — the Scout splits every round evenly across all shelves (equal fair share), exactly as it always has. When members favorite types or collections, those earn a bigger share of the daily ' + st.settings.dailyScanCap + ' scans, and the finds they bring in are marked <b>★ members\u2019 favorite</b> in the bands below.</p>';
+  } else {
+    const topTypes = Object.entries(demand.type).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s, n]) => esc(typeName(s)) + ' ★×' + n).join(' · ');
+    const topCols = Object.entries(demand.collection).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, n]) => { const h = huntOf(c); return esc(h ? h.label : c) + ' Collection ★×' + n; }).join(' · ');
+    body += '<p class="small">Member favorites are <b>steering the Scout</b>: <b>' + demand.members + '</b> member' + (demand.members === 1 ? '' : 's') + ' hold favorites. Aggregate demand — ' + [topTypes, topCols].filter(Boolean).join(' · ') + '. Favorited types get a larger share of the daily scan cap, and finds they bring in are marked <b>★ members\u2019 favorite</b> below. Totals only — whose favorites they are is never shown.</p>';
+  }
   body += '<h3>Latest scan log</h3><table><tr><th>Result</th><th>Title</th><th>Detail</th></tr>' +
     st.scanLog.slice(-15).reverse().map(e => '<tr><td>' + esc(e.result) + '</td><td>' + esc((e.title || '').slice(0, 60)) + '</td><td>' + esc(e.result === 'kill' ? (e.gate + ': ' + e.reason) : ('score ' + e.score + ' · ' + e.band)) + '</td></tr>').join('') + '</table></div>';
 
@@ -565,7 +690,7 @@ function deckPage(req, msg) {
       '<form class="inline" method="POST" action="/deck/reject-band"><input type="hidden" name="value" value="' + key + '"><button class="btn small danger" type="submit">Reject all</button></form></div>' +
       '<table><tr><th></th><th>Title</th><th>Type</th><th>Score</th><th>Specs</th><th></th></tr>' +
       vids.slice(0, 60).map(v => '<tr><td><img src="' + esc(v.thumb) + '" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px"></td>' +
-        '<td>' + esc(v.title) + '<br><span class="small">' + esc(v.source) + ' · <a href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener">source page</a></span></td>' +
+        '<td>' + esc(v.title) + (v.favDriven ? ' <span class="pill favstar">★ members\u2019 favorite</span>' : '') + '<br><span class="small">' + esc(v.source) + ' · <a href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener">source page</a></span></td>' +
         '<td>' + v.types.map(typeName).map(esc).join(', ') + '</td><td>' + v.score + '</td>' +
         '<td>' + fmtDur(v.durationSec) + (v.maxRes ? ' · ' + v.maxRes + 'p' : ' · res unverified') + '<br>' + fmtViews(v.views) + ' views</td>' +
         '<td><form class="inline" method="POST" action="/deck/approve/' + v.id + '"><button class="btn small brass" type="submit">Approve</button></form> ' +
@@ -630,7 +755,7 @@ const server = http.createServer(async (req, res) => {
       const mem = {
         id: 'm' + store.id(5), name: String(b.name || 'Member').slice(0, 60), email,
         pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
-        createdAt: store.nowISO(), favorites: [], later: [], follows: [], continueWatching: []
+        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], continueWatching: []
       };
       S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
       const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
@@ -678,10 +803,25 @@ const server = http.createServer(async (req, res) => {
     if ((m = path.match(/^\/later\/([a-z0-9]+)$/)) && req.method === 'POST') return shelfToggle('later')(req, m[1]);
     if ((m = path.match(/^\/follow\/([a-z0-9-]+)$/)) && req.method === 'POST') {
       const mem = member(req);
-      if (!mem) return redirect('/signin');
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      if (!S().roster.find(r => r.slug === m[1])) return send(404, layout(req, 'Not found', '<h1>No such shelf</h1>'));
       const i = mem.follows.indexOf(m[1]);
-      if (i >= 0) mem.follows.splice(i, 1); else mem.follows.push(m[1]);
+      let on;
+      if (i >= 0) { mem.follows.splice(i, 1); on = false; } else { mem.follows.push(m[1]); on = true; }
       store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
+      return redirect(req.headers.referer || '/profile');
+    }
+    if ((m = path.match(/^\/favcol\/([a-z0-9-]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      if (!huntOf(m[1])) return send(404, layout(req, 'Not found', '<h1>No such collection</h1>'));
+      if (!Array.isArray(mem.favCollections)) mem.favCollections = [];
+      const i = mem.favCollections.indexOf(m[1]);
+      let on;
+      if (i >= 0) { mem.favCollections.splice(i, 1); on = false; } else { mem.favCollections.push(m[1]); on = true; }
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
     }
 
@@ -701,6 +841,11 @@ const server = http.createServer(async (req, res) => {
         const cat = S().videoOrder.map(id => S().videos[id]).filter(Boolean);
         res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="catalog-seed.json"' });
         return res.end(JSON.stringify(cat, null, 1));
+      }
+      if (path === '/deck/members.json' && req.method === 'GET') {
+        const mems = Object.values(S().members);
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="members-seed.json"' });
+        return res.end(JSON.stringify(mems, null, 1));
       }
       if (path === '/deck/scout/run' && req.method === 'POST') {
         scout.runRound(store, {}).catch(() => {});

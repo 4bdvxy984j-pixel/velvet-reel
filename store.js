@@ -31,6 +31,20 @@ function checkPassword(password, rec) {
 }
 function hashKey(key) { return crypto.createHash('sha256').update(String(key)).digest('hex'); }
 
+/* Member records always carry their shelves as arrays — favorite
+   films, watch-later, favorite TYPES (follows), favorite performer
+   COLLECTIONS (favCollections, build 2026.11.29.5), continue-watching.
+   Older records (and pinned member seeds) are normalized through here
+   so no page or Scout pass ever meets a missing list. */
+function normMember(mem) {
+  if (!mem || typeof mem !== 'object') return mem;
+  for (const f of ['favorites', 'later', 'follows', 'favCollections']) {
+    if (!Array.isArray(mem[f])) mem[f] = [];
+  }
+  if (!Array.isArray(mem.continueWatching)) mem.continueWatching = [];
+  return mem;
+}
+
 function freshState() {
   const s = {
     build: seed.BUILD,
@@ -55,6 +69,11 @@ function freshState() {
     s.videos[v.id] = v;
     s.videoOrder.push(v.id);
     if (v.status === 'rejected') s.doNotFetch[v.fingerprint] = { reason: v.killReason || 'rejected', at: v.at || nowISO() };
+  }
+  /* pinned members return with the seed — favorites included */
+  for (const mem of seed.MEMBERS || []) {
+    const rec = normMember(Object.assign({}, mem));
+    if (rec && rec.id) { s.members[rec.id] = rec; if (rec.email) s.memberByEmail[rec.email] = rec.id; }
   }
   return s;
 }
@@ -85,6 +104,7 @@ function load() {
     if (fs.existsSync(STATE_FILE)) {
       state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
       if (!Array.isArray(state.performerHunts)) state.performerHunts = seed.PERFORMER_HUNTS.map(h => Object.assign({}, h));
+      for (const mem of Object.values(state.members || {})) normMember(mem);
       // reconcile pinned roster entries that are new in the seed
       const have = new Set(state.roster.map(r => r.slug));
       for (const r of seed.ROSTER) if (!have.has(r.slug)) state.roster.push(Object.assign({}, r));
@@ -118,7 +138,7 @@ function logScan(entry) {
 }
 
 module.exports = {
-  load, save, saveNow, logScan,
+  load, save, saveNow, logScan, normMember,
   id, nowISO, todayKey, hashPassword, checkPassword, hashKey,
   get state() { return state; },
   DATA_DIR

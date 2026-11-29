@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.4';
+const BUILD = '2026.11.29.5';
 
 const SETTINGS = {
   houseName: 'The Velvet Reel',
@@ -116,4 +116,19 @@ try {
   }
 } catch (e) { CATALOG = []; }
 
-module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, CATALOG };
+/* Pinned members (build 2026.11.29.5): the deck's members download
+   (names, member keys, favorites, favorite types, watch-later,
+   continue-watching) pinned back as members-seed.json beside the
+   catalog. When the file rides along, a redeploy brings the members
+   — favorites included — back exactly; when it does not, the house
+   honestly reseeds with no members, as the deck prints. */
+let MEMBERS = [];
+try {
+  const mf = path.join(__dirname, 'members-seed.json');
+  if (fs.existsSync(mf)) {
+    const part = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    if (Array.isArray(part)) MEMBERS = part;
+  }
+} catch (e) { MEMBERS = []; }
+
+module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, CATALOG, MEMBERS };

@@ -311,6 +311,32 @@ async function runGates(cand, typeDef, ctx, opts) {
   };
 }
 
+/* ---------- Member-favorite steering (build 2026.11.29.5) ----------
+   Steven's order: the Scout should "search for new ones" in the types
+   members love. Demand is counted in AGGREGATE only — how many members
+   favorited each type or collection — never who. A favorited type
+   earns a bigger share of the round's scan budget: +50% of the base
+   share per member fan, up to 4x. When NO member has favorited
+   anything, every share is the base share and the round runs exactly
+   as it always has (equal fair-share) — the no-op is by construction,
+   and the deck prints which world the house is in. */
+function favoriteDemand(st) {
+  const type = {}, collection = {};
+  let members = 0;
+  for (const mem of Object.values((st && st.members) || {})) {
+    const f = (mem && mem.follows) || [], c = (mem && mem.favCollections) || [];
+    if (f.length || c.length) members++;
+    for (const s of f) type[s] = (type[s] || 0) + 1;
+    for (const s of c) collection[s] = (collection[s] || 0) + 1;
+  }
+  return { type, collection, members };
+}
+function shareCap(base, fans) {
+  const n = Math.max(0, fans | 0);
+  if (!n) return base;
+  return Math.round(base * Math.min(4, 1 + 0.5 * n));
+}
+
 /* ---------- A full hunting round ---------- */
 async function mapLimit(items, limit, fn) {
   const out = new Array(items.length);
@@ -339,6 +365,8 @@ async function runRound(store, opts) {
   };
   try {
     const activeTypes = st.roster.filter(r => r.status === 'active');
+    const demand = favoriteDemand(st);
+    card.favSteering = { members: demand.members, types: Object.keys(demand.type).length, collections: Object.keys(demand.collection).length };
     // INTAKE — hunt per type, both adapters, until the budget is spent
     const intake = [];
     const seenRaw = new Map();
@@ -362,8 +390,9 @@ async function runRound(store, opts) {
     // only shelved as hers when the source itself names her.
     let huntIndex = 0;
     for (const hunt of (st.performerHunts || []).filter(h => h.status === 'active')) {
-      // per-hunt caps: the first (priority) hunt gets the deepest pull
-      const HUNT_CAP = huntIndex === 0 ? 60 : 40;
+      // per-hunt caps: the first (priority) hunt gets the deepest pull;
+      // a collection members have favorited earns a bigger pull still
+      const HUNT_CAP = shareCap(huntIndex === 0 ? 60 : 40, demand.collection[hunt.collection] || 0);
       huntIndex++;
       let huntIntake = 0;
       if (intake.length >= budget) break;
@@ -400,12 +429,15 @@ async function runRound(store, opts) {
       }
     }
 
-    // fair shares: no shelf may eat the whole round — each type gets a cap
-    const typeCap = Math.max(20, Math.floor(budget / (activeTypes.length + 2)));
+    // fair shares: no shelf may eat the whole round — each type gets a
+    // cap; a type members have favorited gets a larger cap (aggregate
+    // demand only), so more of the daily budget hunts what they love
+    const baseTypeCap = Math.max(20, Math.floor(budget / (activeTypes.length + 2)));
     outer:
     for (const type of activeTypes) {
       const def = TYPE_QUERIES[type.slug] || { queries: [{ search: type.name }], epornerTerms: [type.name], keywords: [type.name.toLowerCase()] };
       card.byType[type.slug] = card.byType[type.slug] || { hunted: 0, survivors: 0 };
+      const typeCap = shareCap(baseTypeCap, demand.type[type.slug] || 0);
       const typeFull = () => (card.byType[type.slug].hunted || 0) >= typeCap;
       for (const q of def.queries) {
         for (let page = 1; page <= 3; page++) {
@@ -451,6 +483,10 @@ async function runRound(store, opts) {
         continue;
       }
       const v = res.video;
+      /* a find that came in under a member-favorite type or collection
+         is marked, so the deck can show the keeper it was hunted
+         because members asked for more of what they love */
+      if ((demand.type[cand.foundType] || 0) > 0 || (cand.collection && (demand.collection[cand.collection] || 0) > 0)) v.favDriven = true;
       for (const extra of cand.alsoTypes || []) if (!v.types.includes(extra)) v.types.push(extra);
       v.at = store.nowISO();
       st.videos[v.id] = v;
@@ -473,5 +509,6 @@ async function runRound(store, opts) {
 module.exports = {
   TYPE_QUERIES, SOURCES, parseDuration, normTitle, fingerprintOf, fuzzyOf,
   redtubeSearch, normalize, epornerSearch, normalizeEporner,
-  runGates, runRound, setFetcher, fetchText
+  runGates, runRound, setFetcher, fetchText,
+  favoriteDemand, shareCap
 };
