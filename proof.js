@@ -71,8 +71,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1277 live / 214 deck (launch 1227/173 + the keeper-ordered classics batch: 50 shelved live, 41 staged)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1277 &&
+  t('catalog counts: 1294 live / 214 deck (1277/214 at .6 + the keeper-approved Deep Throat print pinned live + the Taboo batch: 16 shelved live, 1 staged)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1294 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 214);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -82,21 +82,36 @@ async function main() {
   t('classics: four sub-shelves ride under it',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => store.state.roster.some(x => x.slug === s && x.parent === 'old-classics')));
   const classicsBoot = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics'));
-  t('classics: the keeper-ordered 50 stand live', classicsBoot.length === 50);
+  t('classics: 67 stand live (the keeper-ordered 50 + his Deep Throat approval + the 16 Taboo-batch films)', classicsBoot.length === 67);
   t('classics: every shelved classic is a full feature (>= 30 min)', classicsBoot.every(v => v.durationSec >= 1800));
   t('classics: every sub-shelf carries live films',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => classicsBoot.some(v => v.types.includes(s))));
   t('classics: Debbie Does Dallas (1978) is on the shelf',
     classicsBoot.some(v => /debbie does dallas/i.test(v.title)));
-  t('classics: the unproven Deep Throat print waits in the deck, flagged for the keeper',
-    Object.values(store.state.videos).some(v => v.status === 'deck' && v.title === 'Deep Throat' && typeof v.keeperNote === 'string' && v.keeperNote.length > 10));
+  t('classics: Deep Throat stands LIVE — the keeper approved the flagged print on his deck and the pin carries his ruling',
+    Object.values(store.state.videos).some(v => v.status === 'live' && v.title === 'Deep Throat' && v.landedDate === '2026-11-29'));
+
+  /* taboo classics (build 2026.11.29.7): the series, the age fence,
+     and the cast-check law, asserted at boot */
+  t('taboo: the original Taboo (1980) stands live on Old Classics',
+    classicsBoot.some(v => /^taboo\s+1980$/i.test(v.title.trim())));
+  t('taboo: Taboo II (1982) stands live on Old Classics',
+    classicsBoot.some(v => /^taboo 2 \[1982\]$/i.test(v.title.trim())));
+  t('taboo: exactly one print of Taboo (1980) — the duplicate upload was dropped',
+    classicsBoot.filter(v => /^taboo/i.test(v.title) && (v.year === 1980)).length === 1);
+  t('taboo: the Taboo III print waits in the deck — its record names no cast, so the mid-80s cast check could not run',
+    Object.values(store.state.videos).some(v => v.status === 'deck' && /^taboo 3/i.test(v.title) && typeof v.keeperNote === 'string' && v.keeperNote.includes('cast check')));
+  t('taboo: AGE FENCE — no live classic credits Traci Lords, anywhere, ever',
+    !Object.values(store.state.videos).filter(v => v.status === 'live').some(v => /traci\s*lords/i.test(v.title) || (v.stars || []).some(s => /traci\s*lords/i.test(s))));
+  t('taboo: Kay Parker features stand live, credited to her from their own records',
+    classicsBoot.filter(v => (v.stars || []).includes('Kay Parker')).length === 17);
 
 
   /* organization pass (build 2026.11.29.6): every live film filed
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 37, 'classics-80s': 28, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 112, 'feet-in-heels': 29, 'foot-fetish': 257, 'foot-worship': 131, 'full-features': 50, 'golden-age-70s': 18, 'happy-ending-massage': 74, 'lesbian': 261, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 42, 'massage': 143, 'massage-pov': 28, 'milf': 445, 'milf-and-women': 81, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 28, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 50, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 136, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 224, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
+  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 51, 'classics-80s': 41, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 112, 'feet-in-heels': 29, 'foot-fetish': 257, 'foot-worship': 131, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 263, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 43, 'massage': 143, 'massage-pov': 28, 'milf': 459, 'milf-and-women': 83, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 28, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 136, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 229, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -107,8 +122,8 @@ async function main() {
       v.types.every(s => store.state.roster.some(r => r.slug === s))));
   t('org: a classic cross-shelves by its own record — Debbie Does Dallas also stands on Threesomes',
     (() => { const d = orgLive.find(v => /debbie does dallas/i.test(v.title) && v.types.includes('old-classics')); return !!d && d.types.includes('threesomes'); })());
-  t('org: MILF & Women filled honestly from the records (was empty)',
-    orgLive.filter(v => v.types.includes('milf-and-women')).length === 81);
+  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics cross-shelved by their own records at .7)',
+    orgLive.filter(v => v.types.includes('milf-and-women')).length === 83);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
   t('org: only two documented unsettled sub-without-parent filings remain',
@@ -119,7 +134,7 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('224 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('229 approved films'));
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('org: Foot Fetish page prints its organized count', r.text.includes('257 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
@@ -510,6 +525,95 @@ async function main() {
   t('favtypes: members download carries favorites + favorite types',
     Array.isArray(mems) && mems.some(x => x.email === 'proof@example.com' && x.follows.includes('milf') && x.favCollections.includes('danger') && Array.isArray(x.favorites)));
   t('favtypes: pinned members seed loads as an array', Array.isArray(seed.MEMBERS));
+
+  /* classic models + profiles (build 2026.11.29.7) */
+  t('models: member record carries favModels', Array.isArray(memberRec.favModels));
+  r = await req(anon, 'GET', '/models');
+  t('models: the Classic Models index renders with the true profile count', r.text.includes('Classic Models') && r.text.includes('35 models with two or more films'));
+  t('models: the index lists Kay Parker with her true count', r.text.includes('Kay Parker') && r.text.includes('<span>17 films</span>'));
+  r = await req(anon, 'GET', '/model/kay-parker');
+  t('models: a profile renders her masthead, film count and filmography',
+    r.text.includes('Kay Parker') && r.text.includes('17 films on the Reel') && r.text.includes('Her films on the Reel') && r.text.includes('Masters And Servants'));
+  t('models: the profile era span is printed from her films\u2019 own years', r.text.includes('1975') && r.text.includes('1993'));
+  r = await req(anon, 'GET', '/model/no-such-model');
+  t('models: an unknown model 404s', r.status === 404);
+  r = await req(anon, 'GET', '/type/old-classics');
+  t('models: Old Classics links the Classic Models index', r.text.includes('href="/models"') && r.text.includes('Meet the Classic Models'));
+  r = await req(anon, 'GET', '/search?q=Kay%20Parker');
+  t('models: search resolves a classic model name to her profile', r.text.includes('Classic model') && r.text.includes('/model/kay-parker'));
+  t('models: search also returns her films', r.text.includes('Masters And Servants'));
+  r = await req(mem, 'POST', '/favmodel/kay-parker', null, { Accept: 'application/json' });
+  t('models: favorite a model toggles on', JSON.parse(r.text).favorite === true && memberRec.favModels.includes('kay-parker'));
+  r = await req(mem, 'POST', '/favmodel/no-such-model', null, { Accept: 'application/json' });
+  t('models: an unknown model cannot be favorited', r.status === 404);
+  r = await req(mem, 'GET', '/model/kay-parker');
+  t('models: a favorited model wears the gold state on her profile', r.text.includes('Your favorite model'));
+  r = await req(mem, 'GET', '/');
+  const mRailAt = r.text.indexOf('New in your favorites');
+  const mRailSeg = mRailAt >= 0 ? r.text.slice(mRailAt, r.text.indexOf('<h2', mRailAt + 10)) : '';
+  t('models: her films join the member\u2019s New in Your Favorites — they landed today', mRailSeg.includes('Kay Parker'));
+  r = await req(mem, 'GET', '/profile');
+  t('models: the profile page lists favorite models and offers the model picker', r.text.includes('Kay Parker — Classic Model') && r.text.includes('Classic models'));
+  r = await req(mem, 'POST', '/favmodel/kay-parker');
+  t('models: removing a model favorite persists', !memberRec.favModels.includes('kay-parker'));
+
+  /* links page (Steven's approved backlink decision, 2026-11-29) */
+  r = await req(anon, 'GET', '/links');
+  t('links: the page renders the five venue backlinks exactly as rostered in venue-hunt-1.md',
+    ['https://xpornkit.com/ad', 'https://adultlist.net/', 'https://famouspornsites.com/', 'https://pornmegalist.com/', 'https://onlybestsex.com/'].every(u => r.text.includes('href="' + u + '"')));
+  t('links: the footer links the page', r.text.includes('<a href="/links">Links</a>'));
+
+  /* member vault (build 2026.11.29.7) — mocked GitHub, real logic */
+  const vault = require('./vault');
+  t('vault: off when the token env is absent', vault.enabled() === false);
+  r = await req(own, 'GET', '/deck');
+  t('vault: without env, the deck PERSISTENCE TRUTH says plainly the vault is NOT configured', r.text.includes('member vault is NOT configured'));
+  t('vault: HARD RULE — no members-seed.json exists in the public tree', !fs.existsSync(path.join(__dirname, 'members-seed.json')));
+  t('vault: HARD RULE — the snapshot sync has never carried member data',
+    (() => { try { const recs = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site.muse-github-snapshot-sync.json'), 'utf8')); return recs.every(e => (e.paths || []).every(p => !/members/i.test(p))); } catch (e) { return false; } })());
+  const savedMembers = store.state.members, savedByEmail = store.state.memberByEmail;
+  const vaultCalls = [];
+  process.env.REEL_STATE_REPO = '4bdvxy984j-pixel/velvet-reel-state';
+  process.env.REEL_STATE_TOKEN = 'proof-token';
+  process.env.REEL_STATE_DEBOUNCE_MS = '0';
+  vault._reset();
+  const seedRoll = [{ id: 'mvault1', name: 'Vault Member', email: 'vault@example.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_vault', createdAt: '2026-11-29T00:00:00.000Z', favorites: [], later: [], follows: ['milf'], favCollections: [], continueWatching: [] }];
+  vault.setFetcher(async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    vaultCalls.push({ url, method });
+    if (method === 'PUT') {
+      const body = JSON.parse(opts.body);
+      vaultCalls.push({ put: JSON.parse(Buffer.from(body.content, 'base64').toString('utf8')) });
+      return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha-after-put' } }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ sha: 'sha-seed', content: Buffer.from(JSON.stringify(seedRoll), 'utf8').toString('base64') }) };
+  });
+  store.state.members = {}; store.state.memberByEmail = {};
+  const vr = await vault.restore();
+  t('vault: genesis boot restores the roll from the private vault, through normMember',
+    vr.state === 'restored' && !!store.state.members.mvault1 && store.state.members.mvault1.follows.includes('milf') && Array.isArray(store.state.members.mvault1.favModels));
+  t('vault: restore reads members-seed.json from the configured private repo',
+    vaultCalls.some(c => c.url.includes('/repos/4bdvxy984j-pixel/velvet-reel-state/contents/members-seed.json')));
+  store.state.members.mvault1.favorites.push('vsomefilm');
+  const vp1 = await vault.pollOnce(Date.now());
+  const vp2 = await vault.pollOnce(Date.now() + 1000);
+  t('vault: a member change is backed up to the private repo',
+    (vp1.state === 'dirty' || vp1.state === 'backed-up') && vp2.state === 'backed-up' &&
+    vaultCalls.some(c => c.put && c.put.some(x => x.id === 'mvault1' && x.favorites.includes('vsomefilm'))));
+  const putsBefore = vaultCalls.filter(c => c.method === 'PUT').length;
+  const vp3 = await vault.pollOnce(Date.now() + 2000);
+  t('vault: no change, no push', vp3.state === 'clean' && vaultCalls.filter(c => c.method === 'PUT').length === putsBefore);
+  vault.setFetcher(async () => { throw new Error('network down'); });
+  store.state.members.mvault1.favorites.push('vother');
+  await vault.pollOnce(Date.now() + 3000);
+  const vf = await vault.pollOnce(Date.now() + 4000);
+  t('vault: a failed backup reports failed and never throws — the member\u2019s own change stands',
+    vf.state === 'failed' && store.state.members.mvault1.favorites.includes('vother'));
+  r = await req(own, 'GET', '/deck');
+  t('vault: with env set, the deck PERSISTENCE TRUTH tells the automatic story', r.text.includes('kept automatically by the member vault'));
+  delete process.env.REEL_STATE_TOKEN; delete process.env.REEL_STATE_REPO; delete process.env.REEL_STATE_DEBOUNCE_MS;
+  vault.setFetcher(null); vault._reset();
+  store.state.members = savedMembers; store.state.memberByEmail = savedByEmail; store.saveNow();
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

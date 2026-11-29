@@ -6,7 +6,26 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.6';
+const BUILD = '2026.11.29.7';
+
+/* Taboo classics + Classic Models + member vault + links page
+   (build 2026.11.29.7) — Steven's orders of 2026-11-29: "get the old
+   taboo movies and organized by model and have their profile",
+   "keep the members", and the approved backlink decision. The Taboo
+   series hunt shelved Taboo (1980) and Taboo II (1982) plus 14 Kay
+   Parker classic features LIVE on Old Classics (cross-shelved by
+   their own records); one Taboo III print passed every gate but its
+   record names no cast, so it waits in the deck under a keeperNote —
+   the mid-80s cast check is never guessed. A duplicate upload of
+   Taboo (1980) was dropped: one print per film. The keeper's own
+   deck approval of the Deep Throat print is pinned here too, so a
+   redeploy keeps his ruling (1,294 live / 214 deck; Old Classics
+   67). Classic films now carry `stars` (the sources' own performer
+   credits) and `year` where the record proves one; models with 2+
+   live classic films stand as Classic Model profiles (/models).
+   The member vault (vault.js) keeps member accounts in a PRIVATE
+   repo — member data is never pinned in this public tree. The
+   /links page carries the five approved directory backlinks. */
 
 /* Organization pass (build 2026.11.29.6) — Steven's order: "Every
    thing is organized by the type and subtype." Every live film's

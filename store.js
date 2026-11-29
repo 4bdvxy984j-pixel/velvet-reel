@@ -4,9 +4,12 @@
    mutation (the free Render disk survives restarts, not redeploys).
    On a cold disk the house reseeds from seed.js + catalog-seed.json:
    the roster, the settings, and the Scout's pinned verified catalog
-   return exactly; members and post-deploy approvals return when Molly
-   re-pins the seed after an approval session. That truth is printed
-   in the deck, not hidden. */
+   return exactly; post-deploy approvals return when Molly re-pins
+   the seed after an approval session. MEMBER ACCOUNTS are kept by
+   the member vault (vault.js, build 2026.11.29.7): backed up to a
+   private repo and restored on a genesis boot — member data never
+   enters this tree or the public repo. That truth is printed in the
+   deck, not hidden. */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -33,12 +36,13 @@ function hashKey(key) { return crypto.createHash('sha256').update(String(key)).d
 
 /* Member records always carry their shelves as arrays — favorite
    films, watch-later, favorite TYPES (follows), favorite performer
-   COLLECTIONS (favCollections, build 2026.11.29.5), continue-watching.
+   COLLECTIONS (favCollections, build 2026.11.29.5), favorite classic
+   MODELS (favModels, build 2026.11.29.7), continue-watching.
    Older records (and pinned member seeds) are normalized through here
    so no page or Scout pass ever meets a missing list. */
 function normMember(mem) {
   if (!mem || typeof mem !== 'object') return mem;
-  for (const f of ['favorites', 'later', 'follows', 'favCollections']) {
+  for (const f of ['favorites', 'later', 'follows', 'favCollections', 'favModels']) {
     if (!Array.isArray(mem[f])) mem[f] = [];
   }
   if (!Array.isArray(mem.continueWatching)) mem.continueWatching = [];

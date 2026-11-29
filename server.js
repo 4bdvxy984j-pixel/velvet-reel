@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const store = require('./store');
 const scout = require('./scout');
 const seed = require('./seed');
+const vault = require('./vault');
 
 store.load();
 const S = () => store.state;
@@ -100,14 +101,53 @@ function typeName(slug) {
    never from anywhere else. */
 function favTypeSlugs(m) { return m ? (m.follows || []) : []; }
 function favCollectionSlugs(m) { return m ? (m.favCollections || []) : []; }
+function favModelSlugs(m) { return m ? (m.favModels || []) : []; }
 function isFavType(m, slug) { return !!m && favTypeSlugs(m).includes(slug); }
 function isFavCollection(m, collection) { return !!m && !!collection && favCollectionSlugs(m).includes(collection); }
-function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0); }
+function isFavModel(m, slug) { return !!m && !!slug && favModelSlugs(m).includes(slug); }
+function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0 || favModelSlugs(m).length > 0); }
 function huntOf(collection) { return (S().performerHunts || []).find(h => h.collection === collection) || null; }
 const FAV_PILL = '<span class="pill favstar">★ Your favorite</span>';
 function filmInFavorites(m, v) {
-  return v.types.some(t => isFavType(m, t)) || isFavCollection(m, v.collection);
+  return v.types.some(t => isFavType(m, t)) || isFavCollection(m, v.collection) ||
+    (v.stars || []).some(s => isFavModel(m, slugify(s)));
 }
+/* ---------- classic models (build 2026.11.29.7) ----------
+   Steven's order: "get the old taboo movies and organized by model
+   and have their profile." Classic-era performers are organized
+   from the house's OWN catalog records: a classic film carries a
+   `stars` list only where the source itself credits the performer
+   (her name in the film's own title or its own tags — the same
+   standard as the performer collections). A model with 2+ live
+   classic films gets a profile. Facts come only from records: the
+   era span is printed from her films' recorded years, and no
+   biography is invented. Portraits are thumbnails from her own
+   films — imagery the house already lawfully displays. */
+function classicModels() {
+  const byName = new Map();
+  for (const v of liveVideos()) {
+    if (!v.types.includes('old-classics')) continue;
+    for (const name of (v.stars || [])) {
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(v);
+    }
+  }
+  const out = [];
+  for (const [name, films] of byName) {
+    if (films.length < 2) continue;
+    const filmography = films.slice().sort((a, b) => ((a.year || 9999) - (b.year || 9999)) || ((b.views || 0) - (a.views || 0)));
+    const years = films.map(v => v.year).filter(y => typeof y === 'number');
+    const era = !years.length ? 'Years unrecorded on her prints'
+      : Math.min(...years) === Math.max(...years) ? String(Math.min(...years))
+      : Math.min(...years) + '–' + Math.max(...years);
+    const portrait = films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+    out.push({ name, slug: slugify(name), films: filmography, count: films.length, era, portrait });
+  }
+  out.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return out;
+}
+function modelBySlug(slug) { return classicModels().find(x => x.slug === slug) || null; }
+
 /* New in your favorites: films that landed today first, then the last
    seven days, in the member's favorite types/collections — newest
    first, with the true counts, never a dressed-up number. */
@@ -128,7 +168,8 @@ function recommendationsFor(m, live, capN) {
   const hearted = new Set(m.favorites || []);
   const favTypes = new Set(favTypeSlugs(m));
   const favCols = new Set(favCollectionSlugs(m));
-  if (!favTypes.size && !favCols.size && !watched.size && !hearted.size) return [];
+  const favModels = new Set(favModelSlugs(m));
+  if (!favTypes.size && !favCols.size && !favModels.size && !watched.size && !hearted.size) return [];
   const kinTypes = new Set();
   for (const slug of favTypes) {
     const r = S().roster.find(x => x.slug === slug);
@@ -136,12 +177,13 @@ function recommendationsFor(m, live, capN) {
     if (r.parent) kinTypes.add(r.parent);
     for (const c of S().roster.filter(x => x.parent === slug)) kinTypes.add(c.slug);
   }
-  const sigCols = new Set(favCols), sigTypes = new Set();
+  const sigCols = new Set(favCols), sigTypes = new Set(), sigModels = new Set();
   for (const id of [...watched, ...hearted]) {
     const v = S().videos[id];
     if (!v) continue;
     if (v.collection) sigCols.add(v.collection);
     (v.types || []).forEach(t => sigTypes.add(t));
+    (v.stars || []).forEach(n => sigModels.add(slugify(n)));
   }
   const scored = [];
   for (const v of live) {
@@ -149,6 +191,8 @@ function recommendationsFor(m, live, capN) {
     let s = 0;
     if (v.collection && favCols.has(v.collection)) s += 4;
     else if (v.collection && sigCols.has(v.collection)) s += 3;
+    if ((v.stars || []).some(n => favModels.has(slugify(n)))) s += 4;
+    else if ((v.stars || []).some(n => sigModels.has(slugify(n)))) s += 3;
     if (v.types.some(t => favTypes.has(t))) s += 3;
     else if (v.types.some(t => kinTypes.has(t))) s += 2;
     else if (v.types.some(t => sigTypes.has(t))) s += 1;
@@ -249,7 +293,13 @@ footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 10px;colo
 .matchcard.fav{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
 .btn.faved{border-color:var(--brass);color:var(--brass2);background:linear-gradient(180deg,#4a3410,#2a1c08)}
 h2 .favstar{vertical-align:middle;margin-left:8px}
-@media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}}
+.masthead{font-size:52px;letter-spacing:.04em;margin:22px 0 2px;color:var(--ink)}
+.eraspan{font-size:19px;color:var(--brass2);font-style:italic;margin:2px 0 6px}
+.modelhero{border:1px solid var(--brass);border-radius:18px;overflow:hidden;margin:16px 0;background:#000;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.modelhero img{width:100%;aspect-ratio:21/9;object-fit:cover;object-position:center 22%;display:block}
+.tile.modelcard img{aspect-ratio:4/3}
+footer a{color:var(--brass2)}
+@media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}}
 `;
 
 const SEARCH_FORM = '<form class="searchbar" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
@@ -270,7 +320,7 @@ function layout(req, title, body, opts) {
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free.<br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     '</div></body></html>';
 }
 
@@ -365,6 +415,10 @@ function typePage(req, slug) {
     (r.intro ? '<p class="lede">' + esc(r.intro) + '</p>' : '') +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' on this shelf.</p>' +
     (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small' + (isFavType(m, c.slug) ? ' faved' : '') + '" href="/type/' + c.slug + '">' + (isFavType(m, c.slug) ? '★ ' : '') + esc(c.name) + '</a>').join('') + '</div>' : '');
+  if (slug === 'old-classics' || slug === 'classic-stars') {
+    const models = classicModels();
+    if (models.length) body += '<div class="card" style="margin:14px 0"><h3 style="margin-top:0">★ Classic Models</h3><p class="lede" style="margin:0 0 10px">The women of these films, organized by name — ' + models.length + ' models with full profiles, built from the credits on the films themselves.</p><a class="btn brass" href="/models">Meet the Classic Models</a></div>';
+  }
   if (m) body += '<form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small' + (following ? ' faved' : ' brass') + '" type="submit">' + (following ? '★ Favorited — tap to remove' : '★ Favorite this type') + '</button></form>' +
     (following ? '<p class="small">One of your favorite types: new arrivals in it lead your home page, and the Scout gives it a bigger share of its daily hunt.</p>' : '<p class="small">Favorite a type and its new arrivals lead your home page — and the Scout hunts it harder, every day.</p>');
   else body += '<p class="small"><a href="/join">Join free</a> to favorite this type — its new arrivals will lead your home page, and the Scout will hunt it harder for you.</p>';
@@ -420,6 +474,7 @@ function watchPage(req, id) {
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/type/' + huntOf(v.collection).typeSlug + '#collection-' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
+    ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
     'document.getElementById("fsBtn").addEventListener("click",function(){var w=document.getElementById("pw");if(w.requestFullscreen)w.requestFullscreen();});' +
@@ -504,6 +559,15 @@ function runSearch(q) {
       shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/type/' + h.typeSlug + '#collection-' + h.collection, score, collection: h.collection });
     }
   }
+  /* classic models resolve to their profiles, by the same name
+     standard as the performer collections */
+  for (const x of classicModels()) {
+    const nameN = normText(x.name);
+    let score = 0;
+    if (nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) score = 100;
+    else if (tokens.some(t => t.length >= 3 && nameN.split(' ').some(w => w.startsWith(t) || w.includes(t)))) score = 70;
+    if (score) shelves.push({ kind: 'Classic model', name: x.name, sub: 'Classic Models · Old Classics', count: x.count, href: '/model/' + x.slug, score, model: x.slug });
+  }
   shelves.sort((a, b) => b.score - a.score || b.count - a.count);
 
   /* group 2: films — every typed word must match somewhere honest:
@@ -514,7 +578,7 @@ function runSearch(q) {
     for (const v of live) {
       const h = huntByCollection[v.collection];
       const titleN = normText(v.title);
-      const hay = titleN + ' ' + v.types.map(typeName).map(normText).join(' ') + (h ? ' ' + normText(h.name) + ' ' + normText(h.label) : '');
+      const hay = titleN + ' ' + v.types.map(typeName).map(normText).join(' ') + (h ? ' ' + normText(h.name) + ' ' + normText(h.label) : '') + ((v.stars || []).length ? ' ' + v.stars.map(normText).join(' ') : '');
       let ok = true, score = 0;
       if (phraseTypes.size && !v.types.some(t => phraseTypes.has(t))) ok = false;
       for (const t of tokens) {
@@ -544,7 +608,7 @@ function searchPage(req, q) {
   const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms;
   if (shelves.length) {
     body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s => {
-      const fav = s.collection ? isFavCollection(m, s.collection) : isFavType(m, s.slug);
+      const fav = s.collection ? isFavCollection(m, s.collection) : s.model ? isFavModel(m, s.model) : isFavType(m, s.slug);
       return '<a class="matchcard' + (fav ? ' fav' : '') + '" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span>' + (fav ? FAV_PILL : '') + '<span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
     }).join('');
   }
@@ -561,11 +625,65 @@ function searchPage(req, q) {
     body += '<div class="card"><h3 style="margin-top:0">Nothing on the shelves matches \u201C' + esc(query) + '\u201D yet</h3>' +
       '<p class="lede">The Scout hunts every day and the keeper approves the best of what it finds — a shelf for those words may still be coming. Meanwhile, try the nearest shelves:</p>' +
       '<div class="chips">' + top.map(x => '<a class="btn small' + (isFavType(m, x.r.slug) ? ' faved' : '') + '" href="/type/' + x.r.slug + '">' + (isFavType(m, x.r.slug) ? '★ ' : '') + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
-      perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') + '</div></div>';
+      perfs.map(h => '<a class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : ' brass') + '" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') +
+      classicModels().slice(0, 6).map(x => '<a class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" href="/model/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + ' (' + x.count + ')</a>').join('') + '</div></div>';
   } else if (!films.length) {
     body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
   }
   return layout(req, 'Search', body + scope + CLIENT_JS);
+}
+
+/* ---------- classic model profiles (build 2026.11.29.7) ---------- */
+function modelsPage(req) {
+  const m = member(req);
+  const models = classicModels();
+  let body = '<h1>Classic Models</h1>' +
+    '<p class="lede">The women of the golden age, organized from the house\u2019s own shelves. Every name below is credited by the sources themselves on the classic films the Reel carries — in a film\u2019s own title or its own tags. Nothing is guessed from a film\u2019s reputation, and nothing is written about a model that her films\u2019 records do not carry.</p>' +
+    '<p class="lede">' + models.length + ' models with two or more films on the <a href="/type/old-classics">Old Classics</a> shelf.</p><div class="grid">' +
+    models.map(x => {
+      const fav = isFavModel(m, x.slug);
+      return '<div class="tile modelcard"><a href="/model/' + x.slug + '"><img loading="lazy" src="' + esc(x.portrait.thumb) + '" alt=""></a>' +
+        (fav ? '<span class="newmark" style="background:linear-gradient(180deg,#e8c987,#b98c3e);color:#2a1802;border-color:#f0d9a0">★ Favorite</span>' : '') +
+        '<div class="pad"><a class="t" href="/model/' + x.slug + '">' + esc(x.name) + '</a>' +
+        '<div class="meta"><span>' + x.count + ' films</span><span>' + esc(x.era) + '</span></div></div></div>';
+    }).join('') + '</div>';
+  return layout(req, 'Classic Models', body + CLIENT_JS);
+}
+
+function modelPage(req, slug) {
+  const x = modelBySlug(slug);
+  if (!x) return null;
+  const m = member(req);
+  const fav = isFavModel(m, x.slug);
+  let body = '<p class="small" style="margin-top:14px"><a href="/models">← All Classic Models</a> · <a href="/type/old-classics">Old Classics</a></p>' +
+    '<h1 class="masthead">' + esc(x.name) + '</h1>' +
+    '<p class="eraspan">' + esc(x.era) + ' · ' + x.count + ' films on the Reel</p>' +
+    '<div class="modelhero"><img src="' + esc(x.portrait.thumb) + '" alt=""></div>' +
+    (m ? '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn' + (fav ? ' faved' : ' brass') + '" type="submit">' + (fav ? '★ Your favorite model — tap to remove' : '★ Favorite this model') + '</button></form>' +
+      (fav ? '<p class="small">One of your favorite models: her new arrivals lead your home page, and your recommendations are picked with her in mind.</p>' : '<p class="small">Favorite her and her films join your favorites — her new arrivals will lead your home page.</p>')
+      : '<p class="small"><a href="/join">Join free</a> to favorite her — her films will join your favorites.</p>') +
+    '<h2>Her films on the Reel</h2><div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>' +
+    '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags. No biography is written here, because the records carry none.</p>';
+  return layout(req, x.name, body + CLIENT_JS);
+}
+
+/* ---------- links page (Steven's approved backlink decision, 2026-11-29) ----------
+   Five friendly directories require a backlink from the Reel before
+   they will list it. Each URL is taken exactly from the house's
+   venue roster (venue-hunt-1.md) — never guessed. */
+const LINK_VENUES = [
+  { name: 'XPornKit', url: 'https://xpornkit.com/ad' },
+  { name: 'AdultList', url: 'https://adultlist.net/' },
+  { name: 'FamousPornSites', url: 'https://famouspornsites.com/' },
+  { name: 'PornMegaList', url: 'https://pornmegalist.com/' },
+  { name: 'Only Best Sex', url: 'https://onlybestsex.com/' }
+];
+function linksPage(req) {
+  const body = '<h1>Links</h1>' +
+    '<p class="lede">Friendly directories and lists where the Reel keeps good company — grown-up corners of the web that point readers toward houses like this one.</p>' +
+    '<div class="card">' + LINK_VENUES.map(v => '<p style="margin:12px 0;font-size:19px"><a href="' + v.url + '" target="_blank" rel="noopener">' + esc(v.name) + '</a></p>').join('') + '</div>' +
+    '<p class="small">Independent 18+ directories, run by other people. Listings there are free — and so is everything here.</p>';
+  return layout(req, 'Links', body);
 }
 
 function authPage(req, mode, err) {
@@ -608,6 +726,7 @@ function profilePage(req) {
     body += '<div class="card" style="margin-top:0">' +
       favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
+      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + slug + '">★ ' + esc(x.name) + ' — Classic Model</a><form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
       '</div>';
   } else {
     body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
@@ -618,6 +737,11 @@ function profilePage(req) {
   if (hunts.length) {
     body += '<h3>Performer collections</h3><div class="row">' +
       hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
+  }
+  const models = classicModels();
+  if (models.length) {
+    body += '<h3>Classic models</h3><div class="row">' +
+      models.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
   }
   body += recommendationsRail(req, m, liveVideos());
   return layout(req, 'My Reel', body + CLIENT_JS);
@@ -638,7 +762,11 @@ function deckPage(req, msg) {
   if (msg) body += '<div class="ok">' + esc(msg) + '</div>';
   body += '<div class="card"><h3 style="margin-top:0">The house, plainly</h3>' +
     '<p><b>' + live.length + '</b> films live on the shelves · <b>' + deck.length + '</b> verified finds waiting in this deck · <b>' + live.filter(isNewToday).length + '</b> marked new today · <b>' + Object.keys(st.members).length + '</b> members · membership is <b>free</b> — no paid tier, no prices, by the keeper\u2019s order.</p>' +
-    '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; members and approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>. MEMBER ACCOUNTS ride in a second file — names, member keys, favorite films, favorite types and collections, watch-later and continue-watching: <a href="/deck/members.json">download members (JSON)</a>. Pin it as members-seed.json beside the catalog and a redeploy brings the members back with their favorites included; without it, members do not return — that is the honest state of the free disk.</p>' +
+    '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>. ' +
+    (vault.enabled()
+      ? 'MEMBER ACCOUNTS are kept automatically by the member vault: the whole roll — names, member keys, favorite films, favorite types, collections and classic models, watch-later and continue-watching — is backed up to a PRIVATE vault only this house can reach and restored after every update or redeploy. No manual pin step, and member data never enters the public code repository. The owner-only download stays as a manual extra: <a href="/deck/members.json">download members (JSON)</a> — keep it private.'
+      : 'MEMBER ACCOUNTS: the member vault is NOT configured on this deployment (REEL_STATE_REPO / REEL_STATE_TOKEN unset), so member accounts do NOT survive a redeploy right now. The owner-only download is the manual backup: <a href="/deck/members.json">download members (JSON)</a> — keep it private; member data must never be committed to the public code repository.') +
+    '</p>' +
     '<form class="inline" method="POST" action="/deck/scout/run"><button class="btn primary" type="submit">Run a Scout round now</button></form> ' +
     '<span class="small">Daily cap ' + st.settings.dailyScanCap + ' scans · used today: ' + st.scout.dayScanned + (st.scout.running ? ' · A ROUND IS RUNNING' : '') + '</span></div>';
 
@@ -742,6 +870,12 @@ const server = http.createServer(async (req, res) => {
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>That film is not on the shelves</h1><p class="lede">It may still be in the keeper\u2019s deck, or it was pulled.</p>'));
     }
     if (path === '/search' && req.method === 'GET') return send(200, searchPage(req, url.searchParams.get('q') || ''));
+    if (path === '/links' && req.method === 'GET') return send(200, linksPage(req));
+    if (path === '/models' && req.method === 'GET') return send(200, modelsPage(req));
+    if ((m = path.match(/^\/model\/([a-z0-9-]+)$/)) && req.method === 'GET') {
+      const p = modelPage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such model</h1><p class="lede">Profiles stand for the classic models the sources credit on two or more of the house\u2019s classic films.</p>'));
+    }
 
     // auth
     if (path === '/join' && req.method === 'GET') return send(200, authPage(req, 'join'));
@@ -755,7 +889,7 @@ const server = http.createServer(async (req, res) => {
       const mem = {
         id: 'm' + store.id(5), name: String(b.name || 'Member').slice(0, 60), email,
         pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
-        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], continueWatching: []
+        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: []
       };
       S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
       const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
@@ -820,6 +954,18 @@ const server = http.createServer(async (req, res) => {
       const i = mem.favCollections.indexOf(m[1]);
       let on;
       if (i >= 0) { mem.favCollections.splice(i, 1); on = false; } else { mem.favCollections.push(m[1]); on = true; }
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
+      return redirect(req.headers.referer || '/profile');
+    }
+    if ((m = path.match(/^\/favmodel\/([a-z0-9-]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      if (!modelBySlug(m[1])) return send(404, layout(req, 'Not found', '<h1>No such model</h1>'));
+      if (!Array.isArray(mem.favModels)) mem.favModels = [];
+      const i = mem.favModels.indexOf(m[1]);
+      let on;
+      if (i >= 0) { mem.favModels.splice(i, 1); on = false; } else { mem.favModels.push(m[1]); on = true; }
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
@@ -926,6 +1072,14 @@ const server = http.createServer(async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
-  server.listen(PORT, () => console.log('Velvet Reel ' + seed.BUILD + ' listening on ' + PORT));
+  /* Member vault first (build 2026.11.29.7): restore the roll from
+     the private vault on a genesis boot, then start the backup
+     watcher. The restore never throws and is raced against a short
+     timeout — a slow vault can never keep the house closed. */
+  const boot = Promise.race([vault.restore(), new Promise(r => setTimeout(r, 8000))]);
+  boot.then(() => {
+    vault.start();
+    server.listen(PORT, () => console.log('Velvet Reel ' + seed.BUILD + ' listening on ' + PORT));
+  });
 }
 module.exports = server;
