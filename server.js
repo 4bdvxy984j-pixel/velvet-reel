@@ -138,8 +138,23 @@ footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 10px;colo
 .gate h1{font-size:34px;margin-top:0}
 .small{font-size:13px;color:var(--mut)}
 .kv{font-family:'Courier New',monospace;font-size:12.5px;word-break:break-all;color:var(--brass2)}
+.searchbar{display:flex;gap:8px;margin:14px 0 4px}
+.searchbar input{flex:1;margin:0;min-height:52px;font-size:17px;border-radius:999px;padding:12px 20px}
+.searchbar input:focus{border-color:var(--brass);outline:none}
+.searchbar .btn{min-height:52px;padding:10px 22px;flex:none}
+.searchhero{margin:22px 0 6px}
+.searchhero input{min-height:60px;font-size:19px}
+.searchhero .btn{min-height:60px;font-size:17px;padding:10px 28px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.matchcard{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0;color:var(--ink)}
+.matchcard:hover{text-decoration:none;border-color:var(--brass)}
+.matchcard .grow{flex:1}
+.matchcard .nm{font-size:19px;color:var(--ink)}
+.matchcard .kind{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif}
 @media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}}
 `;
+
+const SEARCH_FORM = '<form class="searchbar" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
 
 function layout(req, title, body, opts) {
   opts = opts || {};
@@ -155,7 +170,7 @@ function layout(req, title, body, opts) {
     '<meta name="robots" content="noindex,nofollow">' +
     '<meta name="rating" content="adult">' +
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
-    (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>') +
+    (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     body +
     (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free.<br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     '</div></body></html>';
@@ -195,6 +210,9 @@ function homePage(req) {
   const m = member(req);
   const live = liveVideos();
   let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>';
+  body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
+    '<div class="chips"><span class="small">Popular:</span>' +
+    [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
   if (!live.length) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
@@ -213,7 +231,7 @@ function homePage(req) {
     if (m && m.follows.includes(r.slug)) continue;
     body += shelf(r.name, live.filter(v => v.types.includes(r.slug)), '/type/' + r.slug);
   }
-  return layout(req, 'Shelves', body + CLIENT_JS);
+  return layout(req, 'Shelves', body + CLIENT_JS, { homeSearch: true });
 }
 
 function typePage(req, slug) {
@@ -237,7 +255,7 @@ function typePage(req, slug) {
       const cv = vids.filter(v => v.collection === h.collection);
       if (!cv.length) continue;
       cv.forEach(v => inCollection.add(v.id));
-      body += '<h2>★ The ' + esc(h.label) + ' Collection</h2><div class="grid">' + cv.map(v => tile(v, m)).join('') + '</div>';
+      body += '<h2 id="collection-' + h.collection + '">★ The ' + esc(h.label) + ' Collection</h2><div class="grid">' + cv.map(v => tile(v, m)).join('') + '</div>';
     }
     const rest = vids.filter(v => !inCollection.has(v.id));
     if (rest.length) body += (inCollection.size ? '<h2>More on this shelf</h2>' : '') + '<div class="grid" style="margin-top:18px">' + rest.map(v => tile(v, m)).join('') + '</div>';
@@ -284,13 +302,132 @@ function watchPage(req, id) {
   return layout(req, v.title, body + CLIENT_JS);
 }
 
+/* ---------- search ----------
+   Search covers ONLY this house's own catalog metadata: film titles,
+   the types on each film, and the performer collections the Scout
+   brought in. Everyday words are mapped to the shelves they mean
+   (feet -> Foot Fetish, moms -> MILF) using the facets the catalog
+   itself carries. Nothing external is ever searched, and nothing is
+   ever invented: a word that matches nothing gets suggestions, not
+   fake results. */
+const SEARCH_SYNONYMS = {
+  feet: ['foot-fetish'], foot: ['foot-fetish'], toes: ['foot-fetish'], toe: ['foot-fetish'],
+  soles: ['foot-fetish'], footjob: ['foot-fetish'], footjobs: ['foot-fetish'], heels: ['feet-in-heels', 'foot-fetish'],
+  wives: ['milf'], wife: ['milf'], moms: ['milf'], mom: ['milf'], mommy: ['milf'], mother: ['milf'], mothers: ['milf'],
+  mature: ['milf'], cougar: ['milf'], cougars: ['milf'], stepmom: ['milf'], stepmother: ['milf'],
+  homemade: ['amateur', 'couples-homemade'], lesbians: ['lesbian'], strapon: ['lesbian-strapon'],
+  threesome: ['threesomes'], '3some': ['threesomes'], ffm: ['threesomes-ffm'], mmf: ['threesomes-mmf'],
+  toys: ['solo-toys'], masturbation: ['solo'], blowjob: ['pov-blowjob'], bj: ['pov-blowjob'],
+  oiled: ['oiled-massage'], oil: ['oiled-massage'], transgender: ['trans'],
+  orgasm: ['solo-orgasm'], orgasms: ['solo-orgasm'], trending: ['new-trending'], kissing: ['lesbian-kissing']
+};
+const SEARCH_PHRASES = [
+  ['foot worship', ['foot-worship', 'foot-fetish']],
+  ['happy ending', ['happy-ending-massage', 'massage']],
+  ['point of view', ['pov']],
+  ['girl on girl', ['lesbian']],
+  ['new faces', ['new-people']]
+];
+function normText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function parseQuery(q) {
+  let text = ' ' + normText(q) + ' ';
+  const phraseTypes = new Set();
+  for (const [phrase, slugs] of SEARCH_PHRASES) {
+    if (text.includes(' ' + phrase + ' ')) { slugs.forEach(s => phraseTypes.add(s)); text = text.split(' ' + phrase + ' ').join(' '); }
+  }
+  const tokens = text.split(' ').map(t => t.trim()).filter(t => t.length >= 2);
+  const synTypes = new Set(phraseTypes);
+  for (const t of tokens) if (SEARCH_SYNONYMS[t]) SEARCH_SYNONYMS[t].forEach(s => synTypes.add(s));
+  return { tokens, phraseTypes, synTypes };
+}
+function runSearch(q) {
+  const live = liveVideos();
+  const { tokens, phraseTypes, synTypes } = parseQuery(q);
+  const hunts = (S().performerHunts || []).filter(h => h.status === 'active');
+  const huntByCollection = {};
+  for (const h of hunts) huntByCollection[h.collection] = h;
+  const filmCount = slug => live.filter(v => v.types.includes(slug)).length;
+  const qNorm = normText(q);
+
+  /* group 1: shelves & collections */
+  const shelves = [];
+  for (const r of S().roster.filter(r => r.status === 'active')) {
+    const nameN = normText(r.name);
+    let score = 0;
+    if (nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) score = 100;
+    else if (synTypes.has(r.slug)) score = 80;
+    else if (tokens.some(t => t.length >= 3 && nameN.split(' ').some(w => w.includes(t) || (w.length >= 3 && t.includes(w))))) score = 60;
+    if (score) shelves.push({ kind: r.parent ? 'Sub-shelf' : 'Shelf', name: r.name, sub: r.parent ? 'under ' + typeName(r.parent) : '', count: filmCount(r.slug), href: '/type/' + r.slug, score });
+  }
+  for (const h of hunts) {
+    const nameN = normText(h.name), labelN = normText(h.label);
+    let score = 0;
+    if ((nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) || (labelN && (labelN === qNorm || qNorm.includes(labelN)))) score = 100;
+    else if (tokens.some(t => t.length >= 3 && (nameN + ' ' + labelN).split(' ').some(w => w.startsWith(t) || w.includes(t)))) score = 70;
+    if (score) {
+      shelves.push({ kind: 'Performer collection', name: 'The ' + h.label + ' Collection', sub: 'on the ' + typeName(h.typeSlug) + ' shelf', count: live.filter(v => v.collection === h.collection).length, href: '/type/' + h.typeSlug + '#collection-' + h.collection, score });
+    }
+  }
+  shelves.sort((a, b) => b.score - a.score || b.count - a.count);
+
+  /* group 2: films — every typed word must match somewhere honest:
+     the title, the film's type names, its performer's name, or a
+     synonym that points at one of the film's types. */
+  const scored = [];
+  if (tokens.length || phraseTypes.size) {
+    for (const v of live) {
+      const h = huntByCollection[v.collection];
+      const titleN = normText(v.title);
+      const hay = titleN + ' ' + v.types.map(typeName).map(normText).join(' ') + (h ? ' ' + normText(h.name) + ' ' + normText(h.label) : '');
+      let ok = true, score = 0;
+      if (phraseTypes.size && !v.types.some(t => phraseTypes.has(t))) ok = false;
+      for (const t of tokens) {
+        if (hay.includes(t)) score += titleN.includes(t) ? 2 : 1;
+        else if (SEARCH_SYNONYMS[t] && v.types.some(x => SEARCH_SYNONYMS[t].includes(x))) score += 1;
+        else { ok = false; break; }
+      }
+      if (ok) scored.push({ v, score });
+    }
+    scored.sort((a, b) => b.score - a.score || (b.v.views || 0) - (a.v.views || 0));
+  }
+  return { shelves, films: scored.map(f => f.v), totalFilms: scored.length };
+}
+
 function searchPage(req, q) {
   const m = member(req);
-  const needle = String(q || '').toLowerCase().trim();
-  const vids = needle ? liveVideos().filter(v => (v.title + ' ' + v.types.map(typeName).join(' ')).toLowerCase().includes(needle)) : [];
-  let body = '<h1>Search the Reel</h1><form method="GET" action="/search"><input type="search" name="q" value="' + esc(q || '') + '" placeholder="Try a title, or a type like MILF\u2026"><button class="btn primary" type="submit">Search</button></form>';
-  if (needle) body += '<p class="lede">' + vids.length + ' result' + (vids.length === 1 ? '' : 's') + ' for \u201C' + esc(q) + '\u201D</p><div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>';
-  return layout(req, 'Search', body + CLIENT_JS);
+  const query = String(q || '').trim();
+  const form = '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" value="' + esc(query) + '" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
+  const scope = '<p class="small" style="margin-top:26px">Search looks through this house\u2019s own shelves only — the titles, types and performer collections the Scout has brought in and the keeper has approved. It does not search the wider web, and it never invents a result.</p>';
+  let body = '<h1>Search the Reel</h1>' + form;
+  if (!query) {
+    body += '<p class="lede">Type a film title, a performer\u2019s name, or a type — plain words work: try \u201Cfeet\u201D, \u201Cmoms\u201D, or \u201CDanger\u201D.</p>' +
+      '<h2>Browse the shelves</h2><div class="chips">' + S().roster.filter(r => r.status === 'active' && !r.parent).map(r => '<a class="btn small" href="/type/' + r.slug + '">' + esc(r.name) + '</a>').join('') + '</div>' + scope;
+    return layout(req, 'Search', body + CLIENT_JS);
+  }
+  const found = runSearch(query);
+  const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms;
+  if (shelves.length) {
+    body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s =>
+      '<a class="matchcard" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span><span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>').join('');
+  }
+  if (films.length) {
+    const shown = films.slice(0, 60);
+    body += '<h2>Films</h2><p class="lede">' + totalFilms + ' film' + (totalFilms === 1 ? '' : 's') + ' match' + (totalFilms === 1 ? 'es' : '') + ' \u201C' + esc(query) + '\u201D' + (totalFilms > shown.length ? ' — showing the ' + shown.length + ' best matches; add a word to narrow it down' : '') + '.</p>' +
+      '<div class="grid">' + shown.map(v => tile(v, m)).join('') + '</div>';
+  }
+  if (!shelves.length && !films.length) {
+    const live = liveVideos();
+    const top = S().roster.filter(r => r.status === 'active' && !r.parent)
+      .map(r => ({ r, n: live.filter(v => v.types.includes(r.slug)).length })).sort((a, b) => b.n - a.n).slice(0, 6);
+    const perfs = (S().performerHunts || []).filter(h => h.status === 'active');
+    body += '<div class="card"><h3 style="margin-top:0">Nothing on the shelves matches \u201C' + esc(query) + '\u201D yet</h3>' +
+      '<p class="lede">The Scout hunts every day and the keeper approves the best of what it finds — a shelf for those words may still be coming. Meanwhile, try the nearest shelves:</p>' +
+      '<div class="chips">' + top.map(x => '<a class="btn small" href="/type/' + x.r.slug + '">' + esc(x.r.name) + ' (' + x.n + ')</a>').join('') +
+      perfs.map(h => '<a class="btn small brass" href="/type/' + h.typeSlug + '#collection-' + h.collection + '">★ ' + esc(h.label) + ' Collection</a>').join('') + '</div></div>';
+  } else if (!films.length) {
+    body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
+  }
+  return layout(req, 'Search', body + scope + CLIENT_JS);
 }
 
 function authPage(req, mode, err) {

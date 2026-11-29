@@ -71,6 +71,9 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
+  t('catalog counts unchanged: 1227 live / 173 deck',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1227 &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 173);
 
   /* membership is free + auth */
   r = await req(mem, 'POST', '/age/enter');
@@ -292,6 +295,29 @@ async function main() {
   /* search */
   r = await req(anon, 'GET', '/search?q=Fixture');
   t('search finds live films', r.text.includes('Live Fixture MILF Film'));
+
+  /* search — easy for people (build 2026.11.29.2) */
+  r = await req(anon, 'GET', '/');
+  t('search: home carries the big search bar', r.text.includes('searchhero') && r.text.includes('Search films, performers, types'));
+  r = await req(anon, 'GET', '/type/milf');
+  t('search: header search bar rides every page', r.text.includes('class="searchbar"') && r.text.includes('name="q"'));
+  r = await req(anon, 'GET', '/search?q=feet');
+  t('search: synonym "feet" finds the Foot Fetish shelf', r.text.includes('Shelves &amp; collections') && r.text.includes('Foot Fetish'));
+  t('search: synonym "feet" returns films', (r.text.match(/\/watch\//g) || []).length > 3);
+  r = await req(anon, 'GET', '/search?q=wives');
+  t('search: synonym "wives" finds the MILF shelf', r.text.includes('Shelves &amp; collections') && r.text.includes('<span class="nm">MILF</span>'));
+  r = await req(anon, 'GET', '/search?q=Danger');
+  t('search: performer "Danger" finds her collection', r.text.includes('Danger Collection'));
+  t('search: performer "Danger" returns her films', (r.text.match(/\/watch\//g) || []).length > 3);
+  r = await req(anon, 'GET', '/search?q=dang');
+  t('search: partial word "dang" still finds Danger', r.text.includes('Danger Collection'));
+  r = await req(anon, 'GET', '/search?q=lisa+ann');
+  t('search: performer "Lisa Ann" finds her collection + films', r.text.includes('Lisa Ann Collection') && (r.text.match(/\/watch\//g) || []).length > 3);
+  r = await req(anon, 'GET', '/search?q=zzzzqqq');
+  t('search: zero results suggest the nearest shelves, never a dead end', r.text.includes('Nothing on the shelves matches') && r.text.includes('/type/foot-fetish'));
+  r = await req(anon, 'GET', '/search?q=milf');
+  t('search: shelves group comes before films', r.text.indexOf('Shelves &amp; collections') >= 0 && r.text.indexOf('Shelves &amp; collections') < r.text.indexOf('<h2>Films</h2>'));
+  t('search: honest scope printed on the results page', r.text.includes('does not search the wider web'));
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
