@@ -77,7 +77,14 @@ function member(req) {
 }
 function isOwner(req) {
   const c = parseCookies(req).vr_deck;
-  return !!c && c === S().ownerKeyHash;
+  if (!!c && c === S().ownerKeyHash) return true;
+  /* keeper admin (build 2026.11.29.10): a signed-in member whose
+     record carries the admin role — derived in store.normMember
+     from the keeper's exact account email — opens the deck on the
+     member session alone. The owner key above stays exactly as it
+     was: the recovery route, unweakened. */
+  const m = member(req);
+  return !!m && m.role === 'admin';
 }
 function liveVideos() {
   return S().videoOrder.map(id => S().videos[id]).filter(v => v && v.status === 'live');
@@ -256,6 +263,9 @@ p.lede{color:var(--mut);font-size:17px;line-height:1.55;max-width:760px}
 .heart{position:absolute;top:8px;left:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,2,5,.66);color:#fff;font-size:19px;cursor:pointer;line-height:1}
 .heart.on{color:#ff5c84;border-color:#ff5c84}
 .pill{display:inline-block;font-size:11px;letter-spacing:.06em;padding:2.5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brass2);font-family:Arial,sans-serif;text-transform:uppercase}
+a.pill{text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;min-height:26px;padding-left:10px;padding-right:10px}
+a.pill:hover{text-decoration:none;background:rgba(201,163,92,.16)}
+a.pill:active{background:rgba(201,163,92,.34)}
 .pill.red{color:#ff9db1;border-color:#7d2438}.pill.good{color:var(--good);border-color:#2f5b2f}
 .pill.new{background:linear-gradient(180deg,#c21847,#7d0c2c);color:#fff;border-color:var(--brass)}
 .newmark{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#d81b60,#7d0c2c);color:#fff;border:1px solid var(--brass);font-family:Arial,sans-serif;font-size:11.5px;font-weight:bold;letter-spacing:.14em;padding:3px 11px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.55);white-space:nowrap;z-index:2}
@@ -339,7 +349,13 @@ function tile(v, m) {
   const fav = m && m.favorites.includes(v.id);
   const badges = [];
   const hunt = v.collection && (S().performerHunts || []).find(h => h.collection === v.collection);
-  if (hunt) badges.push('<span class="pill" style="border-color:var(--brass);color:var(--brass2)">★ ' + esc(hunt.label) + ' Collection</span>');
+  /* tap-to-open collections (build 2026.11.29.10, Steven's order:
+     "Make every collection tap to open from now on") — the gold
+     collection pill on every film card is a real link to the
+     collection's standing place on its shelf, the same route the
+     watch page and profile chips already use. Same pill, same
+     look; it simply works now. */
+  if (hunt) badges.push('<a class="pill" href="/type/' + hunt.typeSlug + '#collection-' + hunt.collection + '" style="border-color:var(--brass);color:var(--brass2)" title="Open the ' + esc(hunt.label) + ' Collection">★ ' + esc(hunt.label) + ' Collection</a>');
   if (v.badges && v.badges.fullscreen) badges.push('<span class="pill">Fullscreen</span>');
   if (v.badges && v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
   if (v.badges && v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
@@ -757,7 +773,13 @@ function profilePage(req) {
     '<div class="card"><div class="profilehead"><div class="medallion">' + initials + '</div>' +
     '<div class="who"><div class="nm">' + esc(m.name) + '</div>' +
     '<p class="lede" style="margin:6px 0 8px">Member since ' + since + ' · membership: <b>free</b>, every feature included.</p>' +
-    '<span class="pill favstar">★ Free member</span></div></div>' +
+    '<span class="pill favstar">★ Free member</span>' +
+    /* keeper admin (build 2026.11.29.10): the admin standing shows
+       honestly on the keeper's own header — and only there; the
+       role itself is derived from his account email in code. */
+    (m.role === 'admin' ? ' <span class="pill favstar">★ Keeper — Admin</span>' : '') +
+    '</div></div>' +
+    (m.role === 'admin' ? '<p class="small" style="margin:12px 0 0">You hold the keeper\u2019s standing on this house: your signed-in session opens <a href="/deck">the Keeper\u2019s Deck</a> directly — no key needed. The owner key still works as the recovery route.</p>' : '') +
     /* (b) display-name form */
     '<form method="POST" action="/profile/name" style="margin-top:18px"><label>Your display name</label>' +
     '<div class="row"><input name="name" value="' + esc(m.name) + '" maxlength="40" required style="flex:1;min-width:200px;margin:0">' +
@@ -961,6 +983,11 @@ const server = http.createServer(async (req, res) => {
         pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
         createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: []
       };
+      /* normMember derives the keeper-admin role from the email
+         itself (build 2026.11.29.10): joining with the keeper's
+         exact address makes the account admin from the first
+         minute; any other address gains nothing here. */
+      store.normMember(mem);
       S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
       const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
       return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });

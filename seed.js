@@ -6,7 +6,26 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.9';
+const BUILD = '2026.11.29.10';
+
+/* Build 2026.11.29.10 — Steven's orders of 2026-11-29: (1) "Find
+   rare and nice feet and creampie videos and make sure everything
+   is organized" — a second rare-feet + creampie hunt
+   (catalog-seed-30.json: 13 films, all six gates, every filing from
+   the film's own record; Rare Finds grows by two — an Angela White
+   scene whose record leads with feet tags, and a pedal-pumping
+   compilation, a genuinely uncommon subgenre), plus a FULL
+   organization audit of the live catalog (1,297 films re-derived
+   from their own records under the .6 rules: 6 filings added, 0
+   removed, 3 era flags resolved as correct filings whose source
+   records simply do not carry the year — evidence in
+   hunt-10/audit-report.json). (2) "Make my account the admin
+   account" — a member whose email is stevenh18818@gmail.com
+   (exact match, case-insensitive) carries the admin role by rule
+   in store.js, opens /deck on his member session, and rides the
+   members vault like any member. (3) "Make every collection tap
+   to open" — the collection pill on every film card is now a real
+   link to the collection's standing page, same gold look. */
 
 /* Member profiles (build 2026.11.29.8) — Steven's order of
    2026-11-29: "Fix it where people have their own profile and

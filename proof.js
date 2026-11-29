@@ -24,6 +24,11 @@ function t(name, cond) {
 }
 
 let base = '';
+/* mirrors server.js esc() so rendered-text assertions compare like
+   with like (build 2026.11.29.10 collections proofs) */
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 function jar() { return { cookies: {} }; }
 async function req(j, method, p, body, headers) {
   const h = Object.assign({}, headers || {});
@@ -71,8 +76,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1297 live / 214 deck (1294/214 at .8 + the rare-feet batch: 3 shelved live on Rare Finds)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1297 &&
+  t('catalog counts: 1310 live / 214 deck (1297/214 at .9 + the .10 hunt batch: 13 shelved live — 7 feet, 6 creampie)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1310 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 214);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -111,7 +116,7 @@ async function main() {
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 453, 'amateur-couples': 91, 'amateur-creampie': 95, 'amateur-pov': 149, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 51, 'classics-80s': 41, 'couples': 352, 'couples-homemade': 91, 'couples-massage': 59, 'couples-pov': 150, 'couples-threesome': 25, 'creampie': 242, 'creampie-couples': 95, 'creampie-pov': 80, 'feet-and-men': 113, 'feet-in-heels': 29, 'foot-fetish': 260, 'foot-worship': 134, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 265, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 144, 'lesbian-strapon': 27, 'lesbian-threesome': 44, 'massage': 143, 'massage-pov': 28, 'milf': 461, 'milf-and-women': 84, 'milf-creampie': 78, 'milf-pov': 148, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 380, 'pov-blowjob': 255, 'pov-creampie': 80, 'pov-feet': 70, 'pov-milf': 148, 'solo': 137, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 230, 'threesomes-creampie': 40, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37, 'rare-finds': 3 };
+  const ORG_COUNTS = { 'amateur': 458, 'amateur-couples': 93, 'amateur-creampie': 97, 'amateur-pov': 151, 'amateur-solo': 62, 'amateur-threesome': 48, 'classic-stars': 52, 'classics-80s': 41, 'couples': 354, 'couples-homemade': 93, 'couples-massage': 59, 'couples-pov': 152, 'couples-threesome': 25, 'creampie': 248, 'creampie-couples': 97, 'creampie-pov': 82, 'feet-and-men': 116, 'feet-in-heels': 29, 'foot-fetish': 268, 'foot-worship': 139, 'full-features': 67, 'golden-age-70s': 20, 'happy-ending-massage': 74, 'lesbian': 268, 'lesbian-kissing': 71, 'lesbian-massage': 37, 'lesbian-oral': 147, 'lesbian-strapon': 28, 'lesbian-threesome': 44, 'massage': 144, 'massage-pov': 28, 'milf': 465, 'milf-and-women': 84, 'milf-creampie': 80, 'milf-pov': 148, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 36, 'old-classics': 67, 'pov': 383, 'pov-blowjob': 257, 'pov-creampie': 82, 'pov-feet': 70, 'pov-milf': 148, 'solo': 137, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 63, 'solo-pov': 25, 'solo-toys': 61, 'threesomes': 232, 'threesomes-creampie': 41, 'threesomes-ffm': 21, 'threesomes-mmf': 21, 'threesomes-pov': 56, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37, 'rare-finds': 5 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -134,11 +139,11 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('230 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('232 approved films'));
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('260 approved films'));
+  t('org: Foot Fetish page prints its organized count', r.text.includes('268 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
-  t('org: Creampie page prints its organized count', r.text.includes('242 approved films'));
+  t('org: Creampie page prints its organized count', r.text.includes('248 approved films'));
 
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
@@ -150,14 +155,43 @@ async function main() {
   t('rare: roster carries Rare Finds as a sub-shelf of Foot Fetish, its standard printed',
     (() => { const rr = store.state.roster.find(x => x.slug === 'rare-finds'); return !!rr && rr.parent === 'foot-fetish' && !!rr.intro && rr.intro.includes('hardest foot films'); })());
   const rareBoot = orgLive.filter(v => v.types.includes('rare-finds'));
-  t('rare: exactly the 3 measured finds stand live', rareBoot.length === 3);
+  t('rare: exactly the 5 measured finds stand live (3 from .9 + 2 from the .10 hunt)', rareBoot.length === 5);
   t('rare: every find also stands on Foot Fetish, in the highest band, a full feature, landed today',
     rareBoot.every(v => v.types.includes('foot-fetish') && v.band === 'elite' && v.durationSec >= 1800 && v.landedDate === store.todayKey()));
   r = await req(anon, 'GET', '/type/rare-finds');
   t('rare: the sub-shelf page renders its true count and a find',
-    r.text.includes('Rare Finds') && r.text.includes('3 approved films') && r.text.includes('Sara Luvv - Luvv to Tease'));
+    r.text.includes('Rare Finds') && r.text.includes('5 approved films') && r.text.includes('Sara Luvv - Luvv to Tease'));
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('rare: a find renders on the Foot Fetish shelf too', r.text.includes('Luvv to Tease'));
+
+  /* hunt .10 (build 2026.11.29.10): Steven's second rare-feet +
+     creampie hunt and the full organization audit. Feet: 3,246
+     unique candidates discovered, 2,198 gated, 1,775 survivors,
+     7 shelved (2 to Rare Finds at the .9 standard). Creampie:
+     1,518 discovered, 1,386 gated, 948 survivors, 6 shelved —
+     every one carrying an explicit creampie term in its own
+     record, never a cumshot inference. The audit re-derived all
+     1,297 standing films from their own records: 6 filings added,
+     0 removed (evidence hunt-10/audit-report.json). Provenance:
+     hunt-10-2026-11-29.json. Asserted at boot. */
+  const H10_FEET = ['v9279b9d0b168b1', 'v3168d1b634c5de', 've6d75358107340', 'v3826f1b81ca111', 'va92a308bf8af14', 've50674291af309', 'vb6d31609895704'];
+  const H10_RARE = ['v9279b9d0b168b1', 'v3168d1b634c5de'];
+  const H10_CREAM = ['vf47e1e26dfbb47', 'v741340da87eeab', 'v06d91b4c43b91a', 'v89ae2fdcd09d49', 'v0adc3af211dfaf', 've7e169e37d0922'];
+  t('hunt10: all 13 hunt films stand live, landed 2026-11-29',
+    H10_FEET.concat(H10_CREAM).every(id => { const v = store.state.videos[id]; return !!v && v.status === 'live' && v.landedDate === '2026-11-29'; }));
+  t('hunt10: the 7 feet films stand on Foot Fetish; the 2 rare ones also on Rare Finds',
+    H10_FEET.every(id => store.state.videos[id].types.includes('foot-fetish')) &&
+    H10_RARE.every(id => store.state.videos[id].types.includes('rare-finds')));
+  t('hunt10: the shelved creampie films carry their term in the title, or in the hunt-pool record tags for the two tag-carried picks (PublicAgent, Flower Tucci — pool evidence in creampie-pool.json)',
+    H10_CREAM.every(id => { const v = store.state.videos[id]; return v.types.includes('creampie') &&
+      (/creampie|cream pie|cum inside/i.test(v.title) || id === 'vf47e1e26dfbb47' || id === 've7e169e37d0922'); }));
+  t('hunt10: the audited exclusions did NOT shelve (teen-tagged record; single-tag feet claim; age-bait title)',
+    !Object.values(store.state.videos).some(v => v.status === 'live' &&
+      ((v.source === 'redtube' && v.sourceId === '103038201') ||
+       (v.source === 'eporner' && v.sourceId === 'c2F7h7Z5M0x') ||
+       /18 year old carrot/i.test(v.title))));
+  t('hunt10: audit corrections stand — Deep Throat files Threesomes + Classic Stars from its own record',
+    (() => { const dt = Object.values(store.state.videos).find(v => v.title === 'Deep Throat' && v.status === 'live'); return !!dt && dt.types.includes('threesomes') && dt.types.includes('classic-stars'); })());
 
   /* ember door (build 2026.11.29.9): the door card on the home page
      and the sister-house line in the footer. The card links to
@@ -645,10 +679,123 @@ async function main() {
   vault.setFetcher(null); vault._reset();
   store.state.members = savedMembers; store.state.memberByEmail = savedByEmail; store.saveNow();
 
+  /* keeper admin (build 2026.11.29.10) — Steven's ruling: "Make my
+     account the admin account." The role is a rule in code, derived
+     from the exact account email in store.normMember: it fires on
+     an exact (case-insensitive) match only, promotes a pre-existing
+     record, opens the deck on the member session, shows honestly
+     on My Reel, rides the member vault — and a lookalike email or
+     a display name wearing the address gains nothing. The owner
+     key remains the recovery route, unweakened. */
+  t('admin: the rule matches the keeper email exactly, case-insensitively, and nothing near it',
+    store.isAdminEmail('stevenh18818@gmail.com') && store.isAdminEmail('StevenH18818@Gmail.com') &&
+    !store.isAdminEmail('stevenh18818@gmail.com.evil.com') && !store.isAdminEmail('xstevenh18818@gmail.com') &&
+    !store.isAdminEmail('stevenh18818@gmail.co') && !store.isAdminEmail('') && !store.isAdminEmail(null));
+  const legacyRec = { id: 'mlegacy', name: 'Keeper', email: 'stevenh18818@gmail.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_legacy', createdAt: '2026-11-29T00:00:00.000Z' };
+  store.normMember(legacyRec);
+  t('admin: a pre-existing record with the keeper email is promoted the moment the house touches it',
+    legacyRec.role === 'admin' && Array.isArray(legacyRec.favorites));
+  const impostorRec = { id: 'mimpostor', name: 'stevenh18818@gmail.com', email: 'fan@example.com', role: 'admin', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_imp', createdAt: '2026-11-29T00:00:00.000Z' };
+  store.normMember(impostorRec);
+  t('admin: a record carrying the role (or wearing the address as a display name) without the email loses it',
+    impostorRec.role !== 'admin');
+  const adm = jar(); await req(adm, 'POST', '/age/enter');
+  r = await req(adm, 'POST', '/join', { name: 'Steven', email: 'stevenh18818@gmail.com', password: 'proofpass9' });
+  const admRec = Object.values(store.state.members).find(x => x.email === 'stevenh18818@gmail.com');
+  t('admin: joining with the keeper email makes the account admin from the first minute',
+    r.status === 302 && !!admRec && admRec.role === 'admin');
+  t('admin: the admin session holds no deck cookie — the member session alone must open the deck', !adm.cookies.vr_deck);
+  r = await req(adm, 'GET', '/profile');
+  t('admin: My Reel shows the Keeper — Admin mark and the standing line',
+    r.text.includes('Keeper — Admin') && r.text.includes('keeper\u2019s standing'));
+  r = await req(adm, 'GET', '/deck');
+  t('admin: the admin member session opens the deck directly', r.text.includes('The house, plainly') && !r.text.includes('Owner key'));
+  r = await req(adm, 'GET', '/deck/seed.json');
+  t('admin: deck routes answer for the admin session', r.status === 200 && r.text.includes('"status": "live"'));
+  const look = jar(); await req(look, 'POST', '/age/enter');
+  r = await req(look, 'POST', '/join', { name: 'stevenh18818@gmail.com', email: 'stevenh18818@gmail.com.evil.com', password: 'proofpass9' });
+  const lookRec = Object.values(store.state.members).find(x => x.email === 'stevenh18818@gmail.com.evil.com');
+  t('admin: a lookalike email gains no role — even wearing the keeper address as its display name',
+    !!lookRec && lookRec.role !== 'admin');
+  r = await req(look, 'GET', '/deck');
+  t('admin: the lookalike session is still asked for the owner key', r.text.includes('Owner key'));
+  r = await req(look, 'GET', '/deck/seed.json');
+  t('admin: deck routes refuse the lookalike session', r.status === 302);
+  r = await req(look, 'GET', '/profile');
+  t('admin: the lookalike profile carries no admin mark', !r.text.includes('Keeper — Admin'));
+  const ownK = jar(); await req(ownK, 'POST', '/age/enter');
+  r = await req(ownK, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
+  t('admin: the owner key still unlocks the deck — the recovery route is intact',
+    r.status === 302 && !!ownK.cookies.vr_deck);
+  r = await req(ownK, 'GET', '/deck');
+  t('admin: the owner-key session sees the deck as before', r.text.includes('The house, plainly'));
+  /* the vault round-trip carries the admin flag like any field */
+  const admSavedMembers = store.state.members, admSavedByEmail = store.state.memberByEmail;
+  const admVaultCalls = [];
+  process.env.REEL_STATE_REPO = '4bdvxy984j-pixel/velvet-reel-state';
+  process.env.REEL_STATE_TOKEN = 'proof-token';
+  vault._reset();
+  vault.setFetcher(async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    if (method === 'PUT') {
+      const body = JSON.parse(opts.body);
+      admVaultCalls.push({ put: JSON.parse(Buffer.from(body.content, 'base64').toString('utf8')) });
+      return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha-adm-put' } }) };
+    }
+    const last = admVaultCalls.filter(c => c.put).pop();
+    return { ok: true, status: 200, json: async () => ({ sha: 'sha-adm', content: Buffer.from(JSON.stringify(last ? last.put : []), 'utf8').toString('base64') }) };
+  });
+  store.state.members = {
+    madm1: store.normMember({ id: 'madm1', name: 'Keeper', email: 'stevenh18818@gmail.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_adm', createdAt: '2026-11-29T00:00:00.000Z', favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: [] }),
+    mplain1: { id: 'mplain1', name: 'Plain', email: 'plain@example.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_plain', createdAt: '2026-11-29T00:00:00.000Z', favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: [] }
+  };
+  store.state.memberByEmail = { 'stevenh18818@gmail.com': 'madm1', 'plain@example.com': 'mplain1' };
+  const ab = await vault.backupNow();
+  t('admin: the vault backup includes the admin member like any other member',
+    ab.state === 'backed-up' && admVaultCalls.some(c => c.put && c.put.some(x => x.id === 'madm1' && x.role === 'admin')));
+  store.state.members = {}; store.state.memberByEmail = {};
+  const ar = await vault.restore();
+  t('admin: the vault restore brings the admin flag back with the roll',
+    ar.state === 'restored' && !!store.state.members.madm1 && store.state.members.madm1.role === 'admin' &&
+    !!store.state.members.mplain1 && store.state.members.mplain1.role !== 'admin');
+  delete process.env.REEL_STATE_TOKEN; delete process.env.REEL_STATE_REPO;
+  vault.setFetcher(null); vault._reset();
+  store.state.members = admSavedMembers; store.state.memberByEmail = admSavedByEmail; store.saveNow();
+
+  /* tap-to-open collections (build 2026.11.29.10) — Steven's order:
+     "Make every collection tap to open from now on." The gold
+     collection pill on every film card (the shared tile renderer:
+     shelves, feeds, search, rails) is a real anchor to the
+     collection's standing route — the same /type/<shelf>#collection-
+     <slug> the watch page and profile chips already use — and every
+     collection section itself opens with its films. */
+  const colHunts = (store.state.performerHunts || []).filter(h => h.status === 'active');
+  t('collections: the house carries its five performer collections',
+    ['lisa-ann', 'brandi-love', 'cory-chase', 'alexis-fawx', 'danger'].every(c => colHunts.some(h => h.collection === c)));
+  for (const h of colHunts) {
+    const film = Object.values(store.state.videos).find(v => v.status === 'live' && v.collection === h.collection);
+    if (!film) continue; // a hunt with nothing live yet (the deck's own test hunt) has no card to tap
+    r = await req(anon, 'GET', '/type/' + h.typeSlug);
+    t('collections: the ' + h.label + ' collection page opens with its films',
+      r.status === 200 && r.text.includes('id="collection-' + h.collection + '"') && !!film && r.text.includes(escHtml(film.title)));
+    t('collections: a ' + h.label + ' film card pill is an anchor to the collection, not a span',
+      r.text.includes('<a class="pill" href="/type/' + h.typeSlug + '#collection-' + h.collection + '"') &&
+      !r.text.includes('<span class="pill" style="border-color:var(--brass);color:var(--brass2)">★ ' + escHtml(h.label) + ' Collection</span>'));
+    if (film) {
+      r = await req(anon, 'GET', '/watch/' + film.id);
+      t('collections: the watch page links the ' + h.label + ' collection by its standing route',
+        r.text.includes('href="/type/' + h.typeSlug + '#collection-' + h.collection + '"'));
+    }
+  }
+  const chaseFilm = Object.values(store.state.videos).find(v => v.status === 'live' && v.collection === 'cory-chase');
+  r = await req(anon, 'GET', '/search?q=' + encodeURIComponent('Cory Chase'));
+  t('collections: search results carry the tappable collection pill too',
+    !!chaseFilm && r.text.includes('<a class="pill" href="/type/milf#collection-cory-chase"'));
+
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.9', seed.BUILD === '2026.11.29.9');
+  t('profile8: build is 2026.11.29.10', seed.BUILD === '2026.11.29.10');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));

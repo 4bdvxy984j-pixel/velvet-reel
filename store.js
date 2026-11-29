@@ -34,6 +34,23 @@ function checkPassword(password, rec) {
 }
 function hashKey(key) { return crypto.createHash('sha256').update(String(key)).digest('hex'); }
 
+/* Keeper admin (build 2026.11.29.10) — Steven's ruling: "Make my
+   account the admin account." The admin role is a RULE IN CODE, not
+   stored data that a reseed could lose: any member whose email is
+   exactly the keeper's address carries role 'admin'. The comparison
+   is an exact match on the address, lowercased + trimmed — the same
+   normalization the join/sign-in routes apply — and a display name
+   NEVER confers it. normMember derives the role on every path a
+   record enters the house (join, state load, pinned seed, vault
+   restore), so an existing record with that email is promoted the
+   moment the house next touches it, the role rides the member
+   vault like any other field, and no record can hold the role
+   without the email or lose it while the email stands. */
+const ADMIN_EMAILS = ['stevenh18818@gmail.com'];
+function isAdminEmail(email) {
+  return ADMIN_EMAILS.includes(String(email || '').toLowerCase().trim());
+}
+
 /* Member records always carry their shelves as arrays — favorite
    films, watch-later, favorite TYPES (follows), favorite performer
    COLLECTIONS (favCollections, build 2026.11.29.5), favorite classic
@@ -46,6 +63,8 @@ function normMember(mem) {
     if (!Array.isArray(mem[f])) mem[f] = [];
   }
   if (!Array.isArray(mem.continueWatching)) mem.continueWatching = [];
+  if (isAdminEmail(mem.email)) mem.role = 'admin';
+  else if (mem.role === 'admin') delete mem.role;
   return mem;
 }
 
@@ -142,7 +161,7 @@ function logScan(entry) {
 }
 
 module.exports = {
-  load, save, saveNow, logScan, normMember,
+  load, save, saveNow, logScan, normMember, isAdminEmail, ADMIN_EMAILS,
   id, nowISO, todayKey, hashPassword, checkPassword, hashKey,
   get state() { return state; },
   DATA_DIR
