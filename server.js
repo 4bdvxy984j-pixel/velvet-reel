@@ -81,6 +81,13 @@ function isOwner(req) {
 function liveVideos() {
   return S().videoOrder.map(id => S().videos[id]).filter(v => v && v.status === 'live');
 }
+/* NEW for the day (build 2026.11.29.3): a film wears the mark on the
+   house's own day — the same dayKey the Scout counts by — when its
+   landedDate is today. The mark derives from the stamp, so tomorrow's
+   approvals wear it tomorrow with no manual step. */
+function isNewToday(v) {
+  return !!v && v.status === 'live' && v.landedDate === store.todayKey();
+}
 function typeName(slug) {
   const r = S().roster.find(r => r.slug === slug);
   return r ? r.name : slug;
@@ -121,6 +128,8 @@ p.lede{color:var(--mut);font-size:17px;line-height:1.55;max-width:760px}
 .heart.on{color:#ff5c84;border-color:#ff5c84}
 .pill{display:inline-block;font-size:11px;letter-spacing:.06em;padding:2.5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brass2);font-family:Arial,sans-serif;text-transform:uppercase}
 .pill.red{color:#ff9db1;border-color:#7d2438}.pill.good{color:var(--good);border-color:#2f5b2f}
+.pill.new{background:linear-gradient(180deg,#c21847,#7d0c2c);color:#fff;border-color:var(--brass)}
+.newmark{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#d81b60,#7d0c2c);color:#fff;border:1px solid var(--brass);font-family:Arial,sans-serif;font-size:11.5px;font-weight:bold;letter-spacing:.14em;padding:3px 11px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.55);white-space:nowrap;z-index:2}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
 input,select,textarea{width:100%;background:#170810;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:12px 14px;font-size:16px;font-family:Georgia,serif;margin:6px 0 14px}
 label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif}
@@ -187,6 +196,7 @@ function tile(v, m) {
   if (v.maxRes) badges.push('<span class="pill good">' + v.maxRes + 'p</span>');
   return '<div class="tile"><a href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt=""></a>' +
     '<span class="dur">' + fmtDur(v.durationSec) + '</span>' +
+    (isNewToday(v) ? '<span class="newmark">★ NEW</span>' : '') +
     (m ? '<button class="heart' + (fav ? ' on' : '') + '" data-fav="' + v.id + '" title="Favorite" aria-label="Save to favorites">' + (fav ? '♥' : '♡') + '</button>' : '') +
     '<div class="pad"><a class="t" href="/watch/' + v.id + '">' + esc(v.title) + '</a>' +
     '<div class="meta"><span>' + fmtViews(v.views) + ' views</span>' + badges.join('') + '</div></div></div>';
@@ -206,6 +216,22 @@ function gatePage() {
 }
 
 /* ---------- pages ---------- */
+/* The New Today rail: today's newly-landed films with their true count.
+   On a day with no new approvals yet it never fakes one — it shows the
+   most recent arrivals under their own landed date instead. */
+function newTodayRail(m, live) {
+  if (!live.length) return '';
+  const todays = live.filter(isNewToday);
+  if (todays.length) {
+    return '<h2>New today <span class="small">' + todays.length + ' new today</span></h2><div class="grid">' + todays.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+  }
+  const dates = [...new Set(live.map(v => v.landedDate).filter(Boolean))].sort();
+  if (!dates.length) return '';
+  const last = dates[dates.length - 1];
+  const recent = live.filter(v => v.landedDate === last);
+  return '<h2>Latest arrivals <span class="small">landed ' + last + ' — nothing new yet today; the Scout\u2019s finds wait in the Keeper\u2019s deck</span></h2><div class="grid">' + recent.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+}
+
 function homePage(req) {
   const m = member(req);
   const live = liveVideos();
@@ -213,6 +239,7 @@ function homePage(req) {
   body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
+  body += newTodayRail(m, live);
   if (!live.length) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
@@ -274,6 +301,7 @@ function watchPage(req, id) {
   const fav = m && m.favorites.includes(v.id);
   const later = m && m.later.includes(v.id);
   const badges = [];
+  if (isNewToday(v)) badges.push('<span class="pill new">★ New today</span>');
   if (v.badges.fullscreen) badges.push('<span class="pill">Fullscreen</span>');
   if (v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
   if (v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
@@ -484,7 +512,7 @@ function deckPage(req, msg) {
   let body = '<h1>The Keeper\u2019s Deck</h1>';
   if (msg) body += '<div class="ok">' + esc(msg) + '</div>';
   body += '<div class="card"><h3 style="margin-top:0">The house, plainly</h3>' +
-    '<p><b>' + live.length + '</b> films live on the shelves · <b>' + deck.length + '</b> verified finds waiting in this deck · <b>' + Object.keys(st.members).length + '</b> members · membership is <b>free</b> — no paid tier, no prices, by the keeper\u2019s order.</p>' +
+    '<p><b>' + live.length + '</b> films live on the shelves · <b>' + deck.length + '</b> verified finds waiting in this deck · <b>' + live.filter(isNewToday).length + '</b> marked new today · <b>' + Object.keys(st.members).length + '</b> members · membership is <b>free</b> — no paid tier, no prices, by the keeper\u2019s order.</p>' +
     '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; members and approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>.</p>' +
     '<form class="inline" method="POST" action="/deck/scout/run"><button class="btn primary" type="submit">Run a Scout round now</button></form> ' +
     '<span class="small">Daily cap ' + st.settings.dailyScanCap + ' scans · used today: ' + st.scout.dayScanned + (st.scout.running ? ' · A ROUND IS RUNNING' : '') + '</span></div>';
@@ -709,6 +737,7 @@ const server = http.createServer(async (req, res) => {
         const v = S().videos[id];
         if (!v) return;
         v.status = status;
+        if (status === 'live') v.landedDate = store.todayKey();
         if (status === 'rejected') S().doNotFetch[v.fingerprint] = { reason: 'keeper rejected', at: store.nowISO() };
         store.saveNow();
       };
@@ -720,7 +749,7 @@ const server = http.createServer(async (req, res) => {
         let n = 0;
         for (const v of Object.values(S().videos)) {
           if (v.status !== 'deck') continue;
-          if ((b.scope === 'band' && v.band === b.value) || (b.scope === 'type' && v.types.includes(b.value)) || b.scope === 'all') { v.status = 'live'; n++; }
+          if ((b.scope === 'band' && v.band === b.value) || (b.scope === 'type' && v.types.includes(b.value)) || b.scope === 'all') { v.status = 'live'; v.landedDate = store.todayKey(); n++; }
         }
         store.saveNow();
         return redirect('/deck?msg=' + encodeURIComponent('Approved ' + n + ' films to the shelves.'));

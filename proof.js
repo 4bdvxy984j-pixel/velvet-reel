@@ -319,6 +319,37 @@ async function main() {
   t('search: shelves group comes before films', r.text.indexOf('Shelves &amp; collections') >= 0 && r.text.indexOf('Shelves &amp; collections') < r.text.indexOf('<h2>Films</h2>'));
   t('search: honest scope printed on the results page', r.text.includes('does not search the wider web'));
 
+  /* new-for-the-day marks (build 2026.11.29.3) */
+  const todayK = store.todayKey();
+  const ydayK = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  t('new: launch catalog backfilled with its landed date (launch day)',
+    seed.CATALOG.filter(v => v.status === 'live').every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+  t('new: single approval stamps today\u2019s date', store.state.videos[vDeck.id].landedDate === todayK);
+  t('new: bulk approval stamps today\u2019s date', store.state.videos[vDeck2.id].landedDate === todayK);
+  r = await req(anon, 'GET', '/type/milf');
+  t('new: today\u2019s film wears the NEW mark on its shelf tile', r.text.includes('<span class="newmark">') && r.text.includes('Deck Fixture MILF Film'));
+  r = await req(anon, 'GET', '/watch/' + vDeck.id);
+  t('new: watch page wears the NEW pill', r.text.includes('class="pill new"') && r.text.includes('New today'));
+  const vOld = fixtureVideo({ status: 'live', title: 'Yesterday Fixture Film', types: ['vintage'], landedDate: ydayK });
+  store.state.videos[vOld.id] = vOld; store.state.videoOrder.push(vOld.id); store.saveNow();
+  r = await req(anon, 'GET', '/type/vintage');
+  t('new: yesterday\u2019s film wears no mark', r.text.includes('Yesterday Fixture Film') && !r.text.includes('<span class="newmark">'));
+  r = await req(anon, 'GET', '/watch/' + vOld.id);
+  t('new: yesterday\u2019s watch page wears no NEW pill', !r.text.includes('class="pill new"'));
+  const expectNew = Object.values(store.state.videos).filter(v => v.status === 'live' && v.landedDate === todayK).length;
+  r = await req(anon, 'GET', '/');
+  t('new: home rail shows today\u2019s true count', r.text.includes('New today') && r.text.includes(expectNew + ' new today'));
+  r = await req(own, 'GET', '/deck');
+  t('new: deck standing line counts the marked films', r.text.includes('<b>' + expectNew + '</b> marked new today'));
+  const savedDates = {};
+  for (const v of Object.values(store.state.videos)) if (v.status === 'live') { savedDates[v.id] = v.landedDate; v.landedDate = ydayK; }
+  store.saveNow();
+  r = await req(anon, 'GET', '/');
+  t('new: a zero-new day reads honestly — latest arrivals, dated, no fake count',
+    r.text.includes('Latest arrivals') && r.text.includes('nothing new yet today') && !r.text.includes(' new today</span>'));
+  for (const v of Object.values(store.state.videos)) if (v.id in savedDates) v.landedDate = savedDates[v.id];
+  store.saveNow();
+
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
   process.exit(fail ? 1 : 0);

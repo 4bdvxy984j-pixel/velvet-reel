@@ -62,6 +62,23 @@ function freshState() {
 let state = null;
 let saveTimer = null;
 
+/* NEW-for-the-day stamps (build 2026.11.29.3): every film on the shelves
+   carries the date it landed (landedDate). Deck approvals stamp it as
+   they happen (see server.js); films already live before the stamp
+   existed are backfilled here from their arrival time — for the launch
+   catalog that is launch day, 2026-11-29, honestly when they landed. */
+function backfillLanded() {
+  let changed = false;
+  for (const id of state.videoOrder) {
+    const v = state.videos[id];
+    if (v && v.status === 'live' && !v.landedDate) {
+      v.landedDate = String(v.at || '').slice(0, 10) || '2026-11-29';
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function load() {
   if (state) return state;
   try {
@@ -71,10 +88,12 @@ function load() {
       // reconcile pinned roster entries that are new in the seed
       const have = new Set(state.roster.map(r => r.slug));
       for (const r of seed.ROSTER) if (!have.has(r.slug)) state.roster.push(Object.assign({}, r));
+      if (backfillLanded()) saveNow();
       return state;
     }
   } catch (e) { /* fall through to reseed */ }
   state = freshState();
+  backfillLanded();
   saveNow();
   return state;
 }
