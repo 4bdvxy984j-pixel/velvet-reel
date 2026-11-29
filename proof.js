@@ -71,9 +71,25 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts unchanged: 1227 live / 173 deck',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1227 &&
-    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 173);
+  t('catalog counts: 1277 live / 214 deck (launch 1227/173 + the keeper-ordered classics batch: 50 shelved live, 41 staged)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1277 &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 214);
+
+  /* old classics catalog, asserted at boot before any deck action
+     moves records (build 2026.11.29.4) */
+  t('classics: roster carries the Old Classics shelf with its intro',
+    (() => { const rr = store.state.roster.find(x => x.slug === 'old-classics'); return !!rr && !!rr.intro && rr.intro.includes('golden age'); })());
+  t('classics: four sub-shelves ride under it',
+    ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => store.state.roster.some(x => x.slug === s && x.parent === 'old-classics')));
+  const classicsBoot = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics'));
+  t('classics: the keeper-ordered 50 stand live', classicsBoot.length === 50);
+  t('classics: every shelved classic is a full feature (>= 30 min)', classicsBoot.every(v => v.durationSec >= 1800));
+  t('classics: every sub-shelf carries live films',
+    ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => classicsBoot.some(v => v.types.includes(s))));
+  t('classics: Debbie Does Dallas (1978) is on the shelf',
+    classicsBoot.some(v => /debbie does dallas/i.test(v.title)));
+  t('classics: the unproven Deep Throat print waits in the deck, flagged for the keeper',
+    Object.values(store.state.videos).some(v => v.status === 'deck' && v.title === 'Deep Throat' && typeof v.keeperNote === 'string' && v.keeperNote.length > 10));
 
   /* membership is free + auth */
   r = await req(mem, 'POST', '/age/enter');
@@ -349,6 +365,31 @@ async function main() {
     r.text.includes('Latest arrivals') && r.text.includes('nothing new yet today') && !r.text.includes(' new today</span>'));
   for (const v of Object.values(store.state.videos)) if (v.id in savedDates) v.landedDate = savedDates[v.id];
   store.saveNow();
+
+  /* old classics pages + search (build 2026.11.29.4). The deck's
+     bulk-approve-by-band proof above has already moved some staged
+     classics live by this point, so the count is read, not assumed. */
+  const vClassDeck = fixtureVideo({ status: 'deck', title: 'Classics Deck Fixture', types: ['old-classics'] });
+  const vClassLive = fixtureVideo({ status: 'live', title: 'Classics Live Fixture', types: ['old-classics', 'full-features'] });
+  for (const v of [vClassDeck, vClassLive]) { store.state.videos[v.id] = v; store.state.videoOrder.push(v.id); }
+  store.saveNow();
+  const ocCount = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics')).length;
+  r = await req(anon, 'GET', '/type/old-classics');
+  t('classics: shelf page prints the intro + the true count', r.text.includes('full features of the golden age') && r.text.includes(ocCount + ' approved films'));
+  t('classics: shelf shows the live fixture + Debbie, hides the deck fixture',
+    r.text.includes('Classics Live Fixture') && r.text.includes('Debbie Does Dallas') && !r.text.includes('Classics Deck Fixture'));
+  r = await req(anon, 'GET', '/type/golden-age-70s');
+  t('classics: Golden Age 70s sub-shelf renders its films', r.text.includes('Debbie Does Dallas'));
+  r = await req(anon, 'GET', '/search?q=vintage');
+  t('classics: search "vintage" finds the shelf', r.text.includes('<span class="nm">Old Classics</span>'));
+  r = await req(anon, 'GET', '/search?q=classics');
+  t('classics: search "classics" finds the shelf', r.text.includes('<span class="nm">Old Classics</span>'));
+  r = await req(anon, 'GET', '/search?q=retro');
+  t('classics: search "retro" finds the shelf', r.text.includes('<span class="nm">Old Classics</span>'));
+  r = await req(anon, 'GET', '/search?q=old');
+  t('classics: search "old" finds the shelf', r.text.includes('<span class="nm">Old Classics</span>'));
+  r = await req(anon, 'GET', '/search?q=golden+age');
+  t('classics: search "golden age" finds the 70s sub-shelf', r.text.includes('<span class="nm">Golden Age 70s</span>'));
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

@@ -42,6 +42,16 @@ const TYPE_QUERIES = {
   'trans-solo':     { queries: [{ search: 'shemale solo' }], epornerTerms: ['shemale solo'], keywords: ['solo', 'shemale', 'trans'] },
   'trans-couples':  { queries: [{ search: 'shemale couple' }, { search: 'trans couple' }], epornerTerms: ['shemale couple'], keywords: ['couple', 'shemale', 'trans'] },
 
+  /* Old Classics (Steven's order, 2026-11-29): full features of the
+     golden age. Future rounds hunt the same named-era ground the
+     keeper's first 50 came from; the deck still approves every find,
+     and era claims still have to be proven by the record itself. */
+  'old-classics':   { queries: [{ search: 'classic full movie' }, { search: 'vintage full movie' }, { search: 'retro full movie' }], epornerTerms: ['classic', 'vintage', 'retro full movie'], keywords: ['classic', 'vintage', 'retro', 'golden age'] },
+  'golden-age-70s': { queries: [{ search: 'vintage 1970s' }, { search: 'classic 1975' }, { search: 'classic 1978' }], epornerTerms: ['1970s vintage', 'classic 1970'], requireGroups: [['classic', 'vintage', 'retro', 'golden age'], ['197']] },
+  'classics-80s':   { queries: [{ search: 'vintage 1980s' }, { search: 'classic 1982' }, { search: 'classic 1985' }], epornerTerms: ['1980s vintage', 'classic 1980'], requireGroups: [['classic', 'vintage', 'retro'], ['198']] },
+  'classic-stars':  { queries: [{ search: 'Marilyn Chambers' }, { search: 'Seka' }, { search: 'Ginger Lynn' }, { search: 'Christy Canyon' }], epornerTerms: ['Marilyn Chambers', 'Seka', 'Ginger Lynn', 'Christy Canyon', 'Kay Parker', 'Vanessa del Rio'], keywords: ['marilyn chambers', 'linda lovelace', 'seka', 'ginger lynn', 'christy canyon', 'vanessa del rio', 'kay parker', 'annette haven', 'desiree cousteau', 'veronica hart', 'samantha fox', 'kelly nichols', 'hyapatia lee', 'amber lynn', 'porsche lynn', 'erica boyer', 'taija rae', 'nina hartley', 'candida royalle', 'georgina spelvin', 'leslie bovee', 'juliet anderson', 'rhonda jo petty', 'bambi woods', 'gloria leonard', 'jesie st james', 'constance money', 'jennifer welles'] },
+  'full-features':  { queries: [{ search: 'full movie' }, { search: 'full length feature' }], epornerTerms: ['full movie'], keywords: ['full movie', 'full length', 'feature film'] },
+
   /* Subdirectories: parent × facet. The Truth gate requires BOTH
      facets in the title/tags (requireGroups) before a film may
      shelve under a pairing. */

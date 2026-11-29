@@ -271,6 +271,7 @@ function typePage(req, slug) {
   const children = S().roster.filter(x => x.parent === slug && x.status === 'active');
   let body = '<h1>' + esc(r.name) + '</h1>' +
     (parentRec ? '<p class="small">A sub-shelf of <a href="/type/' + parentRec.slug + '">' + esc(parentRec.name) + '</a></p>' : '') +
+    (r.intro ? '<p class="lede">' + esc(r.intro) + '</p>' : '') +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' on this shelf.</p>' +
     (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small" href="/type/' + c.slug + '">' + esc(c.name) + '</a>').join('') + '</div>' : '');
   if (m) body += '<form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small' + (following ? '' : ' brass') + '" type="submit">' + (following ? 'Following — tap to unfollow' : 'Follow this type') + '</button></form>';
@@ -347,14 +348,21 @@ const SEARCH_SYNONYMS = {
   threesome: ['threesomes'], '3some': ['threesomes'], ffm: ['threesomes-ffm'], mmf: ['threesomes-mmf'],
   toys: ['solo-toys'], masturbation: ['solo'], blowjob: ['pov-blowjob'], bj: ['pov-blowjob'],
   oiled: ['oiled-massage'], oil: ['oiled-massage'], transgender: ['trans'],
-  orgasm: ['solo-orgasm'], orgasms: ['solo-orgasm'], trending: ['new-trending'], kissing: ['lesbian-kissing']
+  orgasm: ['solo-orgasm'], orgasms: ['solo-orgasm'], trending: ['new-trending'], kissing: ['lesbian-kissing'],
+  classics: ['old-classics'], classic: ['old-classics'], old: ['old-classics'], vintage: ['old-classics'],
+  retro: ['old-classics'], golden: ['golden-age-70s', 'old-classics'],
+  '70s': ['golden-age-70s', 'old-classics'], seventies: ['golden-age-70s', 'old-classics'],
+  '80s': ['classics-80s', 'old-classics'], eighties: ['classics-80s', 'old-classics']
 };
 const SEARCH_PHRASES = [
   ['foot worship', ['foot-worship', 'foot-fetish']],
   ['happy ending', ['happy-ending-massage', 'massage']],
   ['point of view', ['pov']],
   ['girl on girl', ['lesbian']],
-  ['new faces', ['new-people']]
+  ['new faces', ['new-people']],
+  ['golden age', ['golden-age-70s', 'old-classics']],
+  ['full movie', ['full-features', 'old-classics']],
+  ['full movies', ['full-features', 'old-classics']]
 ];
 function normText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function parseQuery(q) {

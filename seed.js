@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.3';
+const BUILD = '2026.11.29.4';
 
 const SETTINGS = {
   houseName: 'The Velvet Reel',
@@ -34,7 +34,18 @@ const ROSTER = [
   { slug: 'trans-creampie', name: 'Trans Creampie', status: 'active', parent: 'trans' },
   { slug: 'trans-on-women', name: 'Trans on Women', status: 'active', parent: 'trans' },
   { slug: 'trans-solo',     name: 'Trans Solo',     status: 'active', parent: 'trans' },
-  { slug: 'trans-couples',  name: 'Trans & Couples', status: 'active', parent: 'trans' }
+  { slug: 'trans-couples',  name: 'Trans & Couples', status: 'active', parent: 'trans' },
+  /* Old Classics — Steven's order, 2026-11-29: "a section for old
+     classics full movies." The first 50 were shelved live by the
+     keeper's own ruling the same night (catalog-seed-25/26/27);
+     every film is a complete feature, and its measured resolution
+     is printed as measured — never dressed up. */
+  { slug: 'old-classics',   name: 'Old Classics',   status: 'active',
+    intro: 'These are the full features of the golden age, presented whole — complete films from the seventies and eighties, not clips. Where a print measures in standard definition, its specs say so plainly; nothing on this shelf is dressed up as something it is not.' },
+  { slug: 'golden-age-70s', name: 'Golden Age 70s', status: 'active', parent: 'old-classics' },
+  { slug: 'classics-80s',   name: '80s Classics',   status: 'active', parent: 'old-classics' },
+  { slug: 'classic-stars',  name: 'Classic Stars',  status: 'active', parent: 'old-classics' },
+  { slug: 'full-features',  name: 'Full Features',  status: 'active', parent: 'old-classics' }
 ];
 
 /* Subdirectories under EVERY shelf (Steven's order, 2026-11-29:
