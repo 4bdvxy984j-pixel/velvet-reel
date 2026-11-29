@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: velvet-reel
+    runtime: node
+    plan: free
+    startCommand: node server.js
+    healthCheckPath: /api/version
+    envVars:
+      - key: REEL_OWNER_KEY
+        sync: false
+      - key: NODE_ENV
+        value: production

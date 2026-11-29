@@ -1,0 +1,1 @@
+{"description":"THE VELVET REEL — an 18+ scout-fed adult-video discovery house. Hosts nothing; approved videos play in the source's own embed.","engines":{"node":">=18"},"main":"server.js","name":"velvet-reel","private":true,"scripts":{"proof":"node proof.js","scout":"node run-scout.js","start":"node server.js"},"version":"1.0.0"}

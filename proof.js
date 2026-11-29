@@ -1,0 +1,301 @@
+'use strict';
+/* THE VELVET REEL — proof suite. Boots the real server on a scratch
+   DATA_DIR and walks the whole house: age gate, free membership, auth,
+   recovery, favorites, follows, deck, roster, approvals, and every
+   Deep Scan gate including its failure paths (stubbed embed fetches). */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-proof-'));
+process.env.REEL_OWNER_KEY = 'proof-owner-key';
+process.env.PORT = '0';
+
+const store = require('./store');
+const scout = require('./scout');
+const seed = require('./seed');
+const server = require('./server');
+
+let pass = 0, fail = 0;
+const failures = [];
+function t(name, cond) {
+  if (cond) { pass++; }
+  else { fail++; failures.push(name); console.log('  FAIL: ' + name); }
+}
+
+let base = '';
+function jar() { return { cookies: {} }; }
+async function req(j, method, p, body, headers) {
+  const h = Object.assign({}, headers || {});
+  const cookie = Object.entries(j.cookies).map(([k, v]) => k + '=' + v).join('; ');
+  if (cookie) h.Cookie = cookie;
+  let payload;
+  if (body && typeof body === 'object') {
+    payload = new URLSearchParams(body).toString();
+    h['Content-Type'] = 'application/x-www-form-urlencoded';
+  }
+  const res = await fetch(base + p, { method, headers: h, body: payload, redirect: 'manual' });
+  for (const sc of (res.headers.getSetCookie ? res.headers.getSetCookie() : [])) {
+    const pair = sc.split(';')[0];
+    const i = pair.indexOf('=');
+    const k = pair.slice(0, i), v = pair.slice(i + 1);
+    if (v) j.cookies[k] = v; else delete j.cookies[k];
+  }
+  return { status: res.status, text: await res.text(), headers: res.headers };
+}
+
+function fixtureVideo(over) {
+  return Object.assign({
+    id: 'vfixture' + Math.random().toString(16).slice(2, 8),
+    source: 'redtube', sourceId: 'fx' + Math.random().toString(16).slice(2, 10),
+    title: 'Fixture Film For Proofs', watchUrl: 'https://www.redtube.com/1',
+    embedUrl: 'https://embed.redtube.com/?id=1', thumb: 'https://example.com/t.jpg', thumbs: [],
+    durationSec: 900, views: 12345, rating: 90, maxRes: 1080,
+    badges: { fullscreen: true, mobile: true, popout: true, airplay: false },
+    score: 90, band: 'elite', fingerprint: 'fp' + Math.random().toString(16).slice(2, 12),
+    fuzzy: 'fixture|' + Math.random(), types: ['milf'], status: 'deck', at: store.nowISO()
+  }, over || {});
+}
+
+async function main() {
+  await new Promise(r => server.listen(0, r));
+  base = 'http://127.0.0.1:' + server.address().port;
+  const anon = jar(), mem = jar(), own = jar();
+
+  /* age gate */
+  let r = await req(anon, 'GET', '/');
+  t('age gate blocks the door', r.text.includes('Adults only'));
+  r = await req(anon, 'POST', '/age/enter');
+  t('age enter sets cookie + redirects', r.status === 302 && !!anon.cookies.vr_age);
+  r = await req(anon, 'GET', '/');
+  t('home renders after the gate', r.text.includes('The shelves'));
+  r = await req(anon, 'GET', '/api/version');
+  t('version endpoint answers with build', r.text.includes(seed.BUILD));
+
+  /* membership is free + auth */
+  r = await req(mem, 'POST', '/age/enter');
+  r = await req(mem, 'POST', '/join', { name: 'Proof Member', email: 'proof@example.com', password: 'proofpass1' });
+  t('join redirects to profile', r.status === 302 && (r.headers.get('location') || '').includes('/profile'));
+  r = await req(mem, 'GET', '/profile');
+  t('profile shows member key', r.text.includes('vrk_'));
+  t('profile states free membership', /membership: <b>free<\/b>/.test(r.text));
+  const memberRec = Object.values(store.state.members)[0];
+  t('member record exists with shelves', !!memberRec && Array.isArray(memberRec.favorites) && Array.isArray(memberRec.follows));
+  r = await req(mem, 'POST', '/join', { name: 'Dupe', email: 'proof@example.com', password: 'proofpass1' });
+  t('duplicate email refused', r.text.includes('already has a membership'));
+
+  /* deck lock + roster */
+  r = await req(own, 'POST', '/age/enter');
+  r = await req(own, 'GET', '/deck');
+  t('deck asks for the owner key', r.text.includes('Owner key'));
+  r = await req(own, 'POST', '/deck/unlock', { key: 'wrong-key' });
+  t('wrong owner key refused', r.text.includes('does not open this deck'));
+  r = await req(own, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
+  t('owner key unlocks the deck', r.status === 302 && !!own.cookies.vr_deck);
+  r = await req(own, 'GET', '/deck');
+  t('deck shows the roster', r.text.includes('Type Roster'));
+  t('deck states free membership, no prices', r.text.includes('membership is <b>free</b>') && !/name="price"|membership price/i.test(r.text));
+  t('deck prints the persistence truth', r.text.includes('PERSISTENCE TRUTH'));
+  r = await req(own, 'POST', '/deck/roster/add', { name: 'Vintage' });
+  t('roster add works', store.state.roster.some(x => x.slug === 'vintage' && x.status === 'active'));
+  r = await req(own, 'POST', '/deck/roster/milf/pause');
+  t('roster pause works', store.state.roster.find(x => x.slug === 'milf').status === 'paused');
+  r = await req(own, 'POST', '/deck/roster/milf/activate');
+  t('roster activate works', store.state.roster.find(x => x.slug === 'milf').status === 'active');
+
+  /* performer hunts */
+  r = await req(own, 'GET', '/deck');
+  t('deck shows the performer hunts', r.text.includes('Performer Hunts') && r.text.includes('Abella Danger') && r.text.includes('Brandi Love'));
+  r = await req(own, 'POST', '/deck/hunts/add', { name: 'Test Model', typeSlug: 'milf' });
+  t('deck can add a performer hunt', store.state.performerHunts.some(h => h.name === 'Test Model' && h.typeSlug === 'milf' && h.status === 'active'));
+  const dangerDef = Object.assign({}, scout.TYPE_QUERIES['foot-fetish'], { requireName: 'danger' });
+  const mkFoot = over => Object.assign({
+    source: 'redtube', sourceId: 'foot1', title: 'Abella Danger Foot Worship Session',
+    watchUrl: 'https://www.redtube.com/55', embedUrl: 'https://embed.redtube.com/?id=55',
+    durationSec: 800, views: 90000, rating: 92, ratingsCount: 40,
+    thumb: 'https://example.com/f.jpg', thumbs: ['1', '2', '3', '4', '5', '6'].map(i => 'https://example.com/f' + i + '.jpg'),
+    tags: ['abella danger', 'feet', 'foot worship'], foundType: 'foot-fetish', collection: 'danger'
+  }, over || {});
+  scout.setFetcher(async () => ({ status: 200, url: 'https://embed.redtube.com/?id=55', text: async () => '<html>redtube player mediaDefinition 1080p mp4</html>' }));
+  const hctx = () => ({ seenFingerprints: new Set(), seenFuzzy: new Set(), banned: new Set() });
+  let hg = await scout.runGates(mkFoot(), dangerDef, hctx());
+  t('hunt gate: her named foot film survives into her collection', hg.ok === true && hg.video.collection === 'danger');
+  hg = await scout.runGates(mkFoot({ title: 'Anonymous Foot Worship Session', tags: ['feet', 'foot worship'] }), dangerDef, hctx());
+  t('hunt gate: unnamed foot film killed — not attributed on a guess', !hg.ok && hg.gate === 'truth');
+
+  /* subdirectories (Trans family + New People) */
+  t('roster carries the Trans shelf', store.state.roster.some(x => x.slug === 'trans' && !x.parent));
+  t('roster carries five Trans sub-shelves', store.state.roster.filter(x => x.parent === 'trans').length === 5);
+  t('roster carries New People', store.state.roster.some(x => x.slug === 'new-people'));
+  const vTrans = fixtureVideo({ status: 'live', title: 'Trans Fixture Film', types: ['trans'] });
+  const vTransSolo = fixtureVideo({ status: 'live', title: 'Trans Solo Fixture Film', types: ['trans-solo'] });
+  for (const v of [vTrans, vTransSolo]) { store.state.videos[v.id] = v; store.state.videoOrder.push(v.id); }
+  store.saveNow();
+  r = await req(anon, 'GET', '/type/trans');
+  t('parent shelf links its sub-shelves', r.text.includes('/type/trans-solo') && r.text.includes('Trans Solo'));
+  r = await req(anon, 'GET', '/type/trans-solo');
+  t('sub-shelf renders its films + parent crumb', r.text.includes('Trans Solo Fixture Film') && r.text.includes('A sub-shelf of'));
+  r = await req(own, 'POST', '/deck/roster/add', { name: 'Trans Vintage', parentSlug: 'trans' });
+  t('deck can add a sub-shelf under a parent', store.state.roster.some(x => x.slug === 'trans-vintage' && x.parent === 'trans'));
+
+  /* generalized subdirectories */
+  t('every category shelf carries subdirectories',
+    ['foot-fetish', 'milf', 'creampie', 'amateur', 'lesbian', 'solo', 'couples', 'threesomes', 'massage', 'pov']
+      .every(p => store.state.roster.some(x => x.parent === p)));
+  t('subdirectory count is structural (39 + 5 trans, plus any deck-added)',
+    store.state.roster.filter(x => x.parent).length >= 44);
+
+  /* fixtures on shelves */
+  const vLive = fixtureVideo({ status: 'live', title: 'Live Fixture MILF Film' });
+  const vDeck = fixtureVideo({ status: 'deck', title: 'Deck Fixture MILF Film', band: 'good', score: 75 });
+  const vDeck2 = fixtureVideo({ status: 'deck', title: 'Second Deck Fixture', band: 'good', score: 72 });
+  for (const v of [vLive, vDeck, vDeck2]) { store.state.videos[v.id] = v; store.state.videoOrder.push(v.id); }
+  store.saveNow();
+
+  r = await req(anon, 'GET', '/type/milf');
+  t('shelf shows the live film', r.text.includes('Live Fixture MILF Film'));
+  t('shelf hides the deck film', !r.text.includes('Deck Fixture MILF Film'));
+  r = await req(anon, 'GET', '/watch/' + vDeck.id);
+  t('deck film has no public watch page', r.status === 404);
+  r = await req(anon, 'GET', '/watch/' + vLive.id);
+  t('watch page renders the source embed', r.status === 200 && r.text.includes('embed.redtube.com'));
+  t('watch page carries honest badges', r.text.includes('Fullscreen') && !r.text.includes('>AirPlay<'));
+
+  /* favorites / later / follows */
+  r = await req(mem, 'POST', '/fav/' + vLive.id, null, { Accept: 'application/json' });
+  t('favorite toggles on', JSON.parse(r.text).favorite === true);
+  r = await req(mem, 'GET', '/profile');
+  t('favorite lands on the profile shelf', r.text.includes('Live Fixture MILF Film'));
+  r = await req(mem, 'POST', '/fav/' + vLive.id, null, { Accept: 'application/json' });
+  t('favorite toggles off', JSON.parse(r.text).favorite === false);
+  await req(mem, 'POST', '/fav/' + vLive.id, null, { Accept: 'application/json' });
+  r = await req(mem, 'POST', '/later/' + vLive.id);
+  t('watch later toggles', store.state.members[memberRec.id].later.includes(vLive.id));
+  r = await req(mem, 'POST', '/follow/milf');
+  t('follow a type', store.state.members[memberRec.id].follows.includes('milf'));
+  r = await req(mem, 'GET', '/');
+  t('followed type reshapes home', r.text.includes('your type'));
+  r = await req(mem, 'GET', '/watch/' + vLive.id);
+  t('continue watching records the visit', store.state.members[memberRec.id].continueWatching.some(c => c.id === vLive.id));
+
+  /* deck approvals */
+  r = await req(own, 'POST', '/deck/approve/' + vDeck.id);
+  t('single approve puts the film live', store.state.videos[vDeck.id].status === 'live');
+  r = await req(anon, 'GET', '/watch/' + vDeck.id);
+  t('approved film is watchable', r.status === 200);
+  r = await req(own, 'POST', '/deck/approve', { scope: 'band', value: 'good' });
+  t('bulk approve by band works', store.state.videos[vDeck2.id].status === 'live');
+  const vRej = fixtureVideo({ status: 'deck', title: 'Reject Fixture' });
+  store.state.videos[vRej.id] = vRej; store.state.videoOrder.push(vRej.id); store.saveNow();
+  r = await req(own, 'POST', '/deck/reject/' + vRej.id);
+  t('reject marks the record', store.state.videos[vRej.id].status === 'rejected');
+  t('reject feeds the do-not-fetch list', !!store.state.doNotFetch[vRej.fingerprint]);
+  r = await req(own, 'GET', '/deck/seed.json');
+  t('seed download serves the catalog', r.status === 200 && Array.isArray(JSON.parse(r.text)));
+
+  /* recovery */
+  const key = memberRec.memberKey;
+  const rec = jar(); await req(rec, 'POST', '/age/enter');
+  r = await req(rec, 'POST', '/recover', { email: 'proof@example.com', memberKey: key, password: 'newproofpass' });
+  t('member key resets the password', r.text.includes('Password reset'));
+  const mem2 = jar(); await req(mem2, 'POST', '/age/enter');
+  r = await req(mem2, 'POST', '/signin', { email: 'proof@example.com', password: 'newproofpass' });
+  t('sign in with the new password', r.status === 302);
+  const mem3 = jar(); await req(mem3, 'POST', '/age/enter');
+  r = await req(mem3, 'POST', '/signin', { email: 'proof@example.com', password: 'wrongwrong' });
+  t('wrong password refused', r.text.includes('not recognised'));
+
+  /* ---- Deep Scan gates, failure paths included ---- */
+  const goodEmbed = { status: 200, url: 'https://embed.redtube.com/?id=99', text: async () => '<html>redtube player mediaDefinition 1080p 720p mp4</html>' };
+  const mkCand = over => Object.assign({
+    source: 'redtube', sourceId: 'cand1', title: 'A Perfectly Good MILF Film Title',
+    watchUrl: 'https://www.redtube.com/99', embedUrl: 'https://embed.redtube.com/?id=99',
+    durationSec: 900, views: 50000, rating: 90, ratingsCount: 100,
+    thumb: 'https://example.com/b.jpg', thumbs: ['1', '2', '3', '4', '5', '6'].map(i => 'https://example.com/' + i + '.jpg'),
+    tags: ['milf'], foundType: 'milf'
+  }, over || {});
+  const ctx = () => ({ seenFingerprints: new Set(), seenFuzzy: new Set(), banned: new Set() });
+  const milfDef = scout.TYPE_QUERIES['milf'];
+
+  scout.setFetcher(async () => goodEmbed);
+  let g = await scout.runGates(mkCand(), milfDef, ctx());
+  t('gate: clean candidate survives', g.ok === true);
+  t('gate: survivor is elite with HD measured', g.ok && g.video.band === 'elite' && g.video.maxRes === 1080);
+  t('gate: airplay never badged blind', g.ok && g.video.badges.airplay === false);
+
+  scout.setFetcher(async () => ({ status: 404, url: 'https://embed.redtube.com/?id=99', text: async () => 'gone' }));
+  g = await scout.runGates(mkCand(), milfDef, ctx());
+  t('gate: dead embed killed at Life', !g.ok && g.gate === 'life');
+
+  scout.setFetcher(async () => ({ status: 200, url: 'https://evil.example.com/x', text: async () => 'redtube player mp4' }));
+  g = await scout.runGates(mkCand(), milfDef, ctx());
+  t('gate: redirect off-domain killed at Life', !g.ok && g.gate === 'life');
+
+  scout.setFetcher(async () => goodEmbed);
+  g = await scout.runGates(mkCand({ title: 'FREE DOWNLOAD milf torrent here now' }), milfDef, ctx());
+  t('gate: spam title killed at Truth', !g.ok && g.gate === 'truth');
+  g = await scout.runGates(mkCand({ title: 'Barely legal school girl surprise film' }), milfDef, ctx());
+  t('gate: ambiguous/forbidden wording killed at Truth', !g.ok && g.gate === 'truth');
+  g = await scout.runGates(mkCand({ title: 'Cooking show episode twelve extended', tags: ['cooking', 'chef'] }), milfDef, ctx());
+  t('gate: type mismatch killed at Truth', !g.ok && g.gate === 'truth');
+  g = await scout.runGates(mkCand({ thumbs: ['a', 'b'] }), milfDef, ctx());
+  t('gate: too few preview frames killed at Truth', !g.ok && g.gate === 'truth');
+  g = await scout.runGates(mkCand({ durationSec: 45 }), milfDef, ctx());
+  t('gate: 45-second loop killed at Quality', !g.ok && g.gate === 'quality');
+  g = await scout.runGates(mkCand({ embedUrl: 'https://www.xvideos.com/embed/1' }), milfDef, ctx());
+  t('gate: non-whitelisted embed host killed at Source', !g.ok && g.gate === 'source');
+
+  const c2 = ctx();
+  g = await scout.runGates(mkCand(), milfDef, c2);
+  const fp = scout.fingerprintOf('redtube', 'cand1');
+  c2.seenFingerprints.add(fp);
+  g = await scout.runGates(mkCand(), milfDef, c2);
+  t('gate: duplicate killed at Taste', !g.ok && g.gate === 'taste');
+  const c3 = ctx(); c3.banned.add(fp);
+  g = await scout.runGates(mkCand(), milfDef, c3);
+  t('gate: do-not-fetch killed at Taste', !g.ok && g.gate === 'taste');
+  scout.setFetcher(async () => ({ status: 200, url: 'https://embed.redtube.com/?id=99', text: async () => '<html>redtube player mp4</html>' }));
+  g = await scout.runGates(mkCand({ rating: 10, views: 0, durationSec: 150, thumbs: ['a', 'b', 'c'] }), milfDef, ctx());
+  t('gate: bottom-scored candidate killed at Taste', !g.ok && g.gate === 'taste');
+  scout.setFetcher(async () => goodEmbed);
+
+  /* eporner adapter path through the same gates */
+  const mkEp = over => Object.assign({
+    source: 'eporner', sourceId: 'epABC123', title: 'A Lovely Lesbian Film For Two',
+    watchUrl: 'https://www.eporner.com/video-epABC123/x/', embedUrl: 'https://www.eporner.com/embed/epABC123/',
+    durationSec: 1200, views: 80000, rating: 88, ratingsCount: 0,
+    thumb: 'https://example.com/e.jpg', thumbs: ['1', '2', '3', '4', '5'].map(i => 'https://example.com/e' + i + '.jpg'),
+    tags: ['lesbian'], foundType: 'lesbian'
+  }, over || {});
+  scout.setFetcher(async () => ({ status: 200, url: 'https://www.eporner.com/embed/epABC123/', text: async () => '<html>eporner player mp4 720p</html>' }));
+  g = await scout.runGates(mkEp(), scout.TYPE_QUERIES['lesbian'], ctx());
+  t('gate: eporner candidate survives the same scan', g.ok === true && g.video.maxRes === 720);
+  g = await scout.runGates(mkEp({ embedUrl: 'https://www.eporner.com/video-epABC123/x/' }), scout.TYPE_QUERIES['lesbian'], ctx());
+  t('gate: non-embed eporner url killed at Source', !g.ok && g.gate === 'source');
+  scout.setFetcher(async () => goodEmbed);
+
+  /* sub-shelf pairing gate (both facets or it dies) */
+  const mpDef = scout.TYPE_QUERIES['milf-pov'];
+  const mkMp = over => Object.assign({}, mkCand(), { sourceId: 'mp1', foundType: 'milf-pov' }, over || {});
+  scout.setFetcher(async () => goodEmbed);
+  g = await scout.runGates(mkMp({ title: 'Hot MILF Rides Him Hard Tonight', tags: ['milf'] }), mpDef, ctx());
+  t('sub gate: parent facet alone killed — pairing unverified', !g.ok && g.gate === 'truth');
+  g = await scout.runGates(mkMp({ title: 'Hot MILF POV Session For You', tags: ['milf', 'pov'] }), mpDef, ctx());
+  t('sub gate: both facets verified — survives', g.ok === true);
+
+  /* daily cap */
+  store.state.scout.dayKey = store.todayKey();
+  store.state.scout.dayScanned = store.state.settings.dailyScanCap;
+  const refused = await scout.runRound(store, {});
+  t('daily scan cap refuses a new round', !!refused.refused);
+
+  /* search */
+  r = await req(anon, 'GET', '/search?q=Fixture');
+  t('search finds live films', r.text.includes('Live Fixture MILF Film'));
+
+  console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
+  server.close();
+  process.exit(fail ? 1 : 0);
+}
+
+main().catch(e => { console.error('PROOF CRASH:', e); process.exit(1); });

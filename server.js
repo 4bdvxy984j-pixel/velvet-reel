@@ -1,0 +1,612 @@
+'use strict';
+/* THE VELVET REEL — server.
+   An 18+ discovery house. It hosts nothing: approved videos play in the
+   source's own embed. Membership is FREE (Steven's order, 2026-11-29) —
+   every member feature is free for every member; there is no paid tier
+   and no price anywhere in this house. */
+const http = require('http');
+const crypto = require('crypto');
+const store = require('./store');
+const scout = require('./scout');
+const seed = require('./seed');
+
+store.load();
+const S = () => store.state;
+
+/* ---------- owner key ---------- */
+(function bootOwner() {
+  const st = S();
+  if (process.env.REEL_OWNER_KEY) {
+    st.ownerKeyHash = store.hashKey(process.env.REEL_OWNER_KEY);
+  } else if (!st.ownerKeyHash) {
+    const key = crypto.randomBytes(24).toString('hex');
+    st.ownerKeyHash = store.hashKey(key);
+    console.log('==============================================================');
+    console.log('VELVET REEL OWNER KEY (shown ONCE — keep it): ' + key);
+    console.log('==============================================================');
+  }
+  store.saveNow();
+})();
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtDur(sec) {
+  sec = Math.round(sec || 0);
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0');
+}
+function fmtViews(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(n || 0);
+}
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function readBody(req) {
+  return new Promise(resolve => {
+    let data = '';
+    req.on('data', c => { data += c; if (data.length > 1e6) req.destroy(); });
+    req.on('end', () => {
+      const ct = req.headers['content-type'] || '';
+      if (ct.includes('application/json')) { try { return resolve(JSON.parse(data || '{}')); } catch (e) { return resolve({}); } }
+      const out = {};
+      for (const pair of data.split('&')) {
+        if (!pair) continue;
+        const i = pair.indexOf('=');
+        out[decodeURIComponent(pair.slice(0, i).replace(/\+/g, ' '))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
+      }
+      resolve(out);
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+function member(req) {
+  const t = parseCookies(req).vr_session;
+  if (!t) return null;
+  const mid = S().sessions[t];
+  return mid ? S().members[mid] || null : null;
+}
+function isOwner(req) {
+  const c = parseCookies(req).vr_deck;
+  return !!c && c === S().ownerKeyHash;
+}
+function liveVideos() {
+  return S().videoOrder.map(id => S().videos[id]).filter(v => v && v.status === 'live');
+}
+function typeName(slug) {
+  const r = S().roster.find(r => r.slug === slug);
+  return r ? r.name : slug;
+}
+function slugify(name) {
+  return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+
+/* ---------- design ---------- */
+const CSS = `
+:root{--bg:#120509;--bg2:#1c0810;--panel:#22101a;--panel2:#2a1220;--line:#472335;--ink:#f3e7dd;--mut:#c8a9a0;--brass:#c9a35c;--brass2:#e8c987;--red:#a4123f;--red2:#d81b60;--good:#7fc97f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a0d1e 0%,var(--bg) 55%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+a{color:var(--brass2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 90px}
+header.top{display:flex;align-items:center;gap:16px;padding:20px 0 8px;flex-wrap:wrap}
+.wordmark{font-size:30px;letter-spacing:.14em;color:var(--ink)} .wordmark b{color:var(--brass);font-weight:normal}
+.tagline{color:var(--mut);font-style:italic;font-size:14px}
+nav.main{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(180deg,#38101f,#240a14);color:var(--ink);font-family:Georgia,serif;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--brass);text-decoration:none}
+.btn.primary{background:linear-gradient(180deg,#c21847,#7d0c2c);border-color:#e05575;color:#fff}
+.btn.brass{background:linear-gradient(180deg,#e8c987,#b98c3e);border-color:#f0d9a0;color:#2a1802}
+.btn.small{min-height:36px;padding:6px 13px;font-size:13.5px}
+.btn.danger{border-color:#7d2438;color:#ff9db1}
+h1{font-size:40px;font-weight:normal;letter-spacing:.02em;margin:18px 0 6px}
+h2{font-size:24px;font-weight:normal;color:var(--brass2);margin:34px 0 12px;letter-spacing:.03em}
+h3{font-size:18px;font-weight:normal;color:var(--brass2);margin:20px 0 8px}
+p.lede{color:var(--mut);font-size:17px;line-height:1.55;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.tile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.tile .pad{padding:11px 13px 13px}
+.tile .t{font-size:16.5px;line-height:1.3;color:var(--ink);display:block}
+.tile .meta{color:var(--mut);font-size:12.5px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dur{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:2px 7px;border-radius:6px;font-family:Arial,sans-serif}
+.heart{position:absolute;top:8px;left:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,2,5,.66);color:#fff;font-size:19px;cursor:pointer;line-height:1}
+.heart.on{color:#ff5c84;border-color:#ff5c84}
+.pill{display:inline-block;font-size:11px;letter-spacing:.06em;padding:2.5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brass2);font-family:Arial,sans-serif;text-transform:uppercase}
+.pill.red{color:#ff9db1;border-color:#7d2438}.pill.good{color:var(--good);border-color:#2f5b2f}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+input,select,textarea{width:100%;background:#170810;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:12px 14px;font-size:16px;font-family:Georgia,serif;margin:6px 0 14px}
+label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif}
+form.inline{display:inline} form.inline .btn{width:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{background:#3d0a18;border:1px solid #7d2438;color:#ffb3c2;border-radius:10px;padding:11px 14px;margin:12px 0}
+.ok{background:#12351a;border:1px solid #2f5b2f;color:#bfe8bf;border-radius:10px;padding:11px 14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-family:Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.playerwrap{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.playerwrap iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 10px;color:var(--mut);font-size:13.5px}
+.gate{max-width:560px;margin:9vh auto;text-align:center;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--brass);border-radius:20px;padding:44px 34px}
+.gate h1{font-size:34px;margin-top:0}
+.small{font-size:13px;color:var(--mut)}
+.kv{font-family:'Courier New',monospace;font-size:12.5px;word-break:break-all;color:var(--brass2)}
+@media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}}
+`;
+
+function layout(req, title, body, opts) {
+  opts = opts || {};
+  const m = member(req);
+  const nav = [
+    '<a class="btn small" href="/">Shelves</a>',
+    '<a class="btn small" href="/search">Search</a>',
+    m ? '<a class="btn small" href="/profile">My Reel (' + esc(m.name.split(' ')[0]) + ')</a>' : '<a class="btn small" href="/signin">Sign in</a>',
+    m ? '<a class="btn small" href="/signout">Sign out</a>' : '<a class="btn small brass" href="/join">Join free</a>'
+  ].join('');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="robots" content="noindex,nofollow">' +
+    '<meta name="rating" content="adult">' +
+    '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
+    (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>') +
+    body +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free.<br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    '</div></body></html>';
+}
+
+function tile(v, m) {
+  const fav = m && m.favorites.includes(v.id);
+  const badges = [];
+  const hunt = v.collection && (S().performerHunts || []).find(h => h.collection === v.collection);
+  if (hunt) badges.push('<span class="pill" style="border-color:var(--brass);color:var(--brass2)">★ ' + esc(hunt.label) + ' Collection</span>');
+  if (v.badges && v.badges.fullscreen) badges.push('<span class="pill">Fullscreen</span>');
+  if (v.badges && v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
+  if (v.badges && v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
+  if (v.maxRes) badges.push('<span class="pill good">' + v.maxRes + 'p</span>');
+  return '<div class="tile"><a href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt=""></a>' +
+    '<span class="dur">' + fmtDur(v.durationSec) + '</span>' +
+    (m ? '<button class="heart' + (fav ? ' on' : '') + '" data-fav="' + v.id + '" title="Favorite" aria-label="Save to favorites">' + (fav ? '♥' : '♡') + '</button>' : '') +
+    '<div class="pad"><a class="t" href="/watch/' + v.id + '">' + esc(v.title) + '</a>' +
+    '<div class="meta"><span>' + fmtViews(v.views) + ' views</span>' + badges.join('') + '</div></div></div>';
+}
+const CLIENT_JS = '<script>' +
+  'document.addEventListener("click",function(e){var b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();' +
+  'fetch("/fav/"+b.dataset.fav,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{b.classList.toggle("on",j.favorite);b.textContent=j.favorite?"♥":"♡";}).catch(()=>{});});' +
+  '</script>';
+
+function gatePage() {
+  return '<div class="gate"><div class="wordmark" style="font-size:26px">THE VELVET <b>REEL</b></div>' +
+    '<h1>Adults only beyond this door</h1>' +
+    '<p class="lede" style="margin:0 auto">The Velvet Reel is an 18+ house of adult film, scouted and curated for grown-ups. Confirm you are of legal age to enter.</p>' +
+    '<form method="POST" action="/age/enter" style="margin-top:22px"><button class="btn primary" style="width:100%" type="submit">I am 18 or older — Enter</button></form>' +
+    '<p style="margin-top:16px"><a href="https://www.google.com/">I am under 18 — take me out</a></p>' +
+    '<p class="small">Membership is free. This house hosts no video; films play in their sources\u2019 own players.</p></div>';
+}
+
+/* ---------- pages ---------- */
+function homePage(req) {
+  const m = member(req);
+  const live = liveVideos();
+  let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>';
+  if (!live.length) {
+    body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
+      (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
+  }
+  const shelf = (title, vids, href) => {
+    if (!vids.length) return '';
+    return '<h2>' + esc(title) + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+  };
+  if (m && m.follows.length) {
+    for (const slug of m.follows) {
+      body += shelf(typeName(slug) + ' — your type', live.filter(v => v.types.includes(slug)), '/type/' + slug);
+    }
+  }
+  body += shelf('New on the Reel', [...live].sort((a, b) => (b.at || '').localeCompare(a.at || '')), null);
+  for (const r of S().roster.filter(r => r.status === 'active')) {
+    if (m && m.follows.includes(r.slug)) continue;
+    body += shelf(r.name, live.filter(v => v.types.includes(r.slug)), '/type/' + r.slug);
+  }
+  return layout(req, 'Shelves', body + CLIENT_JS);
+}
+
+function typePage(req, slug) {
+  const r = S().roster.find(x => x.slug === slug);
+  if (!r) return null;
+  const m = member(req);
+  const vids = liveVideos().filter(v => v.types.includes(slug));
+  const following = m && m.follows.includes(slug);
+  const parentRec = r.parent ? S().roster.find(x => x.slug === r.parent) : null;
+  const children = S().roster.filter(x => x.parent === slug && x.status === 'active');
+  let body = '<h1>' + esc(r.name) + '</h1>' +
+    (parentRec ? '<p class="small">A sub-shelf of <a href="/type/' + parentRec.slug + '">' + esc(parentRec.name) + '</a></p>' : '') +
+    '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' on this shelf.</p>' +
+    (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small" href="/type/' + c.slug + '">' + esc(c.name) + '</a>').join('') + '</div>' : '');
+  if (m) body += '<form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small' + (following ? '' : ' brass') + '" type="submit">' + (following ? 'Following — tap to unfollow' : 'Follow this type') + '</button></form>';
+  if (!vids.length) {
+    body += '<div class="card">Nothing approved on this shelf yet — the Scout is hunting.</div>';
+  } else {
+    const inCollection = new Set();
+    for (const h of (S().performerHunts || []).filter(h => h.typeSlug === slug)) {
+      const cv = vids.filter(v => v.collection === h.collection);
+      if (!cv.length) continue;
+      cv.forEach(v => inCollection.add(v.id));
+      body += '<h2>★ The ' + esc(h.label) + ' Collection</h2><div class="grid">' + cv.map(v => tile(v, m)).join('') + '</div>';
+    }
+    const rest = vids.filter(v => !inCollection.has(v.id));
+    if (rest.length) body += (inCollection.size ? '<h2>More on this shelf</h2>' : '') + '<div class="grid" style="margin-top:18px">' + rest.map(v => tile(v, m)).join('') + '</div>';
+  }
+  return layout(req, r.name, body + CLIENT_JS);
+}
+
+function watchPage(req, id) {
+  const v = S().videos[id];
+  if (!v || v.status !== 'live') return null;
+  const m = member(req);
+  if (m) {
+    m.continueWatching = [{ id: v.id, at: store.nowISO() }].concat(m.continueWatching.filter(c => c.id !== v.id)).slice(0, 24);
+    store.save();
+  }
+  const fav = m && m.favorites.includes(v.id);
+  const later = m && m.later.includes(v.id);
+  const badges = [];
+  if (v.badges.fullscreen) badges.push('<span class="pill">Fullscreen</span>');
+  if (v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
+  if (v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
+  if (v.badges.airplay) badges.push('<span class="pill">AirPlay</span>');
+  if (v.maxRes) badges.push('<span class="pill good">Up to ' + v.maxRes + 'p</span>');
+  badges.push('<span class="pill red">Source: ' + esc(v.source) + '</span>');
+  let body = '<h1 style="font-size:30px">' + esc(v.title) + '</h1>' +
+    '<div class="row" style="margin-bottom:12px">' + badges.join('') + '<span class="small">' + fmtDur(v.durationSec) + ' · ' + fmtViews(v.views) + ' views at source</span></div>' +
+    '<div class="playerwrap" id="pw"><iframe id="player" src="' + esc(v.embedUrl) + '" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media" title="' + esc(v.title) + '"></iframe></div>' +
+    '<div class="row" style="margin-top:14px">' +
+    '<button class="btn" id="fsBtn" type="button">Fullscreen</button>' +
+    '<button class="btn" id="pipBtn" type="button">Pop-out player</button>' +
+    '<button class="btn" id="shareBtn" type="button">Share (AirDrop the link)</button>' +
+    (m ? '<button class="btn' + (fav ? ' brass' : '') + '" data-fav="' + v.id + '" type="button">' + (fav ? '♥ In favorites' : '♡ Favorite') + '</button>' +
+          '<form class="inline" method="POST" action="/later/' + v.id + '"><button class="btn" type="submit">' + (later ? 'In Watch Later ✓' : 'Watch Later') + '</button></form>'
+        : '<a class="btn brass" href="/join">Join free to save favorites</a>') +
+    '</div>' +
+    '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
+    '<script>' +
+    'document.getElementById("fsBtn").addEventListener("click",function(){var w=document.getElementById("pw");if(w.requestFullscreen)w.requestFullscreen();});' +
+    'document.getElementById("pipBtn").addEventListener("click",async function(){try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return;}var f=document.getElementById("player");if(f.requestPictureInPicture){await f.requestPictureInPicture();}else if(window.documentPictureInPicture){var win=await documentPictureInPicture.requestWindow({width:640,height:360});win.document.body.style.margin="0";win.document.body.append(f);}else{alert("Pop-out is not supported in this browser.");}}catch(e){alert("Pop-out was refused by the player.");}});' +
+    'document.getElementById("shareBtn").addEventListener("click",async function(){var url=location.href;if(navigator.share){try{await navigator.share({title:document.title,url:url});}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Link copied — send it anywhere, including AirDrop from your share sheet.");}});' +
+    '</script>';
+  const rel = liveVideos().filter(x => x.id !== v.id && x.types.some(t => v.types.includes(t))).slice(0, 8);
+  if (rel.length) body += '<h2>More like this</h2><div class="grid">' + rel.map(x => tile(x, m)).join('') + '</div>';
+  return layout(req, v.title, body + CLIENT_JS);
+}
+
+function searchPage(req, q) {
+  const m = member(req);
+  const needle = String(q || '').toLowerCase().trim();
+  const vids = needle ? liveVideos().filter(v => (v.title + ' ' + v.types.map(typeName).join(' ')).toLowerCase().includes(needle)) : [];
+  let body = '<h1>Search the Reel</h1><form method="GET" action="/search"><input type="search" name="q" value="' + esc(q || '') + '" placeholder="Try a title, or a type like MILF\u2026"><button class="btn primary" type="submit">Search</button></form>';
+  if (needle) body += '<p class="lede">' + vids.length + ' result' + (vids.length === 1 ? '' : 's') + ' for \u201C' + esc(q) + '\u201D</p><div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>';
+  return layout(req, 'Search', body + CLIENT_JS);
+}
+
+function authPage(req, mode, err) {
+  const isJoin = mode === 'join';
+  let body = '<h1>' + (isJoin ? 'Join the Reel — free' : 'Sign in') + '</h1>' +
+    '<p class="lede">' + (isJoin ? 'Free to join, free forever. No card, no tiers — every member feature is free for every member.' : 'Welcome back to your shelves.') + '</p>';
+  if (err) body += '<div class="err">' + esc(err) + '</div>';
+  body += '<div class="card"><form method="POST" action="/' + mode + '">' +
+    (isJoin ? '<label>Your name</label><input name="name" required autocomplete="name">' : '') +
+    '<label>Email</label><input name="email" type="email" required autocomplete="email">' +
+    '<label>Password</label><input name="password" type="password" required autocomplete="' + (isJoin ? 'new-password' : 'current-password') + '">' +
+    '<button class="btn primary" type="submit" style="width:100%">' + (isJoin ? 'Join free' : 'Sign in') + '</button></form>' +
+    (isJoin ? '<p class="small">Already a member? <a href="/signin">Sign in</a></p>' : '<p class="small">New here? <a href="/join">Join free</a> · Lost your password? <a href="/recover">Recover with your member key</a></p>') + '</div>';
+  return layout(req, isJoin ? 'Join free' : 'Sign in', body);
+}
+
+function recoverPage(req, err, ok) {
+  let body = '<h1>Recover your account</h1><p class="lede">Your member key is your recovery key — it is on your profile page.</p>';
+  if (err) body += '<div class="err">' + esc(err) + '</div>';
+  if (ok) body += '<div class="ok">Password reset. <a href="/signin">Sign in</a> with the new one.</div>';
+  body += '<div class="card"><form method="POST" action="/recover"><label>Email</label><input name="email" type="email" required>' +
+    '<label>Member key</label><input name="memberKey" required><label>New password</label><input name="password" type="password" required>' +
+    '<button class="btn primary" type="submit" style="width:100%">Reset password</button></form></div>';
+  return layout(req, 'Recover', body);
+}
+
+function profilePage(req) {
+  const m = member(req);
+  const byId = id => S().videos[id];
+  const shelfOf = ids => ids.map(byId).filter(v => v && v.status === 'live');
+  let body = '<h1>My Reel</h1><p class="lede">' + esc(m.name) + ' · member since ' + esc((m.createdAt || '').slice(0, 10)) + ' · membership: <b>free</b>, every feature included.</p>' +
+    '<div class="card"><h3 style="margin-top:0">Your member key (recovery)</h3><p>Keep this somewhere safe — it is the only way back in if you lose your password.</p><p class="kv">' + esc(m.memberKey) + '</p></div>';
+  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live');
+  const section = (t, vids, empty) => '<h2>' + t + '</h2>' + (vids.length ? '<div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>' : '<p class="lede">' + empty + '</p>');
+  body += section('Continue watching', cont, 'Films you open will wait for you here.');
+  body += section('Favorites', shelfOf(m.favorites), 'Tap the heart on any film and it lands here.');
+  body += section('Watch Later', shelfOf(m.later), 'Nothing saved for later yet.');
+  body += '<h2>My Types</h2><p class="lede">Types you follow move to the top of your home shelves.</p><div class="row">' +
+    S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' brass' : '') + '" type="submit">' + esc(r.name) + (m.follows.includes(r.slug) ? ' ✓' : '') + '</button></form>').join('') + '</div>';
+  return layout(req, 'My Reel', body + CLIENT_JS);
+}
+
+/* ---------- deck ---------- */
+function deckPage(req, msg) {
+  const st = S();
+  if (!isOwner(req)) {
+    return layout(req, 'Keeper\u2019s Deck', '<h1>The Keeper\u2019s Deck</h1><div class="card"><form method="POST" action="/deck/unlock"><label>Owner key</label><input name="key" type="password" required><button class="btn brass" type="submit" style="width:100%">Unlock the deck</button></form></div>', {});
+  }
+  const deck = S().videoOrder.map(id => S().videos[id]).filter(v => v && v.status === 'deck');
+  const live = liveVideos();
+  const last = st.scout.lastRun;
+  const bands = { elite: [], good: [], borderline: [] };
+  for (const v of deck) bands[v.band] = bands[v.band] || [], bands[v.band].push(v);
+  let body = '<h1>The Keeper\u2019s Deck</h1>';
+  if (msg) body += '<div class="ok">' + esc(msg) + '</div>';
+  body += '<div class="card"><h3 style="margin-top:0">The house, plainly</h3>' +
+    '<p><b>' + live.length + '</b> films live on the shelves · <b>' + deck.length + '</b> verified finds waiting in this deck · <b>' + Object.keys(st.members).length + '</b> members · membership is <b>free</b> — no paid tier, no prices, by the keeper\u2019s order.</p>' +
+    '<p class="small">PERSISTENCE TRUTH: this house runs on the free Render plan with no permanent disk. State is written to the service disk on every change and survives restarts, but a REDEPLOY reseeds the house from its pinned seed: roster, settings, and the pinned verified catalog (below) return exactly; members and approvals made after the last pin return only when the seed is re-pinned. After an approval session, download the current catalog and hand it to Molly to pin: <a href="/deck/seed.json">download pinned-seed candidate (JSON)</a>.</p>' +
+    '<form class="inline" method="POST" action="/deck/scout/run"><button class="btn primary" type="submit">Run a Scout round now</button></form> ' +
+    '<span class="small">Daily cap ' + st.settings.dailyScanCap + ' scans · used today: ' + st.scout.dayScanned + (st.scout.running ? ' · A ROUND IS RUNNING' : '') + '</span></div>';
+
+  body += '<div class="card"><h3 style="margin-top:0">Scout scorecard</h3>';
+  if (last) {
+    body += '<p>Last round: ' + esc(last.startedAt) + ' → ' + esc(last.finishedAt || 'running') + '<br>Hunted <b>' + last.hunted + '</b> · deep-scanned <b>' + last.scanned + '</b> · survivors brought to you <b>' + last.survivors + '</b></p>' +
+      '<table><tr><th>Gate</th><th>Kills</th></tr>' + Object.entries(last.kills || {}).map(([g, n]) => '<tr><td>' + esc(g) + '</td><td>' + n + '</td></tr>').join('') + '</table>';
+  } else body += '<p>No round has run on this boot yet.</p>';
+  body += '<h3>Latest scan log</h3><table><tr><th>Result</th><th>Title</th><th>Detail</th></tr>' +
+    st.scanLog.slice(-15).reverse().map(e => '<tr><td>' + esc(e.result) + '</td><td>' + esc((e.title || '').slice(0, 60)) + '</td><td>' + esc(e.result === 'kill' ? (e.gate + ': ' + e.reason) : ('score ' + e.score + ' · ' + e.band)) + '</td></tr>').join('') + '</table></div>';
+
+  body += '<div class="card"><h3 style="margin-top:0">Type Roster — what the Scout hunts</h3>' +
+    '<table><tr><th>Type</th><th>Status</th><th>Live</th><th>In deck</th><th></th></tr>' +
+    st.roster.map(r => {
+      const deckN = deck.filter(v => v.types.includes(r.slug)).length;
+      return '<tr><td>' + (r.parent ? '↳ ' : '') + esc(r.name) + (r.parent ? ' <span class="small">under ' + esc(typeName(r.parent)) + '</span>' : '') + '</td><td>' + esc(r.status) + '</td><td>' + live.filter(v => v.types.includes(r.slug)).length + '</td><td>' + deckN + '</td>' +
+      '<td>' + (deckN ? '<form class="inline" method="POST" action="/deck/approve"><input type="hidden" name="scope" value="type"><input type="hidden" name="value" value="' + r.slug + '"><button class="btn small brass" type="submit">Approve all ' + deckN + ' in deck</button></form> ' : '') +
+      '<form class="inline" method="POST" action="/deck/roster/' + r.slug + '/' + (r.status === 'active' ? 'pause' : 'activate') + '"><button class="btn small" type="submit">' + (r.status === 'active' ? 'Pause' : 'Activate') + '</button></form> ' +
+      (r.status !== 'retired' ? '<form class="inline" method="POST" action="/deck/roster/' + r.slug + '/retire"><button class="btn small danger" type="submit">Retire</button></form>' : '') + '</td></tr>';
+    }).join('') + '</table>' +
+    '<form method="POST" action="/deck/roster/add" style="margin-top:14px"><label>New type to hunt</label><input name="name" required placeholder="e.g. Vintage">' +
+    '<label>Under (subdirectories)</label><select name="parentSlug"><option value="">Top-level shelf</option>' + st.roster.filter(r => !r.parent && r.status !== 'retired').map(r => '<option value="' + r.slug + '">' + esc(r.name) + '</option>').join('') + '</select>' +
+    '<button class="btn brass" type="submit">Add to the roster</button></form>' +
+    '<p class="small">A brand-new type hunts by its name as a search until Molly wires it a tuned brief. Sub-shelves hunt and approve independently of their parent.</p></div>';
+
+  body += '<div class="card"><h3 style="margin-top:0">Performer Hunts — standing collections</h3>' +
+    '<p class="small">A hunt pairs a performer with a shelf and bulk-hunts that pairing every round. The Truth gate requires her surname in a video\u2019s title/tags before it can join her collection — nothing is attributed to her on a guess.</p>' +
+    '<table><tr><th>Performer</th><th>Shelf</th><th>Collection</th><th>Live</th><th>In deck</th><th>Status</th><th></th></tr>' +
+    (st.performerHunts || []).map(h => '<tr><td>' + esc(h.name) + '</td><td>' + esc(typeName(h.typeSlug)) + '</td><td>' + esc(h.label) + '</td>' +
+      '<td>' + live.filter(v => v.collection === h.collection).length + '</td><td>' + deck.filter(v => v.collection === h.collection).length + '</td><td>' + esc(h.status) + '</td>' +
+      '<td><form class="inline" method="POST" action="/deck/hunts/' + h.id + '/' + (h.status === 'active' ? 'pause' : 'activate') + '"><button class="btn small" type="submit">' + (h.status === 'active' ? 'Pause' : 'Activate') + '</button></form></td></tr>').join('') + '</table>' +
+    '<form method="POST" action="/deck/hunts/add" style="margin-top:14px"><label>New performer hunt</label><input name="name" required placeholder="Performer name">' +
+    '<label>Shelf</label><select name="typeSlug">' + st.roster.filter(r => r.status !== 'retired').map(r => '<option value="' + r.slug + '">' + esc(r.name) + '</option>').join('') + '</select>' +
+    '<button class="btn brass" type="submit">Add the hunt</button></form></div>';
+
+  const bandSection = (key, label) => {
+    const vids = bands[key] || [];
+    if (!vids.length) return '';
+    return '<div class="card"><h3 style="margin-top:0">' + label + ' (' + vids.length + ')</h3>' +
+      '<div class="row"><form class="inline" method="POST" action="/deck/approve"><input type="hidden" name="scope" value="band"><input type="hidden" name="value" value="' + key + '"><button class="btn brass small" type="submit">Approve all ' + label.toLowerCase() + '</button></form>' +
+      '<form class="inline" method="POST" action="/deck/reject-band"><input type="hidden" name="value" value="' + key + '"><button class="btn small danger" type="submit">Reject all</button></form></div>' +
+      '<table><tr><th></th><th>Title</th><th>Type</th><th>Score</th><th>Specs</th><th></th></tr>' +
+      vids.slice(0, 60).map(v => '<tr><td><img src="' + esc(v.thumb) + '" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px"></td>' +
+        '<td>' + esc(v.title) + '<br><span class="small">' + esc(v.source) + ' · <a href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener">source page</a></span></td>' +
+        '<td>' + v.types.map(typeName).map(esc).join(', ') + '</td><td>' + v.score + '</td>' +
+        '<td>' + fmtDur(v.durationSec) + (v.maxRes ? ' · ' + v.maxRes + 'p' : ' · res unverified') + '<br>' + fmtViews(v.views) + ' views</td>' +
+        '<td><form class="inline" method="POST" action="/deck/approve/' + v.id + '"><button class="btn small brass" type="submit">Approve</button></form> ' +
+        '<form class="inline" method="POST" action="/deck/reject/' + v.id + '"><button class="btn small danger" type="submit">Reject</button></form></td></tr>').join('') + '</table>' +
+      (vids.length > 60 ? '<p class="small">Showing the first 60 — approve or reject to see more.</p>' : '') + '</div>';
+  };
+  body += bandSection('elite', 'Elite');
+  body += bandSection('good', 'Good');
+  body += bandSection('borderline', 'Borderline');
+
+  if (live.length) {
+    body += '<div class="card"><h3 style="margin-top:0">On the shelves (' + live.length + ')</h3><table><tr><th>Title</th><th>Type</th><th></th></tr>' +
+      live.slice(0, 40).map(v => '<tr><td>' + esc(v.title) + '</td><td>' + v.types.map(typeName).map(esc).join(', ') + '</td><td><form class="inline" method="POST" action="/deck/unpublish/' + v.id + '"><button class="btn small" type="submit">Pull back to deck</button></form></td></tr>').join('') + '</table></div>';
+  }
+  body += '<p><a href="/deck/logout">Lock the deck</a></p>';
+  return layout(req, 'Keeper\u2019s Deck', body, {});
+}
+
+/* ---------- server ---------- */
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const path = url.pathname;
+  const send = (code, html, headers) => {
+    res.writeHead(code, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, headers || {}));
+    res.end(html);
+  };
+  const redirect = (to, headers) => { res.writeHead(302, Object.assign({ Location: to }, headers || {})); res.end(); };
+  const json = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  try {
+    if (path === '/api/version') return json(200, { house: 'the-velvet-reel', build: seed.BUILD, ok: true });
+
+    // age gate
+    const cookies = parseCookies(req);
+    if (path === '/age/enter' && req.method === 'POST') {
+      return redirect('/', { 'Set-Cookie': 'vr_age=1; Path=/; Max-Age=2592000; SameSite=Lax' });
+    }
+    if (!cookies.vr_age && path !== '/age/enter') {
+      return send(200, layout(req, 'Adults only', gatePage(), { bare: true }));
+    }
+
+    if (path === '/' && req.method === 'GET') return send(200, homePage(req));
+    let m;
+    if ((m = path.match(/^\/type\/([a-z0-9-]+)$/)) && req.method === 'GET') {
+      const p = typePage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such shelf</h1>'));
+    }
+    if ((m = path.match(/^\/watch\/([a-z0-9]+)$/)) && req.method === 'GET') {
+      const p = watchPage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>That film is not on the shelves</h1><p class="lede">It may still be in the keeper\u2019s deck, or it was pulled.</p>'));
+    }
+    if (path === '/search' && req.method === 'GET') return send(200, searchPage(req, url.searchParams.get('q') || ''));
+
+    // auth
+    if (path === '/join' && req.method === 'GET') return send(200, authPage(req, 'join'));
+    if (path === '/signin' && req.method === 'GET') return send(200, authPage(req, 'signin'));
+    if (path === '/join' && req.method === 'POST') {
+      const b = await readBody(req);
+      const email = String(b.email || '').toLowerCase().trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(200, authPage(req, 'join', 'That email does not look right.'));
+      if (String(b.password || '').length < 8) return send(200, authPage(req, 'join', 'Password needs at least 8 characters.'));
+      if (S().memberByEmail[email]) return send(200, authPage(req, 'join', 'That email already has a membership — sign in instead.'));
+      const mem = {
+        id: 'm' + store.id(5), name: String(b.name || 'Member').slice(0, 60), email,
+        pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
+        createdAt: store.nowISO(), favorites: [], later: [], follows: [], continueWatching: []
+      };
+      S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
+      const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
+      return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });
+    }
+    if (path === '/signin' && req.method === 'POST') {
+      const b = await readBody(req);
+      const email = String(b.email || '').toLowerCase().trim();
+      const mem = S().members[S().memberByEmail[email] || ''];
+      if (!mem || !store.checkPassword(b.password || '', mem.pass)) return send(200, authPage(req, 'signin', 'Email or password not recognised.'));
+      const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
+      return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });
+    }
+    if (path === '/signout') {
+      const t = cookies.vr_session; if (t) delete S().sessions[t]; store.save();
+      return redirect('/', { 'Set-Cookie': 'vr_session=; Path=/; Max-Age=0' });
+    }
+    if (path === '/recover' && req.method === 'GET') return send(200, recoverPage(req));
+    if (path === '/recover' && req.method === 'POST') {
+      const b = await readBody(req);
+      const email = String(b.email || '').toLowerCase().trim();
+      const mem = S().members[S().memberByEmail[email] || ''];
+      if (!mem || mem.memberKey !== String(b.memberKey || '').trim()) return send(200, recoverPage(req, 'Email or member key not recognised.'));
+      if (String(b.password || '').length < 8) return send(200, recoverPage(req, 'New password needs at least 8 characters.'));
+      mem.pass = store.hashPassword(b.password); store.saveNow();
+      return send(200, recoverPage(req, null, true));
+    }
+    if (path === '/profile' && req.method === 'GET') {
+      if (!member(req)) return redirect('/signin');
+      return send(200, profilePage(req));
+    }
+
+    // member shelves
+    const shelfToggle = (field) => async (req2, id) => {
+      const mem = member(req2);
+      if (!mem) { if ((req2.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      const i = mem[field].indexOf(id);
+      let on;
+      if (i >= 0) { mem[field].splice(i, 1); on = false; } else { mem[field].unshift(id); on = true; }
+      store.save();
+      if ((req2.headers.accept || '').includes('json')) return json(200, { [field === 'favorites' ? 'favorite' : field]: on });
+      return redirect(req2.headers.referer || '/profile');
+    };
+    if ((m = path.match(/^\/fav\/([a-z0-9]+)$/)) && req.method === 'POST') return shelfToggle('favorites')(req, m[1]);
+    if ((m = path.match(/^\/later\/([a-z0-9]+)$/)) && req.method === 'POST') return shelfToggle('later')(req, m[1]);
+    if ((m = path.match(/^\/follow\/([a-z0-9-]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) return redirect('/signin');
+      const i = mem.follows.indexOf(m[1]);
+      if (i >= 0) mem.follows.splice(i, 1); else mem.follows.push(m[1]);
+      store.save();
+      return redirect(req.headers.referer || '/profile');
+    }
+
+    // deck
+    if (path === '/deck' && req.method === 'GET') return send(200, deckPage(req, url.searchParams.get('msg') || ''));
+    if (path === '/deck/unlock' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (store.hashKey(String(b.key || '')) === S().ownerKeyHash) {
+        return redirect('/deck', { 'Set-Cookie': 'vr_deck=' + S().ownerKeyHash + '; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax' });
+      }
+      return send(200, layout(req, 'Deck', '<h1>The Keeper\u2019s Deck</h1><div class="err">That key does not open this deck.</div><p><a href="/deck">Try again</a></p>', {}));
+    }
+    if (path === '/deck/logout') return redirect('/', { 'Set-Cookie': 'vr_deck=; Path=/; Max-Age=0' });
+    if (path.startsWith('/deck/')) {
+      if (!isOwner(req)) return redirect('/deck');
+      if (path === '/deck/seed.json' && req.method === 'GET') {
+        const cat = S().videoOrder.map(id => S().videos[id]).filter(Boolean);
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="catalog-seed.json"' });
+        return res.end(JSON.stringify(cat, null, 1));
+      }
+      if (path === '/deck/scout/run' && req.method === 'POST') {
+        scout.runRound(store, {}).catch(() => {});
+        return redirect('/deck?msg=' + encodeURIComponent('Scout round started — refresh the deck in a few minutes for the scorecard.'));
+      }
+      if (path === '/deck/roster/add' && req.method === 'POST') {
+        const b = await readBody(req);
+        const name = String(b.name || '').trim().slice(0, 40);
+        if (name) {
+          const slug = slugify(name);
+          const parentSlug = String(b.parentSlug || '');
+          const parent = parentSlug && S().roster.find(r => r.slug === parentSlug && !r.parent) ? parentSlug : null;
+          if (!S().roster.find(r => r.slug === slug)) S().roster.push({ slug, name, status: 'active', parent });
+          store.saveNow();
+        }
+        return redirect('/deck?msg=' + encodeURIComponent('Roster updated.'));
+      }
+      if (path === '/deck/hunts/add' && req.method === 'POST') {
+        const b = await readBody(req);
+        const name = String(b.name || '').trim().slice(0, 50);
+        const typeSlug = String(b.typeSlug || 'milf');
+        if (name) {
+          const collection = slugify(name);
+          if (!(S().performerHunts || []).find(h => h.collection === collection)) {
+            S().performerHunts.push({ id: 'hunt-' + collection, name, typeSlug, collection, label: name, status: 'active' });
+            store.saveNow();
+          }
+        }
+        return redirect('/deck?msg=' + encodeURIComponent('Performer hunt added — the Scout hunts it on the next round.'));
+      }
+      if ((m = path.match(/^\/deck\/hunts\/([a-z0-9-]+)\/(pause|activate)$/)) && req.method === 'POST') {
+        const h = (S().performerHunts || []).find(x => x.id === m[1]);
+        if (h) { h.status = m[2] === 'pause' ? 'paused' : 'active'; store.saveNow(); }
+        return redirect('/deck?msg=' + encodeURIComponent('Hunt updated.'));
+      }
+      if ((m = path.match(/^\/deck\/roster\/([a-z0-9-]+)\/(pause|activate|retire)$/)) && req.method === 'POST') {
+        const r = S().roster.find(x => x.slug === m[1]);
+        if (r) { r.status = m[2] === 'pause' ? 'paused' : m[2] === 'retire' ? 'retired' : 'active'; store.saveNow(); }
+        return redirect('/deck?msg=' + encodeURIComponent('Roster updated.'));
+      }
+      const setStatus = (id, status) => {
+        const v = S().videos[id];
+        if (!v) return;
+        v.status = status;
+        if (status === 'rejected') S().doNotFetch[v.fingerprint] = { reason: 'keeper rejected', at: store.nowISO() };
+        store.saveNow();
+      };
+      if ((m = path.match(/^\/deck\/approve\/([a-z0-9]+)$/)) && req.method === 'POST') { setStatus(m[1], 'live'); return redirect('/deck?msg=' + encodeURIComponent('Approved — it is on the shelves.')); }
+      if ((m = path.match(/^\/deck\/reject\/([a-z0-9]+)$/)) && req.method === 'POST') { setStatus(m[1], 'rejected'); return redirect('/deck?msg=' + encodeURIComponent('Rejected — the Scout will not fetch it again.')); }
+      if ((m = path.match(/^\/deck\/unpublish\/([a-z0-9]+)$/)) && req.method === 'POST') { setStatus(m[1], 'deck'); return redirect('/deck?msg=' + encodeURIComponent('Pulled back to the deck.')); }
+      if (path === '/deck/approve' && req.method === 'POST') {
+        const b = await readBody(req);
+        let n = 0;
+        for (const v of Object.values(S().videos)) {
+          if (v.status !== 'deck') continue;
+          if ((b.scope === 'band' && v.band === b.value) || (b.scope === 'type' && v.types.includes(b.value)) || b.scope === 'all') { v.status = 'live'; n++; }
+        }
+        store.saveNow();
+        return redirect('/deck?msg=' + encodeURIComponent('Approved ' + n + ' films to the shelves.'));
+      }
+      if (path === '/deck/reject-band' && req.method === 'POST') {
+        const b = await readBody(req);
+        let n = 0;
+        for (const v of Object.values(S().videos)) {
+          if (v.status === 'deck' && v.band === b.value) { v.status = 'rejected'; S().doNotFetch[v.fingerprint] = { reason: 'keeper rejected band', at: store.nowISO() }; n++; }
+        }
+        store.saveNow();
+        return redirect('/deck?msg=' + encodeURIComponent('Rejected ' + n + ' — the Scout will not fetch them again.'));
+      }
+    }
+
+    return send(404, layout(req, 'Not found', '<h1>Nothing here</h1><p class="lede">That page is not in this house.</p>'));
+  } catch (e) {
+    try { send(500, layout(req, 'Error', '<h1>The house stumbled</h1><p class="lede">Something broke on our side. Try again in a moment.</p>', {})); } catch (e2) { /* response already gone */ }
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+if (require.main === module) {
+  server.listen(PORT, () => console.log('Velvet Reel ' + seed.BUILD + ' listening on ' + PORT));
+}
+module.exports = server;

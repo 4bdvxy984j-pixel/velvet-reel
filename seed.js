@@ -1,0 +1,108 @@
+'use strict';
+/* THE VELVET REEL — pinned boot seed.
+   Roster + settings live here; the verified catalog lives in
+   catalog-seed.json (written by run-scout.js from a real Scout round,
+   every record measured — nothing invented). */
+const fs = require('fs');
+const path = require('path');
+
+const BUILD = '2026.11.29.1';
+
+const SETTINGS = {
+  houseName: 'The Velvet Reel',
+  tagline: 'Scouted. Scanned. Only the good stuff.',
+  membership: 'free', // Steven's order 2026-11-29: free to join, free membership, no paid tier.
+  dailyScanCap: 500
+};
+
+/* Opening Type Roster — Steven's words, 2026-11-29. */
+const ROSTER = [
+  { slug: 'foot-fetish',   name: 'Foot Fetish',   status: 'active' },
+  { slug: 'milf',          name: 'MILF',          status: 'active' },
+  { slug: 'creampie',      name: 'Creampie',      status: 'active' },
+  { slug: 'amateur',       name: 'Amateur',       status: 'active' },
+  { slug: 'lesbian',       name: 'Lesbian',       status: 'active' },
+  { slug: 'solo',          name: 'Solo',          status: 'active' },
+  { slug: 'couples',       name: 'Couples',       status: 'active' },
+  { slug: 'threesomes',    name: 'Threesomes',    status: 'active' },
+  { slug: 'massage',       name: 'Massage',       status: 'active' },
+  { slug: 'pov',           name: 'POV',           status: 'active' },
+  { slug: 'new-trending',  name: 'New & Trending', status: 'active' },
+  { slug: 'new-people',    name: 'New People',    status: 'active' },
+  { slug: 'trans',         name: 'Trans',         status: 'active' },
+  { slug: 'trans-on-men',   name: 'Trans on Men',   status: 'active', parent: 'trans' },
+  { slug: 'trans-creampie', name: 'Trans Creampie', status: 'active', parent: 'trans' },
+  { slug: 'trans-on-women', name: 'Trans on Women', status: 'active', parent: 'trans' },
+  { slug: 'trans-solo',     name: 'Trans Solo',     status: 'active', parent: 'trans' },
+  { slug: 'trans-couples',  name: 'Trans & Couples', status: 'active', parent: 'trans' }
+];
+
+/* Subdirectories under EVERY shelf (Steven's order, 2026-11-29:
+   "Everything has subdirectories and everything."). Each child is a
+   parent × facet pairing; the Scout hunts it, the deck approves it,
+   and the shelf page browses it independently, with true counts.
+   The two feed shelves (New & Trending, New People) stay flat —
+   they are charts, not categories; the deck can still add children
+   under them by hand. */
+const SUBS = [
+  ['solo-feet', 'Solo Feet', 'foot-fetish'], ['feet-in-heels', 'Feet in Heels', 'foot-fetish'],
+  ['foot-worship', 'Foot Worship', 'foot-fetish'], ['feet-and-men', 'Feet & Men', 'foot-fetish'],
+  ['milf-solo', 'MILF Solo', 'milf'], ['milf-creampie', 'MILF Creampie', 'milf'],
+  ['milf-pov', 'MILF POV', 'milf'], ['milf-and-women', 'MILF & Women', 'milf'],
+  ['creampie-pov', 'Creampie POV', 'creampie'], ['creampie-couples', 'Creampie Couples', 'creampie'],
+  ['amateur-creampie', 'Amateur Creampie', 'creampie'],
+  ['amateur-solo', 'Amateur Solo', 'amateur'], ['amateur-couples', 'Amateur Couples', 'amateur'],
+  ['amateur-pov', 'Amateur POV', 'amateur'], ['amateur-threesome', 'Amateur Threesome', 'amateur'],
+  ['lesbian-oral', 'Lesbian Oral', 'lesbian'], ['lesbian-threesome', 'Lesbian Threesome', 'lesbian'],
+  ['lesbian-strapon', 'Lesbian Strapon', 'lesbian'], ['lesbian-kissing', 'Lesbian Kissing', 'lesbian'],
+  ['solo-toys', 'Solo Toys', 'solo'], ['solo-anal', 'Solo Anal', 'solo'],
+  ['solo-orgasm', 'Solo Orgasm', 'solo'], ['solo-pov', 'Solo POV', 'solo'],
+  ['couples-homemade', 'Couples Homemade', 'couples'], ['couples-threesome', 'Couples Threesome', 'couples'],
+  ['couples-pov', 'Couples POV', 'couples'], ['couples-massage', 'Couples Massage', 'couples'],
+  ['threesomes-ffm', 'FFM Threesomes', 'threesomes'], ['threesomes-mmf', 'MMF Threesomes', 'threesomes'],
+  ['threesomes-pov', 'Threesome POV', 'threesomes'], ['threesomes-creampie', 'Threesome Creampie', 'threesomes'],
+  ['oiled-massage', 'Oiled Massage', 'massage'], ['massage-pov', 'Massage POV', 'massage'],
+  ['happy-ending-massage', 'Happy-Ending Massage', 'massage'], ['lesbian-massage', 'Lesbian Massage', 'massage'],
+  ['pov-blowjob', 'POV Blowjob', 'pov'], ['pov-creampie', 'POV Creampie', 'pov'],
+  ['pov-milf', 'POV with MILFs', 'pov'], ['pov-feet', 'POV Feet', 'pov']
+];
+for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'active', parent });
+
+/* Performer hunts — Steven's orders, 2026-11-29:
+   (1) "Add a lot of the foot videos by the last name Danger" — CONFIRMED
+       by Steven as Abella Danger: a bulk foot-fetish collection for her.
+   (2) MILF model hunts, chosen from the SOURCES' own rankings. The APIs
+       publish no official performer chart, so the models were ranked by
+       measured source data (2026-11-29): RedTube page-1 views for the
+       performer's name + Eporner catalog depth for the name —
+       Brandi Love (136.2M views / 578), Alexis Fawx (87.4M / 681),
+       Lisa Ann (78.8M / 923), Cory Chase (60.5M / 855) led a measured
+       pool of ten. The deck can rename, pause, or add hunts any time.
+   A hunt pairs a performer with a type and bulk-hunts that pairing on
+   both APIs; every find still runs the six gates, and the Truth gate
+   additionally requires the performer's surname in the title/tags. */
+const PERFORMER_HUNTS = [
+  { id: 'hunt-danger', name: 'Abella Danger', typeSlug: 'foot-fetish', collection: 'danger', label: 'Danger', status: 'active', extraTerms: ['Abella Danger footjob', 'Abella Danger feet worship', 'Abella Danger soles', 'Abella Danger foot fetish'] },
+  { id: 'hunt-brandi-love', name: 'Brandi Love', typeSlug: 'milf', collection: 'brandi-love', label: 'Brandi Love', status: 'active' },
+  { id: 'hunt-alexis-fawx', name: 'Alexis Fawx', typeSlug: 'milf', collection: 'alexis-fawx', label: 'Alexis Fawx', status: 'active' },
+  { id: 'hunt-lisa-ann', name: 'Lisa Ann', typeSlug: 'milf', collection: 'lisa-ann', label: 'Lisa Ann', status: 'active' },
+  { id: 'hunt-cory-chase', name: 'Cory Chase', typeSlug: 'milf', collection: 'cory-chase', label: 'Cory Chase', status: 'active' }
+];
+
+/* The pinned catalog ships in chunks (catalog-seed.json,
+   catalog-seed-2.json, …) so every file stays pushable. */
+let CATALOG = [];
+try {
+  const files = fs.readdirSync(__dirname)
+    .filter(f => /^catalog-seed(-\d+)?\.json$/.test(f))
+    .sort((a, b) => {
+      const n = s => { const m = s.match(/-(\d+)\.json$/); return m ? parseInt(m[1], 10) : 1; };
+      return n(a) - n(b);
+    });
+  for (const f of files) {
+    const part = JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
+    if (Array.isArray(part)) CATALOG = CATALOG.concat(part);
+  }
+} catch (e) { CATALOG = []; }
+
+module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, CATALOG };
