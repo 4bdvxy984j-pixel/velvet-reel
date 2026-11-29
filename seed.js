@@ -6,7 +6,26 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.7';
+const BUILD = '2026.11.29.8';
+
+/* Member profiles (build 2026.11.29.8) — Steven's order of
+   2026-11-29: "Fix it where people have their own profile and
+   everything cool." My Reel is now a real profile: a brass
+   identity header (medallion initials, display name, member-since,
+   FREE badge), an editable display name (POST /profile/name,
+   persisted through the same store save path the member vault
+   backs up, so the vault carries a rename automatically), a
+   privacy line that is true in fact (profiles are visible only to
+   their owner — no public member pages, no directory, no
+   cross-member visibility anywhere), a Your Numbers strip computed
+   ONLY from the member's own record (continue-watching count,
+   films favorited live, watch-later count, favorite types held,
+   whole days since joining — no watch-time, nothing unstored),
+   a Your Taste panel (gold ★ chips to shelves/collections/models
+   with the remove-rows and all three toggle pickers kept), and
+   the New in Your Favorites rail standing on the profile itself.
+   The member-key recovery card, Continue Watching, Favorites,
+   Watch Later and the recommendations rail are unchanged. */
 
 /* Taboo classics + Classic Models + member vault + links page
    (build 2026.11.29.7) — Steven's orders of 2026-11-29: "get the old

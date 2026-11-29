@@ -298,6 +298,17 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .modelhero{border:1px solid var(--brass);border-radius:18px;overflow:hidden;margin:16px 0;background:#000;box-shadow:0 10px 34px rgba(0,0,0,.5)}
 .modelhero img{width:100%;aspect-ratio:21/9;object-fit:cover;object-position:center 22%;display:block}
 .tile.modelcard img{aspect-ratio:4/3}
+.profilehead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.medallion{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f0d9a0,#c9a35c 55%,#7d5f22);color:#2a1802;display:flex;align-items:center;justify-content:center;font-size:31px;letter-spacing:.05em;border:2px solid #f0d9a0;box-shadow:0 5px 18px rgba(0,0,0,.55);flex:none}
+.profilehead .who{flex:1;min-width:230px}
+.profilehead .nm{font-size:34px;color:var(--ink);line-height:1.15}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:13px 17px;flex:1;min-width:118px}
+.stat .n{font-size:25px;color:var(--brass2);line-height:1.1}
+.stat .l{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif;margin-top:3px}
+.tastechips{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--brass);background:linear-gradient(180deg,#4a3410,#2a1c08);color:var(--brass2);font-size:14.5px}
+.chip:hover{border-color:var(--brass2);text-decoration:none}
 footer a{color:var(--brass2)}
 @media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}}
 `;
@@ -710,20 +721,56 @@ function recoverPage(req, err, ok) {
   return layout(req, 'Recover', body);
 }
 
+/* Member profile (build 2026.11.29.8): My Reel is a real profile
+   now — identity header, editable display name, a Your Numbers
+   strip and a Your Taste panel, all computed from the member's OWN
+   record and nothing else. A profile is visible only to its owner:
+   /profile is session-gated and the house has no public member
+   pages, no directory, and no cross-member visibility anywhere. */
 function profilePage(req) {
   const m = member(req);
   const byId = id => S().videos[id];
   const shelfOf = ids => ids.map(byId).filter(v => v && v.status === 'live');
-  let body = '<h1>My Reel</h1><p class="lede">' + esc(m.name) + ' · member since ' + esc((m.createdAt || '').slice(0, 10)) + ' · membership: <b>free</b>, every feature included.</p>' +
-    '<div class="card"><h3 style="margin-top:0">Your member key (recovery)</h3><p>Keep this somewhere safe — it is the only way back in if you lose your password.</p><p class="kv">' + esc(m.memberKey) + '</p></div>';
   const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live');
-  const section = (t, vids, empty) => '<h2>' + t + '</h2>' + (vids.length ? '<div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>' : '<p class="lede">' + empty + '</p>');
-  body += section('Continue watching', cont, 'Films you open will wait for you here.');
-  body += section('Favorites', shelfOf(m.favorites), 'Tap the heart on any film and it lands here.');
-  body += section('Watch Later', shelfOf(m.later), 'Nothing saved for later yet.');
-  body += '<h2>My Favorite Types</h2><p class="lede">Your favorites wear gold ★ everywhere in the house. New arrivals in them lead your home page, the Scout hunts them harder every day, and your recommendations are picked from them.</p>';
+  const favFilms = shelfOf(m.favorites);
+  const laterFilms = shelfOf(m.later);
+  const since = esc((m.createdAt || '').slice(0, 10));
+  const joinedAt = m.createdAt ? new Date(m.createdAt).getTime() : NaN;
+  const daysMember = isNaN(joinedAt) ? 0 : Math.max(0, Math.floor((Date.now() - joinedAt) / 864e5));
+  const initials = esc((String(m.name || 'M').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || 'M').toUpperCase());
+
+  /* (a) identity header */
+  let body = '<h1>My Reel</h1>' +
+    '<div class="card"><div class="profilehead"><div class="medallion">' + initials + '</div>' +
+    '<div class="who"><div class="nm">' + esc(m.name) + '</div>' +
+    '<p class="lede" style="margin:6px 0 8px">Member since ' + since + ' · membership: <b>free</b>, every feature included.</p>' +
+    '<span class="pill favstar">★ Free member</span></div></div>' +
+    /* (b) display-name form */
+    '<form method="POST" action="/profile/name" style="margin-top:18px"><label>Your display name</label>' +
+    '<div class="row"><input name="name" value="' + esc(m.name) + '" maxlength="40" required style="flex:1;min-width:200px;margin:0">' +
+    '<button class="btn brass" type="submit">Save name</button></div></form>' +
+    /* (c) privacy line — true in fact: session-gated, owner only */
+    '<p class="small" style="margin:14px 0 0">Your profile is yours alone — no other member can see it.</p></div>';
+
+  /* (d) Your Numbers — the member's own record, counted live */
+  const stat = (n, l) => '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>';
+  body += '<h2>Your Numbers</h2><div class="stats">' +
+    stat(cont.length, 'Continue watching') +
+    stat(favFilms.length, 'Films favorited') +
+    stat(laterFilms.length, 'Watch later') +
+    stat(favTypeSlugs(m).length, 'Favorite types') +
+    stat(daysMember, 'Days a member') +
+    '</div><p class="small">Counted from your own shelves on this house — nothing here is tracked anywhere else.</p>';
+
+  /* (e) Your Taste — gold ★ chips, then the remove-rows + pickers */
+  body += '<h2>Your Taste</h2><p class="lede">My Favorite Types wear gold ★ everywhere in the house. New arrivals in them lead your home page, the Scout hunts them harder every day, and your recommendations are picked from them.</p>';
   if (hasFavoriteTypes(m)) {
-    body += '<div class="card" style="margin-top:0">' +
+    body += '<div class="tastechips">' +
+      favTypeSlugs(m).map(slug => '<a class="chip" href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a>').join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
+      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
+      '</div>' +
+      '<div class="card" style="margin-top:0">' +
       favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + h.typeSlug + '#collection-' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + slug + '">★ ' + esc(x.name) + ' — Classic Model</a><form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
@@ -743,6 +790,16 @@ function profilePage(req) {
     body += '<h3>Classic models</h3><div class="row">' +
       models.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
   }
+
+  /* (f) New in Your Favorites, standing on the profile itself */
+  if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, liveVideos());
+
+  /* (g) unchanged: key card, the three shelves, recommendations */
+  body += '<div class="card"><h3 style="margin-top:0">Your member key (recovery)</h3><p>Keep this somewhere safe — it is the only way back in if you lose your password.</p><p class="kv">' + esc(m.memberKey) + '</p></div>';
+  const section = (t, vids, empty) => '<h2>' + t + '</h2>' + (vids.length ? '<div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>' : '<p class="lede">' + empty + '</p>');
+  body += section('Continue watching', cont, 'Films you open will wait for you here.');
+  body += section('Favorites', favFilms, 'Tap the heart on any film and it lands here.');
+  body += section('Watch Later', laterFilms, 'Nothing saved for later yet.');
   body += recommendationsRail(req, m, liveVideos());
   return layout(req, 'My Reel', body + CLIENT_JS);
 }
@@ -920,6 +977,19 @@ const server = http.createServer(async (req, res) => {
     if (path === '/profile' && req.method === 'GET') {
       if (!member(req)) return redirect('/signin');
       return send(200, profilePage(req));
+    }
+    /* display name (build 2026.11.29.8): a member renames the name
+       the house greets them by. Session-gated, trimmed, capped at
+       40 chars, empty refused. Saved through the ordinary store
+       save path, so the member vault's change-watcher backs the
+       new name up with the rest of the roll automatically. */
+    if (path === '/profile/name' && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) return redirect('/signin');
+      const b = await readBody(req);
+      const name = String(b.name || '').trim().slice(0, 40);
+      if (name) { mem.name = name; store.save(); }
+      return redirect('/profile');
     }
 
     // member shelves

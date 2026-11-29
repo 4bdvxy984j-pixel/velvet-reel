@@ -615,6 +615,65 @@ async function main() {
   vault.setFetcher(null); vault._reset();
   store.state.members = savedMembers; store.state.memberByEmail = savedByEmail; store.saveNow();
 
+  /* member profiles (build 2026.11.29.8): identity header, editable
+     display name, Your Numbers from the member's own record, Your
+     Taste chips, the favorites rail on the profile, privacy in fact */
+  t('profile8: build is 2026.11.29.8', seed.BUILD === '2026.11.29.8');
+  const anonP = jar(); await req(anonP, 'POST', '/age/enter');
+  r = await req(anonP, 'GET', '/profile');
+  t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
+  r = await req(anonP, 'POST', '/profile/name', { name: 'Intruder Name' });
+  t('profile8: signed-out rename is refused and changes nothing', r.status === 302 && memberRec.name === 'Proof Member');
+  t('profile8: no public member surface exists — /members and /member/<id> 404',
+    (await req(anonP, 'GET', '/members')).status === 404 && (await req(anonP, 'GET', '/member/' + memberRec.id)).status === 404);
+
+  r = await req(mem, 'GET', '/profile');
+  t('profile8: identity header renders the medallion, name, since-date and FREE badge',
+    r.text.includes('class="medallion"') && r.text.includes('>PM</div>') && r.text.includes('<div class="nm">Proof Member</div>') &&
+    r.text.includes('Member since') && r.text.includes('Free member'));
+  t('profile8: privacy line stands on the page', r.text.includes('Your profile is yours alone — no other member can see it.'));
+  t('profile8: the name form posts to /profile/name', r.text.includes('action="/profile/name"'));
+  t('profile8: Your Taste chips link the member\u2019s own shelves + collections',
+    r.text.includes('<a class="chip" href="/type/milf">★ MILF</a>') && r.text.includes('<a class="chip" href="/type/foot-fetish#collection-danger">'));
+  t('profile8: New in Your Favorites stands on the profile', r.text.includes('New in your favorites'));
+  t('profile8: member key card intact', r.text.includes('Your member key (recovery)') && r.text.includes(memberRec.memberKey));
+
+  /* Your Numbers against a fixture member whose record is fully known:
+     favorites names one live film and one missing id (live-only count),
+     joined exactly ten days ago */
+  const fx8 = { id: 'mfixture8', name: 'Fixture Eight', email: 'fixture8@example.com',
+    pass: store.hashPassword('fixturepass1'), memberKey: 'vrk_fixture8',
+    createdAt: new Date(Date.now() - 10 * 864e5).toISOString(),
+    favorites: [vLive.id, 'v-no-such-film'], later: [vLive.id], follows: ['milf', 'lesbian'],
+    favCollections: ['danger'], favModels: ['kay-parker'], continueWatching: [{ id: vLive.id, at: store.nowISO() }] };
+  store.state.members[fx8.id] = fx8; store.state.memberByEmail[fx8.email] = fx8.id; store.saveNow();
+  const fxj = jar(); await req(fxj, 'POST', '/age/enter');
+  r = await req(fxj, 'POST', '/signin', { email: 'fixture8@example.com', password: 'fixturepass1' });
+  t('profile8: fixture member signs in', r.status === 302);
+  r = await req(fxj, 'GET', '/profile');
+  const statOf = l => { const mm = r.text.match(new RegExp('<div class="n">(\\d+)</div><div class="l">' + l + '</div>')); return mm ? Number(mm[1]) : -1; };
+  t('profile8: numbers — continue watching counted from the record', statOf('Continue watching') === 1);
+  t('profile8: numbers — favorites count LIVE films only', statOf('Films favorited') === 1);
+  t('profile8: numbers — watch later counted from the record', statOf('Watch later') === 1);
+  t('profile8: numbers — favorite types held', statOf('Favorite types') === 2);
+  t('profile8: numbers — whole days since joining', statOf('Days a member') === 10);
+  t('profile8: fixture taste chips cover types, collections and models',
+    r.text.includes('<a class="chip" href="/type/lesbian">★ Lesbian</a>') && r.text.includes('<a class="chip" href="/model/kay-parker">'));
+
+  /* the rename itself, end to end */
+  r = await req(mem, 'POST', '/profile/name', { name: 'Renamed Member' });
+  t('profile8: rename redirects back to the profile', r.status === 302 && (r.headers.get('location') || '').includes('/profile'));
+  t('profile8: rename persists on the record', memberRec.name === 'Renamed Member');
+  r = await req(mem, 'GET', '/profile');
+  t('profile8: profile wears the new name + medallion initials', r.text.includes('<div class="nm">Renamed Member</div>') && r.text.includes('>RM</div>'));
+  r = await req(mem, 'GET', '/');
+  t('profile8: the header greeting follows the new name', r.text.includes('My Reel (Renamed)'));
+  r = await req(mem, 'POST', '/profile/name', { name: '   ' });
+  t('profile8: an empty rename is refused', memberRec.name === 'Renamed Member');
+  r = await req(mem, 'POST', '/profile/name', { name: 'X'.repeat(60) });
+  t('profile8: a long rename is capped at 40 chars', memberRec.name.length === 40);
+  await req(mem, 'POST', '/profile/name', { name: 'Proof Member' });
+
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
   process.exit(fail ? 1 : 0);
