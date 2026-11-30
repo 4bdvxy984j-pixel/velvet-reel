@@ -6,7 +6,36 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.25';
+/* BUILD .26 (2026-11-30) — THE APPROVAL BUILD. The keeper approved
+   ALL SIX cap-reset hunt batches in one breath ("Approve the batch —
+   and do everything"), and catalog-seed-43 lands them: 182 decked
+   records in, 180 live — the 61- and 64-minute prints of The Young
+   Marrieds stay in their deck batch unshelved and undeleted (the
+   68-minute print, the batch's rarest, stands); 1,885 films live
+   house-wide, the deck empty again. Hunt 22's feet series stand as
+   series on their records' own numbers: Russian Feet (12
+   installments), Ballet Feet #2, Goddess Feet #20 — and four
+   bare-numeral webcam runs filed as GENERIC numbered series (Chica
+   Webcam, Ass Webcam, Saggy Tits Webcam Girl, Imrealsugar
+   2026 06 06), never named feet families. Hunt 23's 47 grow Gothic
+   & Vampire (30 → 154); hunt 26's 77 open five dark sub-shelves
+   under it (Demonic & Possession 41, Ghosts & Hauntings 21, Dark
+   Ritual & Halloween 8, Occult & Witchcraft 5, Dark Cinema 2) and
+   land two named rare-cinema finds — The Story of Joanna (1975) and
+   The Young Marrieds (1972). Horror-erotica was proposed for the
+   dark lanes but zero records carry it, so no shelf stands for it.
+   Hunt 27 opens Food & Feet (18) and Food on the Body (7) under the
+   foot family; the seven body records carry no foot filing and join
+   the unsettled list by name, never forced. Hunt 24's Stag Era (13)
+   files under Old Classics — eleven of the thirteen run BELOW the
+   ten-minute floor (125–545 seconds) and stand on the keeper's
+   explicit one-time exception for those eleven named items, spoken
+   with his approval tonight. The Ten-Minute Law itself is
+   untouched: the Scout still kills at 599 and no other short record
+   ships. Hunt 25 (Karen Black) brought no films and no profile was
+   invented for her. Café Flesh was already home (seed-25) — hunt 26
+   confirmed it; nothing was duplicated. */
+const BUILD = '2026.11.30.26';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -392,6 +421,14 @@ const ROSTER = [
   { slug: 'classics-80s',   name: '80s Classics',   status: 'active', parent: 'old-classics' },
   { slug: 'classic-stars',  name: 'Classic Stars',  status: 'active', parent: 'old-classics' },
   { slug: 'full-features',  name: 'Full Features',  status: 'active', parent: 'old-classics' },
+  /* Stag Era (build 2026.11.30.26, hunt-24): the Internet Archive
+     lane — silent loops, burlesque reels and early fetish shorts,
+     each record rights-checked on its own page before shelving.
+     These are the era's own short forms: most run well under ten
+     minutes and stand on the keeper's explicit exception for this
+     shelf, named once and never stretched to any other. */
+  { slug: 'stag-era',       name: 'Stag Era',       status: 'active', parent: 'old-classics',
+    intro: 'The stag era: silent loops, burlesque reels and early fetish shorts from the Internet Archive, each record rights-checked on its own page before it was shelved. These are the era\u2019s own short forms \u2014 most run well under ten minutes, and they stand here on the keeper\u2019s explicit exception for this shelf, named once and never stretched to any other.' },
   /* Gothic & Vampire (build 2026.11.29.23, hunt-21) — a family
      of its own, the way Female Squirting stands: the parent
      shelf here, its three sub-shelves in SUBS below. The
@@ -451,7 +488,23 @@ const SUBS = [
      records themselves file — features, fetish, style. */
   ['vampire-features', 'Vampire Features', 'gothic-vampire'],
   ['vampire-fetish', 'Vampire Fetish', 'gothic-vampire'],
-  ['gothic-style', 'Gothic Style', 'gothic-vampire']
+  ['gothic-style', 'Gothic Style', 'gothic-vampire'],
+  /* Build 2026.11.30.26: hunt 26's dark lanes under Gothic &
+     Vampire, filed from the batch's own type fields —
+     horror-erotica was proposed but ZERO records carry it, so
+     no shelf stands for it. */
+  ['dark-cinema', 'Dark Cinema', 'gothic-vampire'],
+  ['demonic-possession', 'Demonic & Possession', 'gothic-vampire'],
+  ['ghosts-hauntings', 'Ghosts & Hauntings', 'gothic-vampire'],
+  ['dark-ritual-halloween', 'Dark Ritual & Halloween', 'gothic-vampire'],
+  ['occult-witchcraft', 'Occult & Witchcraft', 'gothic-vampire'],
+  /* Build 2026.11.30.26: hunt 27's food lanes — Food & Feet
+     rides under Foot Fetish on its records' own filings; Food
+     on the Body stands beside it under the same parent, though
+     its seven records carry no foot filing (they join the
+     unsettled list by name, never forced onto the feet shelf). */
+  ['food-feet', 'Food & Feet', 'foot-fetish'],
+  ['food-body', 'Food on the Body', 'foot-fetish']
 ];
 for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'active', parent });
 
@@ -542,7 +595,20 @@ const SERIES = [
   { slug: 'pirates', name: 'Pirates', kind: 'movies' },
   { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies' },
   { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' },
-  { slug: 'foot-fetish-fantasies', name: 'Foot Fetish Fantasies', kind: 'movies' }
+  { slug: 'foot-fetish-fantasies', name: 'Foot Fetish Fantasies', kind: 'movies' },
+  /* build 2026.11.30.26 (hunt 22): the feet series the records
+     themselves name and number — Russian Feet in twelve
+     installments, Ballet Feet and Goddess Feet at their numbered
+     places — and four bare-numeral webcam runs filed as GENERIC
+     numbered series under their own record titles, never dressed
+     up as named feet families */
+  { slug: 'russian-feet', name: 'Russian Feet', kind: 'movies' },
+  { slug: 'ballet-feet', name: 'Ballet Feet', kind: 'movies' },
+  { slug: 'goddess-feet', name: 'Goddess Feet', kind: 'movies' },
+  { slug: 'chica-webcam', name: 'Chica Webcam', kind: 'movies' },
+  { slug: 'ass-webcam', name: 'Ass Webcam', kind: 'movies' },
+  { slug: 'saggy-tits-webcam-girl', name: 'Saggy Tits Webcam Girl', kind: 'movies' },
+  { slug: 'imrealsugar-2026-06-06', name: 'Imrealsugar 2026 06 06', kind: 'movies' }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or

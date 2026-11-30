@@ -130,6 +130,22 @@ const TYPE_QUERIES = {
   'vampire-fetish': { queries: [{ search: 'vampire fetish' }, { search: 'vampire sex' }], epornerTerms: ['vampire fetish'], requireGroups: [['vampire', 'vamp'], ['fetish', 'sex']] },
   'gothic-style': { queries: [{ search: 'gothic' }, { search: 'goth girl' }], epornerTerms: ['gothic', 'goth girl'], keywords: ['gothic', 'goth'] },
 
+  /* Build 2026.11.30.26: the dark lanes hunt 26 opened under
+     Gothic & Vampire, the food lanes hunt 27 opened under Foot
+     Fetish, and the Stag Era under Old Classics — every sub
+     brief requires the family facet AND its own facet, the
+     requireGroups law. The Stag Era's true ground is the
+     Internet Archive; this brief stands for any tube round
+     that hunts the same era. */
+  'dark-cinema': { queries: [{ search: 'dark erotic movie' }, { search: 'cult erotic film' }], epornerTerms: ['dark cinema'], requireGroups: [['vampire', 'gothic', 'goth', 'dracula', 'succubus', 'occult', 'demon'], ['movie', 'feature', 'film']] },
+  'demonic-possession': { queries: [{ search: 'demon possession' }, { search: 'succubus demon' }, { search: 'possessed' }], epornerTerms: ['demon', 'possession'], requireGroups: [['vampire', 'gothic', 'goth', 'succubus', 'dark'], ['demon', 'possess', 'devil', 'succubus']] },
+  'ghosts-hauntings': { queries: [{ search: 'ghost sex' }, { search: 'haunted house' }, { search: 'haunting' }], epornerTerms: ['ghost', 'haunted'], requireGroups: [['vampire', 'gothic', 'goth', 'dark', 'occult'], ['ghost', 'haunt', 'spirit', 'paranormal']] },
+  'dark-ritual-halloween': { queries: [{ search: 'halloween orgy' }, { search: 'dark ritual' }, { search: 'halloween horror' }], epornerTerms: ['halloween', 'ritual'], requireGroups: [['vampire', 'gothic', 'goth', 'dark'], ['halloween', 'ritual', 'cult', 'ceremony']] },
+  'occult-witchcraft': { queries: [{ search: 'witch sex' }, { search: 'occult' }, { search: 'witchcraft' }], epornerTerms: ['witch', 'occult'], requireGroups: [['vampire', 'gothic', 'goth', 'dark'], ['witch', 'occult', 'wicca', 'spell', 'satanic']] },
+  'food-feet': { queries: [{ search: 'food feet fetish' }, { search: 'feet whipped cream' }, { search: 'sploshing feet' }], epornerTerms: ['food feet'], requireGroups: [['foot', 'feet', 'soles'], ['food', 'cream', 'chocolate', 'cake', 'honey', 'sushi', 'sploshing', 'messy']] },
+  'food-body': { queries: [{ search: 'body sushi' }, { search: 'food on body' }, { search: 'whipped cream body' }], epornerTerms: ['body sushi'], requireGroups: [['body'], ['food', 'cream', 'sushi', 'nyotaimori', 'sploshing', 'chocolate']] },
+  'stag-era': { queries: [{ search: 'stag film' }, { search: 'vintage stag loop' }], epornerTerms: ['stag film'], requireGroups: [['classic', 'vintage', 'retro', 'golden age'], ['stag']] },
+
   /* Rare Finds (build 2026.11.29.9): future rounds hunt the same
      ground the first batch came from — full foot features and
      vintage/retro foot prints. A survivor still lands in the deck;
