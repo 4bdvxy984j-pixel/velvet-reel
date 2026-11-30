@@ -130,7 +130,33 @@ const path = require('path');
    with Un-hide per film, and Reset my taste. Honest copy
    throughout: rules, not magic — no smartness is claimed. The
    catalog does not move: 1,894 live / 0 deck. */
-const BUILD = '2026.11.30.30';
+/* BUILD .31 (2026-11-30) — THE SERIES HAUL SHELVES. The keeper's
+   order: "Can you get the series's of this and more like it with
+   season 1 all kinda of different stuff" — hunt-30 ran the lanes
+   on the day's last 118 scans (the day closed at exactly 500 of
+   500) and catalog-seed-45 lands its 82 SHIP-class episodes; the
+   batch's 4 DECK standalones stay in the deck, unshelved. Three
+   new episodic series stand: BRATTY SIS at 39 episodes in order
+   from Season 3 — Seasons 1 and 2 do not exist on any of the
+   three sources in a form a record will vouch for (a fourth
+   pass, Pornhub fallback included, returned the same verdict),
+   and the series page says so on its face; MOMSTEACHSEX at 18
+   from Season 9, the earliest season the sources carry in
+   verifiable form, on the same honest footing; STEP SIBLINGS
+   CAUGHT standing on Season 1 Episode 9 alone, its first eight
+   places marked as gaps under the My Family Pies precedent.
+   BAREFOOT CONFIDENTIAL takes Parts 68 and 79 and stands
+   COMPLETE at the five numbered installments the sources carry
+   (20, 40, 60, 68, 79 — a dedicated diagnostic proved no other
+   part exists on any source). MY FAMILY PIES grows by 22
+   episodes across Seasons 2–17; its Season 1 E1/E4 gap markers
+   stand exactly as build .27 left them. Episodic pages now
+   render season by season — every held place in order, episode
+   gaps and whole missing seasons marked, never renumbered —
+   and the Next-Episode drawer and the .30 taste system read
+   the new episodes by their (season, episode) places like any
+   other film. Totals: 1,976 live / 0 deck; series 23 → 26. */
+const BUILD = '2026.11.30.31';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -746,7 +772,7 @@ const SERIES = [
   { slug: 'deep-throat', name: 'Deep Throat', kind: 'movies' },
   { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies' },
   { slug: 'pirates', name: 'Pirates', kind: 'movies' },
-  { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies' },
+  { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies', note: 'The run stands complete as the sources carry it: Parts 20, 40, 60, 68 and 79 are the only numbered installments of Barefoot Confidential on any of the house\u2019s sources — a dedicated hunt proved no other part was ever carried there, so nothing is missing that the record could fill.' },
   { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' },
   { slug: 'foot-fetish-fantasies', name: 'Foot Fetish Fantasies', kind: 'movies' },
   /* build 2026.11.30.26 (hunt 22): the feet series the records
@@ -772,7 +798,19 @@ const SERIES = [
   { slug: 'my-family-pies', name: 'My Family Pies', kind: 'show' },
   { slug: 'blacked-obsession', name: 'BLACKED — Obsession', kind: 'movies' },
   { slug: 'blacked-interracial-obsession', name: 'BLACKED — Interracial Obsession', kind: 'movies' },
-  { slug: 'blacked-obsession-kendra-sunderland', name: 'BLACKED — Obsession (Kendra Sunderland)', kind: 'movies' }
+  { slug: 'blacked-obsession-kendra-sunderland', name: 'BLACKED — Obsession (Kendra Sunderland)', kind: 'movies' },
+  /* build 2026.11.30.31 (hunt 30): the series-completion haul.
+     Membership is each record's own S{season}:E{episode} marker,
+     exactly as hunted — places stand in (season, episode) order
+     and every gap, episode or whole season, is marked, never
+     renumbered. Bratty Sis and MomsTeachSex stand from the
+     earliest season the sources carry in verifiable form; their
+     Season 1s are four-pass not-founds and their pages say so.
+     Step Siblings Caught stands on its one verified Season 1
+     episode under the My Family Pies precedent. */
+  { slug: 'bratty-sis', name: 'Bratty Sis', kind: 'show', note: 'The Reel\u2019s run of Bratty Sis begins at Season 3. Seasons 1 and 2 do not exist on the house\u2019s sources in any form a record will vouch for — four hunts have looked, on all three sources — so the run starts where the verifiable record starts, and says so plainly.' },
+  { slug: 'moms-teach-sex', name: 'MomsTeachSex', kind: 'show', note: 'The Reel\u2019s run of MomsTeachSex begins at Season 9, the earliest season the house\u2019s sources carry in verifiable form. Season 1 was hunted the same way, more than once, and does not exist on them in a form a record will vouch for; no season before the ninth stands verified in the run, so the run starts where the record starts.' },
+  { slug: 'step-siblings-caught', name: 'Step Siblings Caught', kind: 'show', note: 'The run stands on Season 1, Episode 9 — the one episode the sources carry with its place on its own record, verified through the Pornhub fallback. The eight places before it stand marked as gaps, the way My Family Pies stands: a season stands on the episodes that verify.' }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or

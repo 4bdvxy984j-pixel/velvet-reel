@@ -264,6 +264,21 @@ function modelBySlug(slug) { return allModels().find(x => x.slug === slug || x.n
 
 /* ---------- series (build 2026.11.29.12) ---------- */
 function seriesDef(slug) { return (seed.SERIES || []).find(s => s.slug === slug) || null; }
+/* Episodic places (build 2026.11.30.31): a show's films carry
+   their place as (season, episode) on their own records — the
+   season defaults to 1 and the episode to the installment where
+   a record carries only the older single number (build .27's
+   Season 1 records). One place key serves the series pages, the
+   Next-Episode drawer and the watch pages, so a place means the
+   same thing everywhere in the house. */
+function placeSeason(v) { return typeof v.season === 'number' ? v.season : 1; }
+function placeEpisode(v) { return typeof v.episode === 'number' ? v.episode : v.installment; }
+function placeKey(v) { return placeSeason(v) * 10000 + placeEpisode(v); }
+function placeText(v, def) {
+  if (typeof v.installment !== 'number') return '';
+  if (def && def.kind === 'show' && typeof v.season === 'number') return 'Season ' + v.season + ', Episode ' + placeEpisode(v);
+  return (def && def.kind === 'show' ? 'Episode ' : 'Part ') + v.installment;
+}
 function allSeries() {
   /* Membership is the `series` field on the film's own record.
      An installment number stands only where the record carries
@@ -282,13 +297,13 @@ function allSeries() {
     const def = seriesDef(slug) || { slug, name: slug, kind: 'movies' };
     films.sort((a, b) => {
       const an = typeof a.installment === 'number', bn = typeof b.installment === 'number';
-      if (an && bn) return a.installment - b.installment || (a.year || 9999) - (b.year || 9999);
+      if (an && bn) return placeKey(a) - placeKey(b) || (a.year || 9999) - (b.year || 9999);
       if (an) return -1;
       if (bn) return 1;
       return a.title.localeCompare(b.title);
     });
     const yrs = films.map(v => v.year).filter(y => typeof y === 'number');
-    out.push({ slug, name: def.name, kind: def.kind || 'movies', films, count: films.length,
+    out.push({ slug, name: def.name, kind: def.kind || 'movies', note: def.note || '', films, count: films.length,
       numbered: films.filter(v => typeof v.installment === 'number').length,
       portrait: films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0],
       span: !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs)) });
@@ -521,10 +536,10 @@ function nextEpisodeEntries(m, live) {
   for (const [slug, films] of bySlug) {
     const watched = films.filter(v => engagedIds.has(v.id));
     if (!watched.length) continue;
-    const watchedNums = new Set(watched.map(v => v.installment));
-    const maxW = Math.max(...watchedNums);
-    const sorted = films.slice().sort((a, b) => a.installment - b.installment);
-    const next = sorted.find(v => v.installment > maxW) || sorted.find(v => !watchedNums.has(v.installment));
+    const watchedKeys = new Set(watched.map(placeKey));
+    const maxW = Math.max(...watchedKeys);
+    const sorted = films.slice().sort((a, b) => placeKey(a) - placeKey(b));
+    const next = sorted.find(v => placeKey(v) > maxW) || sorted.find(v => !watchedKeys.has(placeKey(v)));
     if (!next) continue;
     const def = seriesDef(slug) || { slug, name: slug, kind: 'movies' };
     out.push({ slug, def, film: next, fresh: !!(next.landedDate && next.landedDate >= weekAgo && next.landedDate <= today), rec: recency.has(slug) ? recency.get(slug) : 9999 });
@@ -537,8 +552,7 @@ function nextEpisodeSection(m, live) {
   if (!entries.length) return '';
   let h = '<h2>Next episode</h2>';
   for (const e of entries) {
-    const word = e.def.kind === 'show' ? 'Episode ' : 'Part ';
-    h += '<p class="small" style="margin:0 10px 6px">' + esc(e.def.name) + ' — ' + word + e.film.installment + ' is next in your run' + (e.fresh ? ' · ★ landed this week' : '') + '</p>' + sbRow(e.film);
+    h += '<p class="small" style="margin:0 10px 6px">' + esc(e.def.name) + ' — ' + placeText(e.film, e.def) + ' is next in your run' + (e.fresh ? ' · ★ landed this week' : '') + '</p>' + sbRow(e.film);
   }
   return h;
 }
@@ -1393,7 +1407,7 @@ function watchPage(req, id) {
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
-    (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (typeof v.installment === 'number' ? (seriesDef(v.series).kind === 'show' ? 'Episode ' : 'Part ') + v.installment + ' of ' : '') + esc(seriesDef(v.series).name) + '</a></div>' : '') +
+    (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (typeof v.installment === 'number' ? placeText(v, seriesDef(v.series)) + ' of ' : '') + esc(seriesDef(v.series).name) + '</a></div>' : '') +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -1689,24 +1703,46 @@ function seriesPage(req, slug) {
   let body = '<p class="small" style="margin-top:14px"><a href="/series">← All Series</a></p>' +
     '<h1>' + esc(s.name) + '</h1>' +
     '<p class="lede">' + lede + '</p>';
+  if (s.note) body += '<p class="lede">' + esc(s.note) + '</p>';
   if (s.kind === 'show' && s.numbered > 0) {
-    /* Episodic runs (build 2026.11.30.27): the run renders place
-       by place from Episode 1 to the highest episode the house
-       holds, and a place with no verified print stands as an
-       explicit gap marker — "Episode #N — not yet on the Reel" —
-       never skipped silently and never renumbered over. (Movie
-       series keep the standing rendering below: their numbers
-       can run sparse by nature — Russian Feet at #59 is a place,
-       not a promise of 58 predecessors on these shelves.) */
-    const byNum = new Map(films.filter(v => typeof v.installment === 'number').map(v => [v.installment, v]));
-    const maxN = Math.max(...byNum.keys());
-    for (let n = 1; n <= maxN; n++) {
-      const v = byNum.get(n);
-      if (v) {
-        body += '<h3 style="margin-top:26px">Episode ' + n + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>';
-      } else {
-        body += '<h3 class="gap" style="margin-top:26px">Episode #' + n + ' — not yet on the Reel</h3>' +
-          '<p class="small" style="margin:0 0 6px">This episode\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
+    /* Episodic runs (build 2026.11.30.27; season-grouped at
+       build .31, when hunt-30's haul brought whole multi-season
+       runs into the collection): the run renders season by
+       season, place by place — every held episode in its
+       (season, episode) order, a place with no verified print
+       as an explicit gap marker ("Episode #N — not yet on the
+       Reel"), and a whole season the house does not hold,
+       standing between seasons it does, as a season gap marker
+       — never skipped silently and never renumbered over.
+       (Movie series keep the standing rendering below: their
+       numbers can run sparse by nature — Russian Feet at #59
+       is a place, not a promise of 58 predecessors on these
+       shelves.) */
+    const bySeason = new Map();
+    for (const v of films) {
+      if (typeof v.installment !== 'number') continue;
+      const sn = placeSeason(v);
+      if (!bySeason.has(sn)) bySeason.set(sn, new Map());
+      bySeason.get(sn).set(placeEpisode(v), v);
+    }
+    const heldSeasons = [...bySeason.keys()].sort((a, b) => a - b);
+    for (let sn = heldSeasons[0]; sn <= heldSeasons[heldSeasons.length - 1]; sn++) {
+      const eps = bySeason.get(sn);
+      if (!eps) {
+        body += '<h2 class="gap" style="margin-top:34px">Season ' + sn + ' — not yet on the Reel</h2>' +
+          '<p class="small" style="margin:0 0 6px">No episode of this season stands verified in the run — the sources have not carried one through the house\u2019s gates — so the season\u2019s place stands open, honestly marked.</p>';
+        continue;
+      }
+      body += '<h2 style="margin-top:34px">Season ' + sn + '</h2>';
+      const maxN = Math.max(...eps.keys());
+      for (let n = 1; n <= maxN; n++) {
+        const v = eps.get(n);
+        if (v) {
+          body += '<h3 style="margin-top:26px">Episode ' + n + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>';
+        } else {
+          body += '<h3 class="gap" style="margin-top:26px">Episode #' + n + ' — not yet on the Reel</h3>' +
+            '<p class="small" style="margin:0 0 6px">This episode\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
+        }
       }
     }
     body += films.filter(v => typeof v.installment !== 'number').map(v =>

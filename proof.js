@@ -76,8 +76,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1894 live / 0 deck (1705 at .25 — build .26, THE APPROVAL BUILD: the keeper approved all six cap-reset hunt batches in one breath, "Approve the batch — and do everything"; 182 decked records in, 180 live — the 61- and 64-minute prints of The Young Marrieds stay in their deck batch unshelved, the 68-minute print stands; the fix26 block carries the batch. Build .27, the Season-1 series lane, has since added hunt-28\u2019s nine episodes; the fix27 block carries them)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1894 &&
+  t('catalog counts: 1976 live / 0 deck (1705 at .25 — build .26, THE APPROVAL BUILD: the keeper approved all six cap-reset hunt batches in one breath, "Approve the batch — and do everything"; 182 decked records in, 180 live — the 61- and 64-minute prints of The Young Marrieds stay in their deck batch unshelved, the 68-minute print stands; the fix26 block carries the batch. Build .27, the Season-1 series lane, has since added hunt-28\u2019s nine episodes; the fix27 block carries them. Build .31 has since shelved hunt-30\u2019s 82 series episodes; the fix31 block carries them)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1976 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -135,7 +135,7 @@ async function main() {
   r = await req(own15, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
   r = await req(own15, 'GET', '/deck');
   t('fix15: the deck page renders honestly with an empty deck — 1,705 live, 0 waiting, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .25: build .25\u2019s Ten-Minute Law removed 675 shorts from the live shelves and landed nothing here)',
-    r.text.includes('<b>1894</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
+    r.text.includes('<b>1976</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
     !r.text.includes('Approve all') && !r.text.includes('(0)</h3>'));
   const fsFilm = bootLive15.find(v => v.series === 'taboo' && v.installment === 1);
   r = await req(anon, 'GET', '/watch/' + fsFilm.id);
@@ -154,7 +154,8 @@ async function main() {
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
   /* build .25: this table was re-derived from the surviving records after the Ten-Minute Law removed the 675 films under 600 seconds — every count is the post-law truth (Old Classics, Full Features, the Gothic & Vampire family and Rare Finds stand untouched: every one of their films runs ten minutes or more). */
-  const ORG_COUNTS = { 'amateur': 420, 'amateur-couples': 85, 'amateur-creampie': 115, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 71, 'classics-80s': 64, 'couples': 320, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 287, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 120, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 255, 'foot-worship': 113, 'full-features': 191, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 154, 'happy-ending-massage': 57, 'lesbian': 266, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 125, 'massage-pov': 15, 'milf': 431, 'milf-and-women': 73, 'milf-creampie': 99, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 197, 'pov': 336, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 290, 'solo': 71, 'solo-anal': 13, 'solo-feet': 12, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 13, 'threesomes': 255, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 115, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 42 };
+  /* build .31: hunt-30's 82 series episodes file from their own records and move exactly six counts — pov +61, creampie +22, milf +20, threesomes +18, foot-fetish +5, couples +4 (130 filings in all, every one a root shelf on its own record; no sub-shelf was filed and no parent invented). */
+  const ORG_COUNTS = { 'amateur': 420, 'amateur-couples': 85, 'amateur-creampie': 115, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 71, 'classics-80s': 64, 'couples': 324, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 309, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 120, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 260, 'foot-worship': 113, 'full-features': 191, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 154, 'happy-ending-massage': 57, 'lesbian': 266, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 125, 'massage-pov': 15, 'milf': 451, 'milf-and-women': 73, 'milf-creampie': 99, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 197, 'pov': 397, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 290, 'solo': 71, 'solo-anal': 13, 'solo-feet': 12, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 13, 'threesomes': 273, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 115, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 42 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -177,7 +178,7 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['vdf9dcdb8477af8'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf (255 at build .27 — hunt-28\u2019s three threesome-filed episodes joined the shelf)', r.text.includes('Debbie Does Dallas') && r.text.includes('255 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf (255 at build .27 — hunt-28\u2019s three threesome-filed episodes joined the shelf; 273 at build .31 — hunt-30\u2019s eighteen threesome-filed series episodes joined it)', r.text.includes('Debbie Does Dallas') && r.text.includes('273 approved films'));
 
   /* build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (hunt-18),
      asserted at boot while the state is the pure seed: the roster
@@ -271,8 +272,8 @@ async function main() {
   t('fix21: the five rarest stand live — Innocence Lost at their head, on the classics shelf by its own record',
     ["v4f00b0bbe5a7d5", "v3a3e39140dda4b", "v0dd87b62d30a29", "v9a663240133e05", "v96056d36a6ebd8"].every(id => (store.state.videos[id] || {}).status === 'live') &&
     (store.state.videos['v4f00b0bbe5a7d5'] || {}).types.includes('old-classics'));
-  t('fix21: Barefoot Confidential stands as a series from its numbered records — #20, #40, #60',
-    JSON.stringify(f21Live.filter(v => v.series === 'barefoot-confidential').map(v => v.installment).sort((a, b) => a - b)) === '[20,40,60]');
+  t('fix21: Barefoot Confidential stands as a series from its numbered records — #20, #40, #60 at this build (build .31 completes the run with hunt-30\u2019s #68 and #79; the fix31 block carries the five)',
+    JSON.stringify(f21Live.filter(v => v.series === 'barefoot-confidential').map(v => v.installment).sort((a, b) => a - b)) === '[20,40,60,68,79]');
   t('fix21: Webcam Feet stands as a series from its numbered records — #48, #74',
     JSON.stringify(f21Live.filter(v => v.series === 'webcam-feet').map(v => v.installment).sort((a, b) => a - b)) === '[48,74]');
   t('fix21: Insatiable II takes its place — the insatiable series stands at [1, 2], the gap closed',
@@ -280,12 +281,12 @@ async function main() {
     (store.state.videos['vc04c5640bd576e'] || {}).series === 'insatiable' && (store.state.videos['vc04c5640bd576e'] || {}).installment === 2);
   t('fix21: the unnumbered series kin carry no series place — the Roxanne Hall Barefoot Confidential entry stands live on its shelf only (a missing installment is a gap, never papered over); the four Foot Fetish Fantasies titles stood the same way at .21 and are governed by fix22 from .22 on',
     (store.state.videos['v0a4100dab4a961'] || {}).status === 'live' && (store.state.videos['v0a4100dab4a961'] || {}).series == null);
-  t('fix21: the house carries 22 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes (a twenty-third stands by name — see fix22)',
-    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 22);
+  t('fix21: the house carries 25 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes, plus build .31\u2019s three hunt-30 shows (a twenty-sixth stands by name — see fix22)',
+    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 25);
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('255 approved films'));
+  t('org: Foot Fetish page prints its organized count (260 at build .31 — hunt-30\u2019s five foot-filed episodes joined the shelf, Barefoot Confidential\u2019s two among them)', r.text.includes('260 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
-  t('org: Creampie page prints its organized count (287 at build .27 — My Family Pies S1:E5 carries the filing from its own tags)', r.text.includes('287 approved films'));
+  t('org: Creampie page prints its organized count (287 at build .27 — My Family Pies S1:E5 carries the filing from its own tags; 309 at build .31 — hunt-30\u2019s twenty-two creampie-filed series episodes joined the shelf)', r.text.includes('309 approved films'));
 
   /* build 2026.11.29.22 — FOOT FETISH FANTASIES STANDS AS A
      SERIES. The keeper was asked whether the four titles should
@@ -299,17 +300,17 @@ async function main() {
   const FFF22 = ["v7d270e9cbb7900", "vbfe01bc3a7b055", "v7f760f535a55bf", "v4817326a6cafa3"];
   const f22Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   const fff22 = f22Live.filter(v => v.series === 'foot-fetish-fantasies');
-  t('fix22: the series roster carries Foot Fetish Fantasies — 23 series definitions in all (12 at .25 + the seven hunt-22 series build .26 stood up + build .27\u2019s four Season-1 lanes)',
-    (seed.SERIES || []).length === 23 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
+  t('fix22: the series roster carries Foot Fetish Fantasies — 26 series definitions in all (12 at .25 + the seven hunt-22 series build .26 stood up + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows)',
+    (seed.SERIES || []).length === 26 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
   t('fix22: the Foot Fetish Fantasies group stands at ONE film after build .25 — the Ten-Minute Law took the other three (368, 445 and 512 seconds); the survivor is the 838-second \'Lesbian Foot Fetish Fantasies\', carrying the series by name, and the three taken films are asserted absent',
     fff22.length === 1 && fff22[0].id === 'v7d270e9cbb7900' && FFF22.every(id => id === 'v7d270e9cbb7900' ? ((store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).series === 'foot-fetish-fantasies') : !store.state.videos[id]));
   t('fix22: zero claimed installments — no member of the group carries an installment number, on any record',
     fff22.every(v => v.installment == null) && !f22Live.some(v => v.series === 'foot-fetish-fantasies' && typeof v.installment === 'number'));
-  t('fix22: the house carries 23 standing series — 22 numbered by their records, 1 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four)',
-    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 23);
+  t('fix22: the house carries 26 standing series — 25 numbered by their records, 1 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four + build .31\u2019s three)',
+    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 26);
   r = await req(anon, 'GET', '/series');
-  t('fix22: the series index counts 23 and cards Foot Fetish Fantasies at 1 film — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23)',
-    r.text.includes('23 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>1 film</span>'));
+  t('fix22: the series index counts 26 and cards Foot Fetish Fantasies at 1 film — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23; build .31\u2019s three hunt-30 shows take it to 26)',
+    r.text.includes('26 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>1 film</span>'));
   r = await req(anon, 'GET', '/series/foot-fetish-fantasies');
   const FFF_TITLES = ['Lesbian Foot Fetish Fantasies']; /* build .25: the other three titles (Hot JAV…, Jasmina S.…, Vince Karter…) were under ten minutes and the Ten-Minute Law took them; the survivor stands alone */
   const fffIdx = FFF_TITLES.map(x => r.text.indexOf(x));
@@ -334,6 +335,7 @@ async function main() {
   const F23_BATCH = ["vb5191d9905fac7","v42cbe3d634b67f","vdfb1251a927e16","vee21afa393b7f4","ve793576d2519c4","vd98bd3eddac2e9","v7b20020587d21d","v362e47678e105f","v54631975c823c4","v241f3e8682ae21","vb43bf81e7d0136","vd44bf50bfb8463","vb7327793ff0197","v0541a22ef2e299","v6f235a5722a4ee","vfa1767501be751","vb0c77fd08734d8","v417d37c1d334e6","vefd8957201782a","v72c0b73be7646b","vac8a28aeefc780","v56eaa48eb438f6","v613c20ac061ec2","v82fc68e44cbf4d","v9bbc358f87822a","v1f9e1cfec7b865","v9b162acac35fde","v041a66a42ef284","vb2b3ef72970e56","v6e801dd88fa88e"];
   const F26_BATCH = ["v9d691c77158bf2","v00f9d56dfda7da","vd5832bf987299f","v4c086385b43fb7","vf00cc756863ef8","v1b19957321798f","v20e649597e2b47","vaa3e4e43946b1d","ve2af1bb669f788","v0797aabf943d7a","v7574afdd7354b3","v55c5449348a880","v56e69debe8a000","vd0fc20e28b27b2","v7a6f2053903303","va4858a4179af99","v3df34d1054ab4c","vb2330d1067b0df","v2221de0ec01bd9","v7494533d55f501","v854f4a4258fce6","vc4693957f3fdeb","v4cba3a46a46fd5","v5b752dc90cd21c","v180825056a0044","v048787313e1c6e","v671eae95c4a3fc","v8a2f5e169ca3e5","vaad2166bafc689","v8918caa1494a02","v0b1c8757da1bf5","vc60cd1d5995ae6","v73ed3206a32c3c","v7df4174910b8a9","vf218c7c5481549","v00cae6deacc565","v7834f471d25b16","vd9dd71345fb365","va54852e48d7860","vcfc847c9cb4573","ve8b6560d6f4549","ve66a8ae7a73708","v3883769ef299b5","v111effbab4a69a","vc4a5e85dbab81e","va5bab11a8aa757","v750966b7ea041b","v728b536282d884","v1f721e023e3838","v0a0510e155668d","va76bd2d91d66e6","vccb7b2b60e3457","v8509bb5b4bd7e0","v8a5dda9df8f1f3","vc761b68acdc014","v69ef4a850adc34","vd49cae164a3f2c","vf9f9de70884500","v57bd0ea2c86d80","vc85ea241fbf37f","v28c31f28f9c0ea","v67ea91bbbe802e","v3a3f1e650f3217","v0eb4c7486fe2fc","v7eb80626954d95","vfaf2f833027ee6","v55191f38f70941","v903b2d9662c03a","v6628d3321b2ac3","v014ef2c720ee2c","v1e20380e435d91","v69c3ea667db392","v2d3d3cb858ae1b","vf0b665867ab933","vbfde78d39b0898","vee02275b329dea","v03388998f8cb06","vfaf69db53b0631","vfdeef958ae9b43","v7cc25f651681ae","v1d9a7901edb289","v88fc51f982145b","v432f5394cddef3","v36433e17db8cda","vc91018b518ce3f","v5f9886427f7ec1","v6efcf44f813d3c","v4c5a79faec7add","v8b457c9e50163f","vf0faac174cb8c9","v942cd6f1fcfeda","v46a27ee26f3547","v5489234d0656e2","vdcef76c8fd0f14","v9517a5dd5ff9f2","vb829c9bc464e16","v7f683a6e55f516","vce2346c0da2ecc","v681ff0fbb792d4","v11472731901ca6","vfc05b58e760674","v143a679429238a","vad945b5b3e5199","vf9997a6717af12","v33f00d0a53b587","v2d36b4f6ed6739","v4015ecea79a2b0","v7ff12419ccf515","v704e6876ef9985","ve96719f68f6adc","vfa232570db7bbe","v8a0ab34cc3fbe3","v3a49989203fb8f","vf08bb926db312f","vb5e39285637297","v090a9d44aca762","v8e28f5ae5bda0a","v5a00d79839eeaf","vf2245291c8e98a","vf9a8396b3bab5a","ve0847c911ac3bf","v4036cc03dc2604","vc5655ef2de2bf8","vff6528f9121c56","va2429b246f1f90","vfbdbd5f10cba74","v04ff3c0923b5b1","vaba5960fc71f43","v391ca1082359da","vd30f69217fdf30","v0b4caae20e09a8","v00f6f30efc0932","v04a6f02aa1d774","v7744a049515b0d","vb3d6a00f121bd8","v4f3b206ee36c80","v7b135659b8824e","vf6d448f1fc8d66","v96b8899a2b53b8","v0887d548290cd2","vf603f9ab47101e","v9964a077b69707","ve7f1b4d8ac932b","va8eeafb2bb6d78","va43555f2408d21","vbd679a7e5626cd","vbb3816d55f2734","v3f3a598eb424ea","v30d3619e9c2286","v24856b6f7762cc","v7765c2cf5c1902","v904fa666abc197","v94aab788040987","vab5aedd00763ed","ve752a93ea97ba5","vdb6c2f21b87a37","v43bc6c8b6ff96d","vf89484951afae1","v56495313d64889","v3916dfeb34be08","vbbf78fe9098a72","vd6346612f7f21b","v2b5e39b09c7627","v8d2c15473370b7","v91334eb1644d9b","v1ecddd7b9f6113","vad14ad365b55e0","v654cac1bd32760","vbbc08374f386aa","vc83bb68e015cab","v60c4c5fd1f9206","v25ff4e7e9ff54d","v601758eab06d42","v4e9389436ed334","v5c3deb05bc8dda","v6862da623a09bb","v7266cd7f1bfa5f","v8098bc2d0119ef","vee6183ecebf7c6","ve1473ae5a1606f"]; /* build .26: the 180 records of catalog-seed-43 — hunts 22 (18), 23 (47), 24 (13), 26 (77 of 79; the two shorter Young Marrieds prints held back) and 27 (25) */
   const F27_BATCH = ["vb72519c553f62d", "v37efaf8b1da587", "v500e5be7da28c1", "vcb75840a18b7b5", "v140021006f04ca", "v2f6bfb4cb495e8", "vf7293207637f00", "vc90962bc5f2528", "v6a58bd48582b4f"]; /* build .27: the nine records of catalog-seed-44 — hunt-28's Season-1 lane (the three in-house records that took series places in the same build keep their own landed dates from their own hunts) */
+  const F31_BATCH = ["vcbd75e1d48df97", "v9683d4a3f6b9c8", "vdb5aedf62b53c2", "vab710cc17de83a", "v4f91dccfd52a18", "v965aee2736e626", "v790ee6de1d5c9e", "v89611f9c64cef4", "v9570431541f060", "v58a7788487f0dc", "vebd639cb277a9a", "v8475fadf15c0c8", "v3627fefb7cb7e0", "ve9201507421693", "v2a8490bdc09642", "vcbc3c24b7f076c", "v87ed34c22ee5db", "vaec07430e3757b", "ve190c2984d435a", "v00e71ef5547dcb", "v8ea3914cee5bd6", "v817c8776c67220", "vcc429642ac2b80", "v1b4905673e2794", "vafc57629d4abb4", "ve744672df3978a", "vfa1fddf7ae031e", "v315d2cb9900530", "va36dc31ddc8ab1", "vcdd3f69919ebcc", "vb346a7c5198204", "v4277c3489b73b4", "v0e14f4bdf728fc", "v365206a4e2d7fb", "v2a173af3e53594", "v6a596bddb5aa7a", "v10f2686e291726", "va72c2df7f327e2", "vfb698e25af2e82", "v39d5ef476e9b1d", "vb110a40c34191d", "v3ae79d339a01ef", "v6f9d1a928170dd", "v49a5af2ea1a478", "vadb9c1d6f5e719", "vb572b297dbae22", "vd617e9a3eb953d", "v07a6ad79d9b127", "vd090b4aab0d768", "vaf38d7ac9b3c28", "v5e3971acfcba38", "v9451ff5b5152c3", "vcab3dca93a423c", "v8e0e588436a701", "v64dfab3a401fa9", "v8aea6b66d67df3", "v2ef52dc7755ea6", "v55bf994ed931ec", "v8eba94cd20774d", "v2d91c8dc273570", "vc1eda6d57b7d33", "v6441e4ed792baf", "vb93aaa92fb8e0d", "v035e8e97b013cb", "va01fd007fe87f4", "vecfab538247908", "vd4215bce93d4d7", "vb0e462a0cf4b68", "v92890b90a7ac30", "v989faee28f7ebf", "v7f79520c620f87", "vb06d5df8e3fad6", "vf7a732c13d53e2", "v4ac571c27e5ffe", "v9a43f7d9810e0e", "vf6ccd6adeb7bbd", "v5b9eda5a772d2c", "v520c0f2db7f537", "v8af973ee7c611b", "vd642a315f46a31", "v67c2c08b07d001", "v446ce8fbadc3a7"]; /* build .31: the 82 records of catalog-seed-45 — hunt-30’s series haul (Barefoot Confidential 2, Bratty Sis 39, MomsTeachSex 18, My Family Pies 22, Step Siblings Caught 1) */
   const F23_EXCLUDED = ["vb7c45040db34b6", "v8383b828287fae", "v2bceb52086e6aa"];
   const f23Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   const f23Roster = Object.fromEntries(store.state.roster.map(x => [x.slug, x]));
@@ -355,8 +357,8 @@ async function main() {
     !Object.values(store.state.videos).some(v => /bram stoker/i.test(v.title) || /vuelve/i.test(v.title) || /original living/i.test(v.title)));
   t('fix23: the headline finds stand live — The Vampire Queen at the family\u2019s head, Female Vampire and Muffy The Vampire Layer beside her',
     ['vb5191d9905fac7', 'vb7327793ff0197', 'vd98bd3eddac2e9'].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).types.includes('gothic-vampire')));
-  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane) all trace to the classics, to hunt-22\u2019s feet batch and to hunt-28\u2019s episodic lane, none to this one',
-    (seed.SERIES || []).length === 23 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 23);
+  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane; 26 and 26 at build .31 with hunt-30\u2019s three shows) all trace to the classics, to hunt-22\u2019s feet batch and to the episodic lanes, none to this one',
+    (seed.SERIES || []).length === 26 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 26);
   r = await req(anon, 'GET', '/type/gothic-vampire');
   t('fix23: the family page renders its true count and its head film',
     r.status === 200 && r.text.includes('Gothic &amp; Vampire') && r.text.includes('154 approved films') && r.text.includes('The Vampire Queen'));
@@ -389,8 +391,8 @@ async function main() {
     r.text.includes('href="https://www.youpornlist.com/"') && r.text.includes('title="Best Porn Sites"') && r.text.includes('>YouPornList</a>'));
   t('fix24: every link on the Links page is dofollow — no anchor on the page carries a nofollow rel (the robots meta in the shared head is the house\u2019s own noindex, not a link rel)',
     !/rel="[^"]*nofollow/.test(r.text));
-  t('fix24: the backlinks moved no film — the catalog they were pinned against stood at 2,380 live / 0 deck (build .25\u2019s Ten-Minute Law took it to 1,705; build .26\u2019s approval batch raised it to 1,885; build .27\u2019s Season-1 lane has since raised it to 1,894 live / 0 deck; the fix27 block carries that count)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1894 &&
+  t('fix24: the backlinks moved no film — the catalog they were pinned against stood at 2,380 live / 0 deck (build .25\u2019s Ten-Minute Law took it to 1,705; build .26\u2019s approval batch raised it to 1,885; build .27\u2019s Season-1 lane has since raised it to 1,894 live / 0 deck; the fix27 block carries that count. Build .31\u2019s series haul has since raised it to 1,976; the fix31 block carries them)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1976 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT PAGE.
@@ -409,9 +411,9 @@ async function main() {
   const f25Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('fix25: the Ten-Minute Law stands over the whole catalog with ONE named exception class — build .26\u2019s eleven Stag Era shorts (125\u2013545 seconds), admitted on the keeper\u2019s explicit one-time exception for those eleven named items; every other live record runs 600 seconds or more, and the shortest of them runs exactly ten minutes',
     f25Live.filter(v => v.durationSec < 600).map(v => v.id).sort().join('|') === ['v03388998f8cb06', 'v014ef2c720ee2c', 'v1e20380e435d91', 'v2d3d3cb858ae1b', 'v6628d3321b2ac3', 'v69c3ea667db392', 'v903b2d9662c03a', 'vfaf69db53b0631', 'vbfde78d39b0898', 'vee02275b329dea', 'vf0b665867ab933'].sort().join('|') &&
-    f25Live.filter(v => v.durationSec >= 600).length === 1883 && Math.min(...f25Live.filter(v => v.durationSec >= 600).map(v => v.durationSec)) === 600);
-  t('fix25: the house lands at exactly 1,894 live / 0 deck (1,705 stood at build .25; build .26\u2019s approval batch added 180 — the fix26 block carries them; build .27\u2019s Season-1 lane added hunt-28\u2019s nine, each at the floor\u2019s far side — the fix27 block carries them)',
-    f25Live.length === 1894 && Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
+    f25Live.filter(v => v.durationSec >= 600).length === 1965 && Math.min(...f25Live.filter(v => v.durationSec >= 600).map(v => v.durationSec)) === 600);
+  t('fix25: the house lands at exactly 1,976 live / 0 deck (1,705 stood at build .25; build .26\u2019s approval batch added 180 — the fix26 block carries them; build .27\u2019s Season-1 lane added hunt-28\u2019s nine, each at the floor\u2019s far side — the fix27 block carries them; build .31\u2019s series haul added hunt-30\u2019s 82, every one past the floor — the fix31 block carries them)',
+    f25Live.length === 1976 && Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
   t('fix25: a taken film is gone from the state — the 448-second MommysGirl short the law removed',
     !store.state.videos['vb7129e313bb1d5']);
   r = await req(anon, 'GET', '/watch/vb7129e313bb1d5');
@@ -419,9 +421,9 @@ async function main() {
   r = await req(anon, 'GET', '/watch/v7d270e9cbb7900');
   t('fix25: a survivor renders — the 838-second Lesbian Foot Fetish Fantasies, last film of its series',
     r.status === 200 && r.text.includes('Lesbian Foot Fetish Fantasies'));
-  t('fix25: no series stands empty — all 23 series keep at least one live film (19 at build .26 + build .27\u2019s four Season-1 lanes); Foot Fetish Fantasies stands at 1, Pirates at its 2 full features, Russian Feet at its 12',
+  t('fix25: no series stands empty — all 26 series keep at least one live film (19 at build .26 + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows); Foot Fetish Fantasies stands at 1, Pirates at its 2 full features, Russian Feet at its 12',
     (() => { const bySeries = {}; for (const v of f25Live) if (v.series) bySeries[v.series] = (bySeries[v.series] || 0) + 1;
-      return Object.keys(bySeries).length === 23 && Object.values(bySeries).every(n => n >= 1) &&
+      return Object.keys(bySeries).length === 26 && Object.values(bySeries).every(n => n >= 1) &&
         bySeries['foot-fetish-fantasies'] === 1 && bySeries['pirates'] === 2 && bySeries['russian-feet'] === 12; })());
   t('fix25: no shelf stands empty — every one of the 87 roster shelves keeps at least one live film',
     store.state.roster.filter(x => x.status === 'active').length === 87 &&
@@ -771,9 +773,11 @@ async function main() {
   const todayK = store.todayKey();
   const ydayK = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   t('new: launch catalog backfilled with its landed date (launch day)',
-    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id) && !F23_BATCH.includes(v.id) && !F26_BATCH.includes(v.id) && !F27_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id) && !F23_BATCH.includes(v.id) && !F26_BATCH.includes(v.id) && !F27_BATCH.includes(v.id) && !F31_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
   t('new: the .27 batch carries its own landed date from its records (2026-11-30 — the Season-1 lane)',
     F27_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
+  t('new: the .31 batch carries its own landed date from its records (2026-11-30 — the series haul)',
+    F31_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: the .18 batch carries its own landed date from its records — the hunt ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps (asserted on the 97 that stand after build .25; the 40 the Ten-Minute Law took are asserted absent)',
     F18_BATCH.every(id => F18_BATCH_CUT.includes(id) ? !store.state.videos[id] : (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: the .21 batch carries its own landed date from its records — the hunt ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps (asserted on the 213 that stand after build .25; the 19 the Ten-Minute Law took are asserted absent)',
@@ -1158,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.30', seed.BUILD === '2026.11.30.30');
+  t('profile8: build is 2026.11.30.31', seed.BUILD === '2026.11.30.31');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1348,11 +1352,28 @@ async function main() {
   let serOK = true, serDetail = '';
   for (const [sl, films] of Object.entries(seriesLive)) {
     const rr = await req(anon, 'GET', '/series/' + sl);
+    const def = (seed.SERIES || []).find(x => x.slug === sl);
+    if (def && def.kind === 'show') {
+      /* build .31: episodic pages render season by season — the
+         check walks the page's Season headings and Episode
+         headings in document order and compares the (season,
+         episode) places against the members' own places. */
+      const got = [];
+      let curSeason = 1;
+      for (const tk of rr.text.matchAll(/<h2[^>]*>Season (\d+)<\/h2>|<h3[^>]*>Episode (\d+)/g)) {
+        if (tk[1] !== undefined) curSeason = Number(tk[1]);
+        else got.push([curSeason, Number(tk[2])]);
+      }
+      const want = films.map(v => [typeof v.season === 'number' ? v.season : 1, typeof v.episode === 'number' ? v.episode : v.installment])
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      if (rr.status !== 200 || JSON.stringify(got) !== JSON.stringify(want)) { serOK = false; serDetail = sl; break; }
+      continue;
+    }
     const parts = [...rr.text.matchAll(/<h3[^>]*>(?:Part|Episode) (\d+)/g)].map(x => Number(x[1]));
     const want = films.map(v => v.installment).sort((a, b) => a - b);
     if (rr.status !== 200 || JSON.stringify(parts) !== JSON.stringify(want)) { serOK = false; serDetail = sl; break; }
   }
-  t('series12: every series page renders its installments in ascending order' + (serOK ? '' : ' — failed at ' + serDetail), serOK);
+  t('series12: every series page renders its installments in ascending order (episodic runs by their (season, episode) places since build .31)' + (serOK ? '' : ' — failed at ' + serDetail), serOK);
   r = await req(anon, 'GET', '/series');
   t('series12: the index lists every standing series with its count (build .26 amendment: Russian Feet is the house\u2019s first MIXED series — 12 films, 10 numbered by their records — and its card says so plainly, "12 films \u00b7 10 numbered"; a fully numbered series reads as installments, and the name-only Foot Fetish Fantasies stands beside them at 1 film)',
     Object.entries(seriesLive).every(([sl, films]) => {
@@ -1631,8 +1652,8 @@ async function main() {
     home17.includes('Shelf · ' + famCount17('milf') + ' films in the whole family') &&
     home17.indexOf('href="/type/foot-fetish"') < home17.indexOf('href="/type/solo-feet"') &&
     home17.indexOf('href="/type/old-classics"') < home17.indexOf('href="/type/golden-age-70s"'));
-  t('fix17: tree rows carry their own true counts and cannot clip — the name may shrink and wrap, the pill never shrinks',
-    home17.includes('<span class="pill">255 films</span>') && home17.includes('<span class="pill">71 films</span>') &&
+  t('fix17: tree rows carry their own true counts and cannot clip — the name may shrink and wrap, the pill never shrinks (the 255-film row of build .27 is the Foot Fetish row at 260 since build .31 — hunt-30\u2019s five foot-filed episodes stand on it)',
+    home17.includes('<span class="pill">260 films</span>') && home17.includes('<span class="pill">71 films</span>') &&
     home17.includes('.treerow .grow{flex:1;min-width:0}') && home17.includes('.treerow .pill{flex:none}') &&
     home17.includes('.treerow.d1{margin-left:26px}'));
   /* search grouped by family: a matching sub-shelf nests under
@@ -1784,14 +1805,17 @@ async function main() {
   t('fix27: the lane\u2019s twelve records stand live in their series places, each past the floor',
     Object.entries(F27_PLACES).every(([id, [slug, n]]) => { const v = store.state.videos[id] || {}; return v.status === 'live' && v.series === slug && v.installment === n && v.durationSec >= 600; }));
   function f27runs(slug) { return Object.values(store.state.videos).filter(v => v.status === 'live' && v.series === slug).map(v => v.installment).sort((a, b) => a - b); }
-  t('fix27: the runs stand as the sources prove them — My Family Pies S1 at 2,3,5,6; the Carter Cruise chapters complete at 1\u20134; Interracial Obsession at 2,3,4; Kendra\u2019s own Obsession line apart at its Part 1',
-    JSON.stringify(f27runs('my-family-pies')) === '[2,3,5,6]' &&
+  function f27s1(slug) { return Object.values(store.state.videos).filter(v => v.status === 'live' && v.series === slug && (typeof v.season !== 'number' || v.season === 1)).map(v => v.installment).sort((a, b) => a - b); }
+  t('fix27: the runs stand as the sources prove them — My Family Pies S1 at 2,3,5,6 (build .31 has since grown the run across Seasons 2\u201317; its Season 1 places stand exactly as this lane left them — the fix31 block carries the growth); the Carter Cruise chapters complete at 1\u20134; Interracial Obsession at 2,3,4; Kendra\u2019s own Obsession line apart at its Part 1',
+    JSON.stringify(f27s1('my-family-pies')) === '[2,3,5,6]' &&
     JSON.stringify(f27runs('blacked-obsession')) === '[1,2,3,4]' &&
     JSON.stringify(f27runs('blacked-interracial-obsession')) === '[2,3,4]' &&
     JSON.stringify(f27runs('blacked-obsession-kendra-sunderland')) === '[1]');
-  t('fix27: no series was invented for the two unfound Season 1s — MomsTeachSex and Bratty Sis carry no definition and no members',
-    !(seed.SERIES || []).some(s => s.slug === 'momsteachsex' || s.slug === 'bratty-sis') &&
-    !Object.values(store.state.videos).some(v => v.series === 'momsteachsex' || v.series === 'bratty-sis'));
+  t('fix27: no series was invented for the two unfound Season 1s at this build — MomsTeachSex and Bratty Sis carried no definition and no members until hunt-30\u2019s evidence landed (build .31 defines both from the earliest verifiable seasons, their Season 1s still unfound; the fix31 block carries them)',
+    !(seed.SERIES || []).some(s => s.slug === 'momsteachsex') &&
+    !Object.values(store.state.videos).some(v => v.series === 'momsteachsex') &&
+    (seed.SERIES || []).some(s => s.slug === 'bratty-sis' && s.kind === 'show') &&
+    (seed.SERIES || []).some(s => s.slug === 'moms-teach-sex' && s.kind === 'show'));
   r = await req(anon, 'GET', '/series/my-family-pies');
   t('fix27: the My Family Pies page renders its run in order — Episodes 2, 3, 5, 6 ascending',
     r.status === 200 && ['Episode 2', 'Episode 3', 'Episode 5', 'Episode 6'].every(h => r.text.includes(h)) &&
@@ -2036,6 +2060,76 @@ async function main() {
   r = await req(tB, 'GET', '/type/trans');
   t('fix30: after the reset the suppressed film and the still-hidden film both render again',
     r.text.includes('Tasteproof Same Facet') && r.text.includes('Tasteproof Down Two'));
+
+  /* fix31 (build 2026.11.30.31): THE SERIES HAUL SHELVES —
+     hunt-30's 82 SHIP-class episodes live in catalog-seed-45:
+     Bratty Sis 39 in order from Season 3, MomsTeachSex 18 from
+     Season 9, Step Siblings Caught standing on S1:E9, Barefoot
+     Confidential's Parts 68 and 79 completing its run of five,
+     My Family Pies grown by 22 across Seasons 2–17. The batch's
+     4 DECK standalones stay unshelved. Episodic pages render
+     season by season — held places in order, episode gaps and
+     whole missing seasons marked, never renumbered — and the
+     .30 taste system and the Next-Episode drawer read the new
+     episodes by their (season, episode) places. */
+  const F31_DECK = ['va93bffe66b229b', 'v3345e31a9202d1', 'vf1cb7e6aa62e9b', 'v331c635f46dfff'];
+  const f31 = slug => Object.values(store.state.videos).filter(v => v.status === 'live' && v.series === slug);
+  t('fix31: the haul stands live at the batch\u2019s own counts — Bratty Sis 39, MomsTeachSex 18, Step Siblings Caught 1, My Family Pies grown by 22 to 26, Barefoot Confidential complete at its five numbered parts',
+    f31('bratty-sis').length === 39 && f31('moms-teach-sex').length === 18 && f31('step-siblings-caught').length === 1 &&
+    f31('my-family-pies').length === 26 &&
+    JSON.stringify(f31('barefoot-confidential').map(v => v.installment).sort((a, b) => a - b)) === '[20,40,60,68,79]');
+  t('fix31: the batch\u2019s four DECK standalones stay unshelved — the withdrawn Barely Legal and Swedish Erotica prints keep no place in the house',
+    F31_DECK.every(id => !store.state.videos[id]));
+  t('fix31: every hauled episode carries its place on its own record, past the floor — season and episode marked, installment its episode, ten minutes or more; My Family Pies gains exactly its 22 season-marked episodes',
+    ['bratty-sis', 'moms-teach-sex', 'step-siblings-caught'].every(sl => f31(sl).every(v => typeof v.season === 'number' && typeof v.episode === 'number' && v.installment === v.episode && v.durationSec >= 600)) &&
+    f31('my-family-pies').filter(v => typeof v.season === 'number').length === 22);
+  r = await req(anon, 'GET', '/series/bratty-sis');
+  t('fix31: the Bratty Sis page stands from Season 3 and says why on its face — the run begins there, the earlier seasons never carried in verifiable form',
+    r.status === 200 && r.text.includes('begins at Season 3') && r.text.includes('39 installments on the Reel') &&
+    r.text.indexOf('Season 3') < r.text.indexOf('Season 4'));
+  t('fix31: its gaps stand marked — an episode gap inside Season 3 (which holds only E9) and the whole missing Season 12 between held seasons',
+    r.text.includes('Episode #1 — not yet on the Reel') && r.text.includes('Season 12 — not yet on the Reel'));
+  r = await req(anon, 'GET', '/series/moms-teach-sex');
+  t('fix31: the MomsTeachSex page stands from Season 9 on the same honest footing — its beginning stated, its missing seasons marked',
+    r.status === 200 && r.text.includes('begins at Season 9') && r.text.includes('18 installments on the Reel') && r.text.includes('Season 11 — not yet on the Reel'));
+  r = await req(anon, 'GET', '/series/step-siblings-caught');
+  t('fix31: Step Siblings Caught stands on Season 1 Episode 9 — Episodes 1 through 8 marked as gaps beneath it, never renumbered over',
+    r.status === 200 && [1, 2, 3, 4, 5, 6, 7, 8].every(n => r.text.includes('Episode #' + n + ' — not yet on the Reel')) &&
+    r.text.includes('href="/watch/v446ce8fbadc3a7"') && r.text.includes('stands on Season 1, Episode 9'));
+  r = await req(anon, 'GET', '/series/barefoot-confidential');
+  t('fix31: Barefoot Confidential stands complete — Parts 20, 40, 60, 68, 79 in their order, and the page says the run is complete as the sources carry it',
+    r.status === 200 && ['Part 20', 'Part 40', 'Part 60', 'Part 68', 'Part 79'].every((h, i, a) => r.text.includes(h) && (i === 0 || r.text.indexOf(a[i - 1]) < r.text.indexOf(h))) &&
+    r.text.includes('stands complete as the sources carry it'));
+  r = await req(anon, 'GET', '/series/my-family-pies');
+  t('fix31: the My Family Pies page now runs season by season — Season 1 first with its standing E1/E4 gaps, Season 2 standing after it, 26 installments in all',
+    r.status === 200 && r.text.includes('26 installments on the Reel') &&
+    r.text.indexOf('Season 1') < r.text.indexOf('Season 2') &&
+    r.text.includes('Episode #1 — not yet on the Reel') && r.text.includes('Episode #4 — not yet on the Reel'));
+  r = await req(anon, 'GET', '/watch/ve190c2984d435a');
+  t('fix31: a hauled episode\u2019s watch page names its full place — Season 8, Episode 6 of Bratty Sis',
+    r.status === 200 && r.text.includes('Season 8, Episode 6 of Bratty Sis'));
+  const tD = jar(); await req(tD, 'POST', '/age/enter');
+  await req(tD, 'POST', '/join', { name: 'Series D', email: 'seriesd@example.com', password: 'seriespass1' });
+  const recD = Object.values(store.state.members).find(x => x.email === 'seriesd@example.com');
+  r = await req(tD, 'POST', '/fav/vdb5aedf62b53c2', null, { Accept: 'application/json' });
+  t('fix31: a member can favorite a hauled episode — Bratty Sis S3:E9 takes a heart like any film in the house',
+    JSON.parse(r.text).favorite === true && recD.favorites.includes('vdb5aedf62b53c2'));
+  r = await req(tD, 'GET', '/');
+  t('fix31: the drawer\u2019s Next Episode reads the new run by its places — Season 4, Episode 5 is next for a member holding S3:E9',
+    r.text.includes('Next episode') && r.text.includes('Bratty Sis') && r.text.includes('Season 4, Episode 5 is next in your run') && r.text.includes('/watch/vab710cc17de83a'));
+  const s5Section = txt => { const a = txt.indexOf('>Season 5</h2>'); if (a < 0) return ''; const b = txt.indexOf('<h2', a + 1); return txt.slice(a, b < 0 ? undefined : b); };
+  r = await req(anon, 'GET', '/series/bratty-sis');
+  const s5Anon = s5Section(r.text);
+  r = await req(tD, 'POST', '/downvote/v790ee6de1d5c9e', null, { Accept: 'application/json' });
+  t('fix31: the taste system takes a hauled episode like any other — a downvote on Bratty Sis S5:E5 answers hidden and lands on the member\u2019s own record',
+    JSON.parse(r.text).hidden === true && recD.hidden.includes('v790ee6de1d5c9e'));
+  r = await req(tD, 'GET', '/series/bratty-sis');
+  t('fix31: hidden means hidden on the new series page — inside Season 5 the downvoted episode\u2019s tile stands for a guest and is gone for its viewer, its place shown as the honest gap marker (Season 5 still runs to E12 on its held tail, so the place itself renders)',
+    s5Anon.includes('Gina Valentina Grinds') && !s5Anon.includes('Episode #5 — not yet on the Reel') &&
+    !r.text.includes('Gina Valentina Grinds') && s5Section(r.text).includes('Episode #5 — not yet on the Reel'));
+  r = await req(tD, 'POST', '/unhide/v790ee6de1d5c9e', null, { Accept: 'application/json' });
+  t('fix31: un-hide restores the episode to its place in the run',
+    JSON.parse(r.text).hidden === false && !recD.hidden.includes('v790ee6de1d5c9e'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
