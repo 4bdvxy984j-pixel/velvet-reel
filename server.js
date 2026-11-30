@@ -100,6 +100,38 @@ function typeName(slug) {
   const r = S().roster.find(r => r.slug === slug);
   return r ? r.name : slug;
 }
+/* ---------- the shelves family tree (build 2026.11.29.17) ----------
+   The roster's parent map, read exactly as the seed states it —
+   no relationship invented, none dropped. A shelf whose parent is
+   missing from the active roster stands as a root (the data has
+   none today; the tree never orphans a shelf). Counts are computed
+   from the live films' own filings: ownCount is the shelf's own
+   films; familyCount is the distinct films filed anywhere in its
+   subtree, itself included. */
+function shelfFamilies() {
+  const act = S().roster.filter(r => r.status === 'active');
+  const bySlug = new Map(act.map(r => [r.slug, r]));
+  const kidsOf = new Map();
+  for (const r of act) {
+    if (r.parent && bySlug.has(r.parent)) {
+      if (!kidsOf.has(r.parent)) kidsOf.set(r.parent, []);
+      kidsOf.get(r.parent).push(r);
+    }
+  }
+  const live = liveVideos();
+  const ownCount = slug => live.reduce((n, v) => n + (v.types.includes(slug) ? 1 : 0), 0);
+  const subtree = slug => {
+    const out = [slug];
+    for (const c of kidsOf.get(slug) || []) out.push(...subtree(c.slug));
+    return out;
+  };
+  const familyCount = slug => {
+    const set = new Set(subtree(slug));
+    return live.reduce((n, v) => n + (v.types.some(t => set.has(t)) ? 1 : 0), 0);
+  };
+  const roots = act.filter(r => !r.parent || !bySlug.has(r.parent));
+  return { act, bySlug, kidsOf, ownCount, familyCount, roots };
+}
 /* ---------- favorite types + recommendations (build 2026.11.29.5) ----------
    A member's favorite TYPES are their followed shelves/sub-shelves
    (m.follows) plus their favorite performer collections
@@ -501,6 +533,36 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .modelrow{flex-wrap:wrap}
 .modelrow .mbtns{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
 .modelrow .mbtns a.pill{flex:none}
+/* build 2026.11.29.17 — the browse hub and the family tree.
+   Doors: four big tappable cards, grid-wrapped so a phone gets
+   two per row and nothing can overflow. Tree rows: the name may
+   shrink and wrap (min-width:0, the .13 lesson), the count pill
+   and the arrow never shrink; sub-shelves step in by margin, one
+   step per generation, so the nesting reads at a glance. */
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:4px 0 6px}
+.door{display:block;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--brass);border-radius:16px;padding:18px 16px;color:var(--ink)}
+.door:hover{text-decoration:none;border-color:var(--brass2)}
+.door .dn{display:block;font-size:23px;letter-spacing:.05em;color:var(--ink)}
+.door .dc{display:block;color:var(--brass2);font-size:14px;margin-top:3px}
+.famsec{margin:0 0 24px}
+.treerow{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;color:var(--ink)}
+.treerow:hover{text-decoration:none;border-color:var(--brass)}
+.treerow .grow{flex:1;min-width:0}
+.treerow .nm{font-size:19px;color:var(--ink)}
+.treerow .kind{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif}
+.treerow .pill{flex:none}
+.treerow.root{border-color:var(--brass);padding:16px 18px}
+.treerow.root .nm{font-size:24px}
+.treerow.d1{margin-left:26px}
+.treerow.d2{margin-left:52px}
+.treerow.d1 .nm,.treerow.d2 .nm{font-size:16.5px}
+.treerow.fav{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.famhead{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px dashed var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;color:var(--mut)}
+.famhead .grow{flex:1;min-width:0}
+.famhead .nm{font-size:19px;color:var(--mut)}
+.famhead.d1{margin-left:26px}
+.famhead.d2{margin-left:52px}
+.famhead .pill{flex:none}
 .emberdoor{text-align:center;border-color:var(--brass);padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(232,201,135,.26),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
@@ -796,6 +858,54 @@ function browseSeriesSection() {
     list.slice(0, 6).map(s => seriesCard(s)).join('') + '</div>';
 }
 
+/* The browse hub (build 2026.11.29.17) — four big plain doors
+   over the shelves family tree. Every count is the house's own:
+   models with profiles, performer collections standing with
+   films, series, active shelves. The Shelves door steps down to the tree that
+   stands directly beneath the doors on this same page. */
+function browseHubSection() {
+  const live = liveVideos();
+  const doors = [
+    ['Models', allModels().length + ' models, each with a profile', '/models'],
+    ['Collections', (S().performerHunts || []).filter(h => h.status === 'active' && live.some(v => v.collection === h.collection)).length + ' performer collections', '/collections'],
+    ['Series', allSeries().length + ' series, in order', '/series'],
+    ['Shelves', S().roster.filter(r => r.status === 'active').length + ' shelves in the tree below', '/#shelves']
+  ];
+  return '<h2>Browse the Reel</h2><p class="lede">Four doors into the house — by the people, by their collections, by series, or by the shelves and everything filed under them.</p>' +
+    '<div class="doors">' + doors.map(d => '<a class="door" href="' + d[2] + '"><span class="dn">' + d[0] + '</span><span class="dc">' + d[1] + '</span></a>').join('') + '</div>';
+}
+
+/* The shelves family tree (build 2026.11.29.17) — Steven's
+   ruling: the deep organization STANDS (types, sub-types and
+   sub-sub-types, all of it), presented beautifully. Every active
+   shelf renders exactly once, in its family position: a parent
+   stands big with its whole family's count, its sub-shelves nest
+   visibly beneath it as smaller rows with their own counts, and
+   theirs nest one step deeper. The nesting does the explaining —
+   no flat list of "under X" labels. One tap opens any shelf. */
+function shelfTreeSection(m) {
+  if (!liveVideos().length) return '';
+  const F = shelfFamilies();
+  const row = (r, depth) => {
+    const fav = isFavType(m, r.slug);
+    const kids = F.kidsOf.get(r.slug) || [];
+    const own = F.ownCount(r.slug);
+    const kind = depth === 0
+      ? (kids.length ? 'Shelf · ' + F.familyCount(r.slug) + ' films in the whole family' : 'Shelf')
+      : 'Sub-shelf · under ' + typeName(r.parent);
+    let h = '<a class="treerow' + (depth === 0 ? ' root' : ' d' + Math.min(depth, 2)) + (fav ? ' fav' : '') + '" href="/type/' + r.slug + '">' +
+      '<span class="grow"><span class="kind">' + kind + '</span><br><span class="nm">' + (fav ? '★ ' : '') + esc(r.name) + '</span></span>' +
+      (fav ? FAV_PILL : '') +
+      '<span class="pill">' + own + ' film' + (own === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
+    for (const c of kids) h += row(c, depth + 1);
+    return h;
+  };
+  let body = '<h2 id="shelves">The shelves, family by family</h2>' +
+    '<p class="lede">Every shelf in the house, standing with its family — each big shelf, the sub-shelves under it, and theirs under them, all the way down. One tap opens any of them.</p>';
+  for (const root of F.roots) body += '<div class="famsec">' + row(root, 0) + '</div>';
+  return body;
+}
+
 function homePage(req) {
   const m = member(req);
   const live = liveVideos();
@@ -804,6 +914,14 @@ function homePage(req) {
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
   body += EMBER_DOOR;
+  /* build 2026.11.29.17: the browse hub stands under the Ember
+     door — four doors, then the family tree. The tree replaces
+     the old per-shelf film rails that scrolled the home page
+     shelf after shelf; the rails that remain below are the
+     house's living ones (new today, your favorites, new on the
+     Reel), and every shelf is one tap away in the tree. */
+  body += browseHubSection();
+  body += shelfTreeSection(m);
   body += newTodayRail(m, live);
   body += browseModelsSection(m);
   body += browseSeriesSection();
@@ -825,10 +943,9 @@ function homePage(req) {
     }
   }
   body += shelf('New on the Reel', [...live].sort((a, b) => (b.at || '').localeCompare(a.at || '')), null);
-  for (const r of S().roster.filter(r => r.status === 'active')) {
-    if (m && m.follows.includes(r.slug)) continue;
-    body += shelf(r.name, live.filter(v => v.types.includes(r.slug)), '/type/' + r.slug, isFavType(m, r.slug));
-  }
+  /* build 2026.11.29.17: the per-shelf rails that used to unroll
+     here are gone — the family tree above is the shelves' home
+     now, each shelf one tap from it. */
   return layout(req, 'Shelves', body + CLIENT_JS, { homeSearch: true });
 }
 
@@ -840,11 +957,25 @@ function typePage(req, slug) {
   const following = m && m.follows.includes(slug);
   const parentRec = r.parent ? S().roster.find(x => x.slug === r.parent) : null;
   const children = S().roster.filter(x => x.parent === slug && x.status === 'active');
+  /* build 2026.11.29.17: the family strip — this shelf's kin as
+     signposts on its own page: its parent (↑), the shelves under
+     the same parent (its siblings), and the shelves under it
+     (↓ — the children chips that stood here alone before, now in
+     the family row where they belong). */
+  const siblings = parentRec ? S().roster.filter(x => x.parent === r.parent && x.slug !== slug && x.status === 'active') : [];
+  let famStrip = '';
+  if (parentRec || siblings.length || children.length) {
+    const chip = (x, mark) => '<a class="btn small' + (isFavType(m, x.slug) ? ' faved' : '') + '" href="/type/' + x.slug + '">' + (isFavType(m, x.slug) ? '★ ' : '') + mark + esc(x.name) + '</a>';
+    famStrip = '<div class="row" style="margin-bottom:8px"><span class="small">Family:</span>' +
+      (parentRec ? chip(parentRec, '↑ ') : '') +
+      siblings.map(x => chip(x, '')).join('') +
+      children.map(x => chip(x, '↓ ')).join('') + '</div>';
+  }
   let body = '<h1>' + esc(r.name) + (following ? ' ' + FAV_PILL : '') + '</h1>' +
     (parentRec ? '<p class="small">A sub-shelf of <a href="/type/' + parentRec.slug + '">' + esc(parentRec.name) + '</a>' + (isFavType(m, parentRec.slug) ? ' ' + FAV_PILL : '') + '</p>' : '') +
     (r.intro ? '<p class="lede">' + esc(r.intro) + '</p>' : '') +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' on this shelf.</p>' +
-    (children.length ? '<div class="row" style="margin-bottom:8px">' + children.map(c => '<a class="btn small' + (isFavType(m, c.slug) ? ' faved' : '') + '" href="/type/' + c.slug + '">' + (isFavType(m, c.slug) ? '★ ' : '') + esc(c.name) + '</a>').join('') + '</div>' : '');
+    famStrip;
   if (slug === 'old-classics' || slug === 'classic-stars') {
     const models = classicModels();
     if (models.length) body += '<div class="card" style="margin:14px 0"><h3 style="margin-top:0">★ Classic Models</h3><p class="lede" style="margin:0 0 10px">The women of these films, organized by name — ' + models.length + ' models with full profiles, built from the credits on the films themselves.</p><a class="btn brass" href="/models">Meet the Classic Models</a></div>';
@@ -913,6 +1044,32 @@ function collectionPage(req, slug) {
     body += '<div class="grid" style="margin-top:18px">' + vids.map(v => tile(v, m)).join('') + '</div>';
   }
   return layout(req, 'The ' + h.label + ' Collection', body + CLIENT_JS);
+}
+
+/* The collections index (build 2026.11.29.17) — the browse
+   hub's Collections door opens here: every performer collection
+   in the house on one page, each card carrying its true count
+   and a poster still from its own films, one tap to the
+   collection's own page. Classic models keep their collections
+   on their profiles and the Models door; this page is the
+   performer collections the Scout hunts by name. */
+function collectionsPage(req) {
+  const m = member(req);
+  const live = liveVideos();
+  const hunts = (S().performerHunts || []).filter(h => h.status === 'active')
+    .map(h => ({ h, vids: live.filter(v => v.collection === h.collection) }))
+    .filter(x => x.vids.length)
+    .sort((a, b) => b.vids.length - a.vids.length || a.h.label.localeCompare(b.h.label));
+  let body = '<h1>Collections</h1>' +
+    '<p class="lede">The house hunts its favorite performers by name — every film the Scout found under a name and the keeper approved stands in that performer\u2019s collection, on its own page.</p>' +
+    '<p class="lede">' + hunts.length + ' collections stand in the house.</p>';
+  body += '<div class="grid">' + hunts.map(({ h, vids }) => {
+    const fav = isFavCollection(m, h.collection);
+    return '<div class="tile"><a href="/collection/' + h.collection + '"><img src="' + esc(vids[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
+      '<a class="t" href="/collection/' + h.collection + '">★ The ' + esc(h.label) + ' Collection</a>' +
+      '<div class="meta"><span>' + vids.length + ' film' + (vids.length === 1 ? '' : 's') + '</span>' + (fav ? FAV_PILL : '') + '</div></div></div>';
+  }).join('') + '</div>';
+  return layout(req, 'Collections', body + CLIENT_JS);
 }
 
 function watchPage(req, id) {
@@ -1023,7 +1180,7 @@ function runSearch(q) {
     if (nameN && (nameN === qNorm || nameN.includes(qNorm) || qNorm.includes(nameN))) score = 100;
     else if (synTypes.has(r.slug)) score = 80;
     else if (tokens.some(t => t.length >= 3 && nameN.split(' ').some(w => w.includes(t) || (w.length >= 3 && t.includes(w))))) score = 60;
-    if (score) shelves.push({ kind: r.parent ? 'Sub-shelf' : 'Shelf', name: r.name, sub: r.parent ? 'under ' + typeName(r.parent) : '', count: filmCount(r.slug), href: '/type/' + r.slug, score, slug: r.slug });
+    if (score) shelves.push({ kind: r.parent ? 'Sub-shelf' : 'Shelf', name: r.name, sub: r.parent ? 'under ' + typeName(r.parent) : '', count: filmCount(r.slug), href: '/type/' + r.slug, score, slug: r.slug, parent: r.parent || null });
   }
   for (const h of hunts) {
     const nameN = normText(h.name), labelN = normText(h.label);
@@ -1089,8 +1246,47 @@ function searchPage(req, q) {
     body += '<h2>Models</h2><div class="grid">' + models.map(({ x }) => modelCard(x, m, { kind: true })).join('') + '</div>';
   }
   if (shelves.length) {
-    body += '<h2>Shelves &amp; collections</h2>' + shelves.map(s => {
-      const fav = s.collection ? isFavCollection(m, s.collection) : isFavType(m, s.slug);
+    /* build 2026.11.29.17: the shelves group by FAMILY, the way
+       the house is organized — a family's matching parent card
+       first, its matching sub-shelves nested beneath it, never a
+       flat jumble of "under X" labels (the keeper's screenshot).
+       A matching sub-shelf whose parent did not itself match
+       still nests: the parent stands as the family's heading,
+       styled as a heading (dashed, muted) rather than a result,
+       and still tappable to its shelf. Collections have no
+       family; they stand after the families, as before. */
+    body += '<h2>Shelves &amp; collections</h2>';
+    const F = shelfFamilies();
+    const shelfHits = shelves.filter(s => !s.collection);
+    const colHits = shelves.filter(s => s.collection);
+    const hitSlugs = new Set(shelfHits.map(s => s.slug));
+    const rootOf = slug => {
+      let cur = F.bySlug.get(slug), seen = new Set();
+      while (cur && cur.parent && F.bySlug.has(cur.parent) && !seen.has(cur.slug)) { seen.add(cur.slug); cur = F.bySlug.get(cur.parent); }
+      return cur ? cur.slug : slug;
+    };
+    const famRoots = [];
+    for (const s of shelfHits) { const rt = rootOf(s.slug); if (!famRoots.includes(rt)) famRoots.push(rt); }
+    const card = (s, depth) => {
+      const fav = isFavType(m, s.slug);
+      return '<a class="matchcard' + (fav ? ' fav' : '') + ' treerow' + (depth === 0 ? ' root' : ' d' + Math.min(depth, 2)) + '" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span>' + (fav ? FAV_PILL : '') + '<span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
+    };
+    const subtreeHasHit = slug => hitSlugs.has(slug) || (F.kidsOf.get(slug) || []).some(c => subtreeHasHit(c.slug));
+    const renderFam = (r, depth) => {
+      if (!subtreeHasHit(r.slug)) return '';
+      let h = '';
+      const hit = shelfHits.find(s => s.slug === r.slug);
+      if (hit) h += card(hit, depth);
+      else h += '<div class="famhead' + (depth > 0 ? ' d' + Math.min(depth, 2) : '') + '"><span class="grow"><span class="kind">Shelf · the family of</span><br><span class="nm"><a href="/type/' + r.slug + '">' + esc(r.name) + '</a></span></span><span class="pill">' + F.ownCount(r.slug) + ' film' + (F.ownCount(r.slug) === 1 ? '' : 's') + '</span></div>';
+      for (const c of F.kidsOf.get(r.slug) || []) h += renderFam(c, depth + 1);
+      return h;
+    };
+    for (const rt of famRoots) {
+      const root = F.bySlug.get(rt);
+      if (root) body += '<div class="famsec">' + renderFam(root, 0) + '</div>';
+    }
+    body += colHits.map(s => {
+      const fav = isFavCollection(m, s.collection);
       return '<a class="matchcard' + (fav ? ' fav' : '') + '" href="' + s.href + '"><span class="grow"><span class="kind">' + esc(s.kind) + (s.sub ? ' · ' + esc(s.sub) : '') + '</span><br><span class="nm">' + esc(s.name) + '</span></span>' + (fav ? FAV_PILL : '') + '<span class="pill">' + s.count + ' film' + (s.count === 1 ? '' : 's') + '</span><span aria-hidden="true">→</span></a>';
     }).join('');
   }
@@ -1468,6 +1664,7 @@ const server = http.createServer(async (req, res) => {
       const p = typePage(req, m[1]);
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such shelf</h1>'));
     }
+    if (path === '/collections' && req.method === 'GET') return send(200, collectionsPage(req));
     if ((m = path.match(/^\/collection\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = collectionPage(req, m[1]);
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such collection</h1>'));

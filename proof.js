@@ -868,7 +868,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.16', seed.BUILD === '2026.11.29.16');
+  t('profile8: build is 2026.11.29.17', seed.BUILD === '2026.11.29.17');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1272,6 +1272,99 @@ async function main() {
   t('fix16: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 1,981 live / 0 deck)',
     Object.values(store.state.videos).filter(v => v.status === 'live').length === catAt16.live &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === catAt16.deck);
+
+  /* build 2026.11.29.17 — the organization, presented: the browse
+     hub (four doors, true counts) over the shelves family tree on
+     the home page, search grouped by family, a family strip on
+     every shelf page, and the /collections index behind its door.
+     Presentation only — the catalog snapshot at the end proves
+     nothing moved. Expected tree shape is derived here from the
+     state itself, independently of the server's tree code. */
+  const catAt17 = { live: Object.values(store.state.videos).filter(v => v.status === 'live').length, deck: Object.values(store.state.videos).filter(v => v.status === 'deck').length };
+  const actRoster17 = store.state.roster.filter(x => x.status === 'active');
+  const bySlug17 = new Map(actRoster17.map(x => [x.slug, x]));
+  const kids17 = new Map();
+  for (const x of actRoster17) if (x.parent && bySlug17.has(x.parent)) { if (!kids17.has(x.parent)) kids17.set(x.parent, []); kids17.get(x.parent).push(x); }
+  const liveFilms17 = Object.values(store.state.videos).filter(v => v.status === 'live');
+  const famCount17 = slug => { const set = new Set(); const walk = s => { set.add(s); (kids17.get(s) || []).forEach(c => walk(c.slug)); }; walk(slug); return liveFilms17.filter(v => v.types.some(tp => set.has(tp))).length; };
+
+  r = await req(anon, 'GET', '/');
+  const home17 = r.text;
+  /* the four doors, their counts cross-checked against the pages
+     they open — the count on the door is the count on the page */
+  const modelsPage17 = (await req(anon, 'GET', '/models')).text;
+  const seriesPage17 = (await req(anon, 'GET', '/series')).text;
+  const colPage17 = await req(anon, 'GET', '/collections');
+  const nModels17 = Number((modelsPage17.match(/(\d+) models stand in the house/) || [])[1]);
+  const nSeries17 = Number((seriesPage17.match(/(\d+) series stand in the house/) || [])[1]);
+  const nCols17 = Number((colPage17.text.match(/(\d+) collections stand in the house/) || [])[1]);
+  t('fix17: the browse hub stands on the home page — four big doors, each count the true count of the page it opens',
+    home17.includes('<h2>Browse the Reel</h2>') &&
+    home17.includes('<a class="door" href="/models"><span class="dn">Models</span><span class="dc">' + nModels17 + ' models, each with a profile</span></a>') &&
+    home17.includes('<a class="door" href="/collections"><span class="dn">Collections</span><span class="dc">' + nCols17 + ' performer collections</span></a>') &&
+    home17.includes('<a class="door" href="/series"><span class="dn">Series</span><span class="dc">' + nSeries17 + ' series, in order</span></a>') &&
+    home17.includes('<a class="door" href="/#shelves"><span class="dn">Shelves</span><span class="dc">' + actRoster17.length + ' shelves in the tree below</span></a>') &&
+    home17.indexOf('<h2>Browse the Reel</h2>') < home17.indexOf('<h2 id="shelves">'));
+  /* the collections index behind its door: one card per active
+     hunt that holds live films, each opening its own page */
+  const hunts17 = (store.state.performerHunts || []).filter(h => h.status === 'active')
+    .map(h => ({ h, n: liveFilms17.filter(v => v.collection === h.collection).length })).filter(x => x.n > 0);
+  t('fix17: the Collections door opens a real index — one card per standing collection, true counts, every card opening its collection page',
+    colPage17.status === 200 && nCols17 === hunts17.length &&
+    (colPage17.text.match(/<div class="tile">/g) || []).length === hunts17.length &&
+    hunts17.every(x => colPage17.text.includes('href="/collection/' + x.h.collection + '"') && colPage17.text.includes('★ The ' + escHtml(x.h.label) + ' Collection')));
+  /* the tree: every active shelf exactly once, in its family
+     position, at its true depth — the full rendered sequence
+     compared against the parent map itself */
+  const expectedTree17 = [];
+  const walkTree17 = (x, d) => { expectedTree17.push((d === 0 ? 'treerow root' : 'treerow d' + Math.min(d, 2)) + '|' + x.slug); (kids17.get(x.slug) || []).forEach(c => walkTree17(c, d + 1)); };
+  actRoster17.filter(x => !x.parent || !bySlug17.has(x.parent)).forEach(x => walkTree17(x, 0));
+  const renderedTree17 = [...home17.matchAll(/<a class="(treerow[^"]*)" href="\/type\/([a-z0-9-]+)">/g)].map(mm => mm[1] + '|' + mm[2]);
+  t('fix17: the family tree renders every shelf exactly once, in its correct family position — ' + expectedTree17.length + ' shelves, sequence identical to the parent map',
+    JSON.stringify(renderedTree17) === JSON.stringify(expectedTree17));
+  t('fix17: every parent shelf carries its whole family\u2019s count, and the deep families nest visibly (Foot Fetish over Solo Feet, Old Classics over its eras)',
+    actRoster17.filter(x => (kids17.get(x.slug) || []).length).every(x => home17.includes('Shelf · ' + famCount17(x.slug) + ' films in the whole family')) &&
+    home17.includes('Shelf · ' + famCount17('milf') + ' films in the whole family') &&
+    home17.indexOf('href="/type/foot-fetish"') < home17.indexOf('href="/type/solo-feet"') &&
+    home17.indexOf('href="/type/old-classics"') < home17.indexOf('href="/type/golden-age-70s"'));
+  t('fix17: tree rows carry their own true counts and cannot clip — the name may shrink and wrap, the pill never shrinks',
+    home17.includes('<span class="pill">281 films</span>') && home17.includes('<span class="pill">71 films</span>') &&
+    home17.includes('.treerow .grow{flex:1;min-width:0}') && home17.includes('.treerow .pill{flex:none}') &&
+    home17.includes('.treerow.d1{margin-left:26px}'));
+  /* search grouped by family: a matching sub-shelf nests under
+     its parent — as a card when the parent matched too, under an
+     honest family heading when it did not */
+  r = await req(anon, 'GET', '/search?q=' + encodeURIComponent('solo feet'));
+  const seg17a = r.text.slice(r.text.indexOf('Shelves &amp; collections'), r.text.indexOf('<h2>Films</h2>'));
+  t('fix17: search nests a matching sub-shelf under its matching parent — Solo Feet stands under Foot Fetish, once, inside the family',
+    /<a class="[^"]*treerow root[^"]*" href="\/type\/foot-fetish">/.test(seg17a) &&
+    /<a class="[^"]*treerow d1[^"]*" href="\/type\/solo-feet">/.test(seg17a) &&
+    seg17a.indexOf('href="/type/foot-fetish"') < seg17a.indexOf('href="/type/solo-feet"') &&
+    (seg17a.match(/href="\/type\/solo-feet"/g) || []).length === 1);
+  r = await req(anon, 'GET', '/search?q=worship');
+  const seg17b = r.text.slice(r.text.indexOf('Shelves &amp; collections'), r.text.indexOf('<h2>Films</h2>'));
+  t('fix17: a matching sub-shelf whose parent did not match still nests — the parent stands as the family\u2019s heading, not as a result, and the sub-shelf beneath it',
+    seg17b.includes('class="famhead"') && seg17b.includes('the family of') &&
+    seg17b.includes('<a href="/type/foot-fetish">Foot Fetish</a>') &&
+    !/<a class="[^"]*treerow[^"]*" href="\/type\/foot-fetish">/.test(seg17b) &&
+    /<a class="[^"]*treerow d1[^"]*" href="\/type\/foot-worship">/.test(seg17b) &&
+    seg17b.indexOf('class="famhead"') < seg17b.indexOf('href="/type/foot-worship"'));
+  /* the family strip on shelf pages: parent, siblings, children —
+     agreeing with the map in both directions */
+  r = await req(anon, 'GET', '/type/solo-feet');
+  t('fix17: a sub-shelf\u2019s family strip names its parent and every sibling — the Foot Fetish family, whole',
+    r.text.includes('Family:') && r.text.includes('href="/type/foot-fetish">↑ Foot Fetish</a>') &&
+    ['feet-in-heels|Feet in Heels', 'foot-worship|Foot Worship', 'feet-and-men|Feet & Men', 'rare-finds|Rare Finds'].every(p => { const [s, n] = p.split('|'); return r.text.includes('href="/type/' + s + '">' + escHtml(n) + '</a>'); }));
+  r = await req(anon, 'GET', '/type/foot-fetish');
+  const strip17 = r.text.slice(r.text.indexOf('Family:'), r.text.indexOf('Family:') + 1400);
+  t('fix17: a parent shelf\u2019s family strip names its children and no parent — kinship reads both directions',
+    strip17.includes('href="/type/solo-feet">↓ Solo Feet</a>') && strip17.includes('href="/type/rare-finds">↓ Rare Finds</a>') && !strip17.includes('↑'));
+  r = await req(anon, 'GET', '/type/new-trending');
+  t('fix17: a shelf with no kin carries no family strip — no dead ends, no invented relations',
+    !r.text.includes('Family:'));
+  t('fix17: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 1,981 live / 0 deck)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === catAt17.live &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === catAt17.deck);
 
   /* the keeper's account already stands in this suite (joined by
      the build .10 admin proofs with password proofpass9) — sign in

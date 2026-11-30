@@ -6,7 +6,28 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.16';
+const BUILD = '2026.11.29.17';
+
+/* Build 2026.11.29.17 — THE ORGANIZATION, PRESENTED (Steven's
+   ruling of 2026-11-29): he was offered a flattening of the
+   shelves and refused it — "all the sub types and sub of those
+   are very nice and organized in a beautiful way… by model and
+   everything with the best system and everything possible for
+   ease of use and people will love it." So the deep filing
+   STANDS, every type, sub-type and sub-sub-type exactly as the
+   records file them, and this build is presentation only: the
+   home page becomes a browse hub — four big doors (Models ·
+   Collections · Series · Shelves, each with its true count)
+   over the SHELVES FAMILY TREE, every shelf standing exactly
+   once in its family position, parents big with their family's
+   whole count, sub-shelves nested visibly beneath, one tap to
+   any shelf. Search's "Shelves & collections" groups by family
+   the same way (a matching sub-shelf nests under its parent's
+   heading even when the parent itself did not match), and every
+   shelf page carries a family strip — parent, siblings and
+   children as chips, kinship as signposts. A /collections index
+   stands behind the Collections door. NO catalog or data change:
+   every film keeps every filing; 1,981 live / 0 deck. */
 
 /* Build 2026.11.29.16 — SELECT ALL + THE MODELS DROPDOWN
    BUTTONS (Steven's orders of 2026-11-29): "Fix so you can
