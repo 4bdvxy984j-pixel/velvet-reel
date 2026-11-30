@@ -313,6 +313,25 @@ function allSeries() {
 }
 function seriesBySlug(slug) { return allSeries().find(s => s.slug === slug) || null; }
 
+/* ---------- companies (build 2026.11.30.33) ----------
+   Collections by company, beside the performer collections
+   and the series: a film stands in a company's collection
+   where its own record carries the company's name — the
+   brand at the head of its title or as its closing credit,
+   pinned as film-id lists in seed.COMPANIES by the audit
+   (company-audit-33/) and re-derived by the proof suite.
+   The filing is in addition to everything the film already
+   carries; nothing is re-filed away from anywhere. */
+function companyDef(slug) { return (seed.COMPANIES || []).find(c => c.slug === slug) || null; }
+function companiesOf(v) { return (seed.COMPANIES || []).filter(c => (c.films || []).includes(v.id)); }
+function allCompanies() {
+  const live = liveVideos();
+  return (seed.COMPANIES || [])
+    .map(c => ({ slug: c.slug, name: c.name, films: live.filter(v => (c.films || []).includes(v.id)) }))
+    .filter(c => c.films.length)
+    .sort((a, b) => b.films.length - a.films.length || a.name.localeCompare(b.name));
+}
+
 /* New in your favorites: films that landed today first, then the last
    seven days, in the member's favorite types/collections — newest
    first, with the true counts, never a dressed-up number. */
@@ -1092,21 +1111,23 @@ function browseSeriesSection() {
     list.slice(0, 6).map(s => seriesCard(s)).join('') + '</div>';
 }
 
-/* The browse hub (build 2026.11.29.17) — four big plain doors
+/* The browse hub (build 2026.11.29.17) — big plain doors
    over the shelves family tree. Every count is the house's own:
    models with profiles, performer collections standing with
    films, series, active shelves. The Shelves door steps down to the tree that
-   stands directly beneath the doors on this same page. */
+   stands directly beneath the doors on this same page.
+   Build 2026.11.30.33 adds the sixth door: Companies. */
 function browseHubSection() {
   const live = liveVideos();
   const doors = [
     ['Rare Finds', live.filter(v => v.types.includes('rare-finds')).length + ' rare films, rarest first', '/type/rare-finds'],
     ['Models', allModels().length + ' models, each with a profile', '/models'],
     ['Collections', (S().performerHunts || []).filter(h => h.status === 'active' && live.some(v => v.collection === h.collection)).length + ' performer collections', '/collections'],
+    ['Companies', allCompanies().length + ' companies, by studio and brand', '/companies'],
     ['Series', allSeries().length + ' series, numbered and by name', '/series'],
     ['Shelves', S().roster.filter(r => r.status === 'active').length + ' shelves in the tree below', '/#shelves']
   ];
-  return '<h2>Browse the Reel</h2><p class="lede">Five doors into the house — the rarest films of all in one room, by the people, by their collections, by series, or by the shelves and everything filed under them.</p>' +
+  return '<h2>Browse the Reel</h2><p class="lede">Six doors into the house — the rarest films of all in one room, by the people, by their collections, by the companies behind the films, by series, or by the shelves and everything filed under them.</p>' +
     '<div class="doors">' + doors.map(d => '<a class="door" href="' + d[2] + '"><span class="dn">' + d[0] + '</span><span class="dc">' + d[1] + '</span></a>').join('') + '</div>';
 }
 
@@ -1153,7 +1174,8 @@ function homePage(req) {
   /* build 2026.11.29.17: the browse hub stands under the Ember
      door — four doors, then the family tree (build .28: the
      Rare Finds door stands between the Ember door and the hub,
-     and the hub carries five doors). The tree replaces
+     and the hub carries five doors; build .33: six, with the
+     Companies door). The tree replaces
      the old per-shelf film rails that scrolled the home page
      shelf after shelf; the rails that remain below are the
      house's living ones (new today, your favorites, new on the
@@ -1370,6 +1392,44 @@ function collectionsPage(req) {
   return layout(req, 'Collections', body + MEMBER_JS);
 }
 
+/* The companies index (build 2026.11.30.33) — the browse hub's
+   Companies door opens here: every company standing in the
+   house on one page, each card carrying its true count and a
+   poster still from its own films, one tap to the company's
+   own page — the collections index's pattern, carried over. */
+function companiesPage(req) {
+  const m = member(req);
+  const list = allCompanies();
+  let body = '<h1>Companies</h1>' +
+    '<p class="lede">The studios and brands behind the films. A film stands in a company\u2019s collection only where its own record carries the company\u2019s name \u2014 at the head of its title, or as its closing credit \u2014 never on a guess, and every film keeps its shelves, its series and its performer collection besides.</p>' +
+    '<p class="lede">' + list.length + ' companies stand in the house.</p>';
+  body += '<div class="grid">' + list.map(c =>
+    '<div class="tile"><a href="/company/' + c.slug + '"><img src="' + esc(c.films[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
+    '<a class="t" href="/company/' + c.slug + '">' + esc(c.name) + '</a>' +
+    '<div class="meta"><span>' + c.films.length + ' film' + (c.films.length === 1 ? '' : 's') + '</span></div></div></div>'
+  ).join('') + '</div>';
+  return layout(req, 'Companies', body + MEMBER_JS);
+}
+
+/* A company's own page (build 2026.11.30.33) — the collection
+   page's pattern: its name, its true count, its films in the
+   house's own order, the same chrome and cards. */
+function companyPage(req, slug) {
+  const c = companyDef(slug);
+  if (!c) return null;
+  const m = member(req);
+  const vids = visibleLive(m).filter(v => (c.films || []).includes(v.id));
+  let body = '<h1>' + esc(c.name) + '</h1>' +
+    '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' from ' + esc(c.name) + ' in this collection.</p>' +
+    '<p class="small">Every film here carries the ' + esc(c.name) + ' name on its own record \u2014 the brand at the head of its title, or as its closing credit, exactly as its source filed it. Each film keeps its shelves, its series and its performer collection too; this is one more way through the house, not a move. Every film was found by the Scout, deep-scanned through six gates, and approved by the keeper.</p>';
+  if (!vids.length) {
+    body += '<div class="card">Nothing from this company is showing for you right now.</div>';
+  } else {
+    body += '<div class="grid" style="margin-top:18px">' + vids.map(v => tile(v, m)).join('') + '</div>';
+  }
+  return layout(req, c.name + ' \u2014 Company Collection', body + MEMBER_JS);
+}
+
 function watchPage(req, id) {
   const v = S().videos[id];
   if (!v || v.status !== 'live') return null;
@@ -1408,6 +1468,7 @@ function watchPage(req, id) {
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
     (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (typeof v.installment === 'number' ? placeText(v, seriesDef(v.series)) + ' of ' : '') + esc(seriesDef(v.series).name) + '</a></div>' : '') +
+    (companiesOf(v).length ? '<div class="row" style="margin-top:10px"><span class="small">Company:</span>' + companiesOf(v).map(c => '<a class="btn small" href="/company/' + c.slug + '">' + esc(c.name) + '</a>').join('') + '</div>' : '') +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -2109,6 +2170,11 @@ const server = http.createServer(async (req, res) => {
     if ((m = path.match(/^\/collection\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = collectionPage(req, m[1]);
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such collection</h1>'));
+    }
+    if (path === '/companies' && req.method === 'GET') return send(200, companiesPage(req));
+    if ((m = path.match(/^\/company\/([a-z0-9-]+)$/)) && req.method === 'GET') {
+      const p = companyPage(req, m[1]);
+      return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such company</h1>'));
     }
     if ((m = path.match(/^\/watch\/([a-z0-9]+)$/)) && req.method === 'GET') {
       const p = watchPage(req, m[1]);

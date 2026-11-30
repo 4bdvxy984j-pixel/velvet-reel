@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.32', seed.BUILD === '2026.11.30.32');
+  t('profile8: build is 2026.11.30.33', seed.BUILD === '2026.11.30.33');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1859,9 +1859,9 @@ async function main() {
     r.text.includes('class="card emberdoor"') && r.text.includes('class="card raredoor"') &&
     r.text.indexOf('emberdoor') < r.text.indexOf('raredoor') && r.text.indexOf('raredoor') < r.text.indexOf('Browse the Reel') &&
     r.text.includes('href="/type/rare-finds">Enter Rare Finds</a>') && r.text.includes('290 films whose own hunt records prove them rare'));
-  t('fix28: the browse hub carries the Rare Finds door, first of the five',
+  t('fix28: the browse hub carries the Rare Finds door, first of the five (build .33 has since added the Companies door — six doors now; the fix33 block carries it)',
     r.text.includes('<span class="dn">Rare Finds</span>') && r.text.includes('290 rare films, rarest first') &&
-    r.text.indexOf('<span class="dn">Rare Finds</span>') < r.text.indexOf('<span class="dn">Models</span>') && r.text.includes('Five doors into the house'));
+    r.text.indexOf('<span class="dn">Rare Finds</span>') < r.text.indexOf('<span class="dn">Models</span>') && r.text.includes('Six doors into the house'));
   t('fix28: the family tree carries Rare Finds as a root row of its own — no longer a child of Foot Fetish',
     /<a class="[^"]*treerow root[^"]*" href="\/type\/rare-finds">/.test(r.text) &&
     !/<a class="[^"]*treerow d1[^"]*" href="\/type\/rare-finds">/.test(r.text));
@@ -2223,6 +2223,103 @@ async function main() {
   r = await req(tE, 'POST', '/unhide/v08ddf14d83cc45', null, { Accept: 'application/json' });
   t('fix32: un-hide restores the volume to its place',
     JSON.parse(r.text).hidden === false && !recE.hidden.includes('v08ddf14d83cc45'));
+
+  /* fix33 (build 2026.11.30.33): COLLECTIONS BY COMPANY —
+     Steven's order, standing on a Twistys film playing in the
+     house: "have collection by the company also nice." The
+     audit read every live record for the company its own
+     evidence vouches for (the brand leading the film's title
+     as its attribution, the brand after a bare resolution
+     tag, the brand as the title's trailing credit, and
+     BLACKED's name in its standing series); nineteen
+     companies stand at the floor of five, and the filings
+     ride in seed.COMPANIES as film-id lists. This block
+     RE-DERIVES every filing from the catalog's own records
+     by the audit's rules — the filed lists must equal the
+     derived sets exactly, so no filing can drift from its
+     evidence — and walks the new doors: the hub's Companies
+     door, the index, the pages, the watch page's company
+     line, and the .30 taste rule on a company page. */
+  const F33_RULES = {
+    'bangbros': [/^bangbros\b/i],
+    'blacked': [/^blacked(?:raw)?\b/i],
+    'brazzers': [/^brazzers\b/i, /[-–—]\s*brazzers\s*$/i],
+    'tushy': [/^tushy\b/i, /^tushy_/i],
+    'vixen': [/^vixen\b/i],
+    'fake-taxi': [/^fake\s?taxi\b/i],
+    'public-agent': [/^publicagent\b/i],
+    'property-sex': [/^propertysex\b/i],
+    'pure-mature': [/^puremature\b/i, /^hd\s*[-–—]\s*puremature\b/i],
+    'reality-kings': [/^reality\s?kings\b/i],
+    'adult-time': [/^adult time\b/i],
+    'footsie-babes': [/^footsie\s?babes\b/i],
+    'massage-rooms': [/^massage rooms\b/i],
+    'letsdoeit': [/[-–—]\s*letsdoeit\s*$/i],
+    'girlsway': [/^girlsway\b/i],
+    '21-sextury': [/^21\s?sextury\b/i],
+    'moms-bang-teens': [/^moms\s?bang\s?teens\b/i],
+    'twistys': [/^twistys\b/i],
+    'whiteboxxx': [/^whiteboxxx\b/i]
+  };
+  const F33_COUNTS = { 'blacked': 31, 'fake-taxi': 31, 'public-agent': 29, 'bangbros': 20, 'massage-rooms': 19, 'brazzers': 17, 'tushy': 14, 'footsie-babes': 12, 'pure-mature': 12, 'property-sex': 9, 'vixen': 8, 'reality-kings': 7, 'adult-time': 6, 'girlsway': 6, 'letsdoeit': 6, '21-sextury': 5, 'moms-bang-teens': 5, 'twistys': 5, 'whiteboxxx': 5 };
+  const f33StarHit = (v, name) => { const n = name.toLowerCase().replace(/[^a-z0-9]/g, ''); return (v.stars || []).some(s => s.toLowerCase().replace(/[^a-z0-9]/g, '') === n); };
+  const f33Derived = c => seed.CATALOG.filter(v => v.status === 'live' &&
+    (F33_RULES[c.slug].some(re => re.test(v.title)) || (c.slug === 'blacked' && (v.series || '').startsWith('blacked'))) &&
+    !f33StarHit(v, c.name)).map(v => v.id).sort();
+  t('fix33: nineteen companies stand at the audit\u2019s own counts — 247 filings over 244 distinct films',
+    (seed.COMPANIES || []).length === 19 &&
+    (seed.COMPANIES || []).every(c => c.films.length === F33_COUNTS[c.slug]) &&
+    (seed.COMPANIES || []).reduce((n, c) => n + c.films.length, 0) === 247 &&
+    new Set((seed.COMPANIES || []).flatMap(c => c.films)).size === 244);
+  t('fix33: every filing re-derives from the film\u2019s own record by the audit\u2019s rules — the filed lists equal the derived sets exactly, and every filed id is a live catalog film',
+    (seed.COMPANIES || []).every(c => JSON.stringify([...c.films].sort()) === JSON.stringify(f33Derived(c))) &&
+    (seed.COMPANIES || []).every(c => c.films.every(id => { const v = seed.CATALOG.find(x => x.id === id); return v && v.status === 'live'; })));
+  t('fix33: the filing moved no totals — the pinned catalog stands at 1,976 live / 0 deck and the series count stands at 40',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    seed.CATALOG.filter(v => v.status !== 'live').length === 0 &&
+    (seed.SERIES || []).length === 40);
+  t('fix33: the near-miss companies stay unfiled — Cum4K, Fake Agent and Passion HD at four films, Mofos, PornstarPlatinum and WowGirls at three; the floor is the floor',
+    !['cum4k', 'fake-agent', 'passion-hd', 'mofos', 'pornstar-platinum', 'wow-girls'].some(s => (seed.COMPANIES || []).find(c => c.slug === s)));
+  r = await req(anon, 'GET', '/');
+  t('fix33: the browse hub carries the Companies door — six doors now, with the true company count',
+    r.status === 200 && r.text.includes('href="/companies"') && r.text.includes('19 companies, by studio and brand') && r.text.includes('Six doors into the house'));
+  r = await req(anon, 'GET', '/companies');
+  t('fix33: the companies index stands — nineteen companies, each carded with its count, Twistys and BLACKED among them',
+    r.status === 200 && r.text.includes('19 companies stand in the house') &&
+    r.text.includes('href="/company/twistys"') && r.text.includes('href="/company/blacked"') &&
+    r.text.includes('href="/company/fake-taxi"') && r.text.includes('31 films'));
+  r = await req(anon, 'GET', '/company/twistys');
+  t('fix33: the Twistys page renders its five films — the keeper\u2019s screenshot film, Abella Danger and Whitney Wright, standing among them',
+    r.status === 200 && r.text.includes('5 approved films from Twistys in this collection') &&
+    ['v525ba996f44bca', 'v127ea75c3aa0be', 'v00dae534613823', 'v2d7929c958187b', 'veda8570f03983f'].every(id => r.text.includes('href="/watch/' + id + '"')));
+  r = await req(anon, 'GET', '/company/blacked');
+  t('fix33: the BLACKED page renders the house\u2019s largest company collection — 31 films, the three Obsession series\u2019 eight among them',
+    r.status === 200 && r.text.includes('31 approved films from BLACKED in this collection') &&
+    seed.CATALOG.filter(v => (v.series || '').startsWith('blacked')).every(v => r.text.includes('href="/watch/' + v.id + '"')));
+  r = await req(anon, 'GET', '/watch/v525ba996f44bca');
+  t('fix33: the screenshot film\u2019s watch page carries its company line — a quiet Company row naming Twistys under the source line\u2019s company',
+    r.status === 200 && r.text.includes('<span class="small">Company:</span>') && r.text.includes('href="/company/twistys"') && r.text.includes('>Twistys</a>'));
+  const f33Dual = (seed.COMPANIES.find(c => c.slug === 'whiteboxxx') || { films: [] }).films
+    .find(id => (seed.COMPANIES.find(c => c.slug === 'letsdoeit') || { films: [] }).films.includes(id));
+  r = await req(anon, 'GET', '/watch/' + f33Dual);
+  t('fix33: a film whose record carries two companies stands in both — the Whiteboxxx print with LetsDoeIt\u2019s closing credit names both on its watch page',
+    !!f33Dual && r.status === 200 && r.text.includes('href="/company/whiteboxxx"') && r.text.includes('href="/company/letsdoeit"'));
+  r = await req(anon, 'GET', '/company/no-such-company');
+  t('fix33: an unknown company gets the house\u2019s honest 404', r.status === 404 && r.text.includes('No such company'));
+  const tF = jar(); await req(tF, 'POST', '/age/enter');
+  await req(tF, 'POST', '/join', { name: 'Company F', email: 'companyf@example.com', password: 'companypass1' });
+  r = await req(tF, 'POST', '/downvote/v525ba996f44bca', null, { Accept: 'application/json' });
+  t('fix33: the taste system takes a company film like any other film — a downvote on the Twistys film answers hidden',
+    JSON.parse(r.text).hidden === true);
+  r = await req(tF, 'GET', '/company/twistys');
+  t('fix33: for that member the dismissed film is gone from the company page, while a guest still sees the collection whole',
+    !r.text.includes('href="/watch/v525ba996f44bca"'));
+  r = await req(anon, 'GET', '/company/twistys');
+  t('fix33: the guest\u2019s Twistys page still stands whole at five', r.text.includes('href="/watch/v525ba996f44bca"'));
+  r = await req(tF, 'POST', '/unhide/v525ba996f44bca', null, { Accept: 'application/json' });
+  const f33Unhidden = JSON.parse(r.text).hidden === false;
+  r = await req(tF, 'GET', '/company/twistys');
+  t('fix33: un-hide restores the film to the company page', f33Unhidden && r.text.includes('href="/watch/v525ba996f44bca"'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

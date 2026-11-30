@@ -195,7 +195,42 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
-const BUILD = '2026.11.30.32';
+/* BUILD .33 (2026-11-30) — COLLECTIONS BY COMPANY. The keeper,
+   standing on a Twistys film playing in the house, ordered:
+   "have collection by the company also nice." So the house
+   gains COMPANY collections beside its performer collections
+   and series — pure organization of records already home; no
+   film is hunted, gated or added, and the catalog does not
+   move: 1,976 live / 0 deck, 40 series. The audit (beside this
+   house's design files, company-audit-33/) read every live
+   record for the company its OWN evidence vouches for: the
+   brand leading the film's own title as its attribution
+   ("BRAND - Title", "BRAND Title", case variants merged), the
+   brand leading after a bare resolution tag, the brand as the
+   title's trailing credit, and — for BLACKED — the brand
+   carried in the names of its three standing series, whose
+   eight films all lead with it in their titles besides.
+   Nineteen companies stand at the floor of five films or
+   more: 247 filings over 244 distinct films (three Whiteboxxx
+   prints carry LetsDoeIt's trailing credit too, and stand in
+   both collections — a film files under a company IN ADDITION
+   to everything it already carries; nothing is re-filed away
+   from its shelves, series or performer collection). Named
+   and NOT filed, at three or four films: Cum4K (4), Fake
+   Agent (4), Passion HD (4), Mofos (3), PornstarPlatinum (3),
+   WowGirls (3) — the floor is the floor, and a future find
+   that lifts one over it earns its page then. Never assigned:
+   a prefix that is a star credited on the same record (that
+   is the performer's own upload prefix, not a company); a
+   name that already stands as a series (Bratty Sis,
+   MomsTeachSex, My Family Pies — the show's own name, not
+   double-hatted, and the parent company behind them stands
+   on zero records and is not invented); descriptive words
+   and tags (StrapOn, a house type word; the [PB] release tag,
+   under which the records carry different studio codes per
+   film). Twistys stands at exactly five — the keeper's own
+   screenshot film among them. */
+const BUILD = '2026.11.30.33';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -875,6 +910,109 @@ const SERIES = [
   { slug: 'trailer-park-taboo', name: 'Trailer Park Taboo', kind: 'movies', gaps: [] }
 ];
 
+
+/* Companies (build 2026.11.30.33, Steven’s order: "have
+   collection by the company also nice"). A company stands
+   here where five or more live films carry its name on their
+   own records — the brand leading the film’s title as its
+   attribution, the brand as the title’s trailing credit, or
+   (BLACKED) the brand in the names of its standing series.
+   Membership is the film-id list below, derived from the
+   records by the audit’s own rules and re-derived by the
+   proof suite on every run, so a filing can never drift from
+   its evidence. A film files under a company IN ADDITION to
+   its shelves, series and performer collection — nothing is
+   moved. The audit, its rules and its near-miss roll stand in
+   company-audit-33/ beside this house’s design files. */
+const COMPANIES = [
+  { slug: 'blacked', name: 'BLACKED', films: [
+    've80d2757ab67fc', 'v1b207a9848b9c5', 'v748c76da99b7a0', 'v391f6bda743c4b', 'va6bd2c3006b006', 'v26d1a77dd8d974',
+    'v787c7649fcc6d8', 'v8eb678ce83cd0d', 'v9997552af5425b', 'v70c3574333988a', 've1a8758c77b26e', 'vce33d0f8154dc2',
+    'vb89d452ea934c0', 'vc6a5e83608950a', 'v20ea19918301f0', 'v23731eeceed157', 'vb8a6c416818289', 'v2bb9e1b16b9fde',
+    'vb283ce8d2201ea', 'va5b5a127346b58', 'vf7293207637f00', 'vc90962bc5f2528', 'vcb75840a18b7b5', 'v140021006f04ca',
+    'v2f6bfb4cb495e8', 'v6a58bd48582b4f', 'v234587dbf1ea85', 've7648bb83426a6', 'vf50e9b3b3722b4', 'vdf9dcdb8477af8',
+    'v2ea4ccd3e0ade6'
+  ] },
+  { slug: 'fake-taxi', name: 'Fake Taxi', films: [
+    'v45f16844d43335', 'v2b35306870529c', 'vb7921ce2955600', 'v493944ab9d5b41', 'v20b78dfac6e438', 'v5209ea1322ca16',
+    'v8301a47d3256f3', 'v08445feca8e621', 'v0bd50ab3410a92', 'vd5e1e483249fec', 've872cfe4f7f63a', 'vf28d82ef35f93e',
+    'v2f668d5572cdae', 'v1f5f958d7a0a9f', 'va5d865b84be0d1', 'v5388f30aa3069d', 'v4944f90ba27b53', 'vdbea069dc6b95c',
+    'va204fae5aa5f6e', 'v74bf106bac8e20', 'vb5184c8097a4ec', 've06cbdcd4e7bbf', 'va14f5c0abb4376', 'v14e94888fc8bf9',
+    'v55cb09b21688e6', 'vfcc4ea09b0b158', 'v199926ebf287e3', 'vaa63b0ec021ae8', 'vc5596660bc20d7', 'v5b828e54868ca9',
+    'v184c152ec22906'
+  ] },
+  { slug: 'public-agent', name: 'PublicAgent', films: [
+    'va9a4f9ebf18c9c', 'v0c0e64ff00b830', 'v915de56e1ba721', 'v206d75eb1916cc', 'v50b3492d0ff0a6', 'v65c6c983286ae2',
+    'v39525c139f8cbb', 'v17b754aba31841', 'vce15c7102cc89b', 'v55b80f746af54f', 'vfa9309918fc814', 'v572bcceabdcd33',
+    'v22b96b37a3e9a8', 'vc89089d28639f2', 'v348515c8a51c03', 'vcb074984cb8d65', 'v8e21c3942d31de', 'v69853830d4fe6b',
+    'vc63f0c953d2cc4', 've2cb7766d6920b', 'v689af8f32f907f', 've072e9ec3e6f75', 'vc7dee65332309c', 'vf47e1e26dfbb47',
+    'vfbdbd5f10cba74', 'v24856b6f7762cc', 'vab5aedd00763ed', 'v5e50336d709866', 'vd082b7fae1c6e8'
+  ] },
+  { slug: 'bangbros', name: 'BangBros', films: [
+    'v1cf38f9ee50ee3', 'v187c6edac6027c', 'v116bcbd52405e4', 'vbd57a4519534a1', 'v6a9c5f496da7c9', 'v7c85fe638a1bc7',
+    'v702df65521af3f', 'v02ddd813b64768', 've5803186f8ee33', 'v41bd3b4c73fdee', 'v41b27185b942c2', 'vea3d576e5cac3b',
+    'vb64cf9bc74b909', 'v5150cd034b0985', 'v7b378c5ae969e1', 'v2d2448a0b8c9e1', 'v11737a2d0651ee', 'v68216782934b9d',
+    'v78d78c0cf16cd7', 'v9caf9a5fc50b01'
+  ] },
+  { slug: 'massage-rooms', name: 'Massage Rooms', films: [
+    'vf43a59a35fe662', 'v4e0477385d5744', 'v12283e4e66e055', 'v4d35ebff349ae0', 'vfdb4142f8e5998', 'vcdb8d13375ec9a',
+    'vd785360edeb5ea', 'v72b4a94c383a66', 'v065ebc3ea0d185', 'v513a7a0fe42b0d', 'v803e0f51f8ab91', 'v59889f7109a4e1',
+    'v702b95cf294f3d', 'v763ad0c28c1041', 'v94736fd77eafdf', 'v3865f107c11ac7', 'v2fbfc848e7edf8', 'v6de6a93d3c6236',
+    'v48d12002a55654'
+  ] },
+  { slug: 'brazzers', name: 'Brazzers', films: [
+    'vbde19fe3a0e46c', 'v3eb3d0e33cfab9', 'v8f5fa4dae1dc8d', 'v7b597b8f550d32', 've032aafcca4b32', 'v127e5cd4f62d47',
+    'v492884d617f6ca', 'v153af9af140eee', 'v6f6f5e064c989d', 'v1a1dc7050551e4', 'v9e18cfc849ff50', 'v4d6f0b4dbe2535',
+    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d'
+  ] },
+  { slug: 'tushy', name: 'TUSHY', films: [
+    'v1d6c5ea64543d8', 'vdec952db7f7ed3', 'vc9146f8eb1012f', 'v6f736977772919', 'v1a2194d7cf73ba', 'v43c0e8bad6c50c',
+    'v7952a017333469', 'v6ad477dd966be0', 'vc3d834ab9be88f', 'v083234f7180cf1', 'v107f9c190ab32f', 'vae1a696f89aad8',
+    'v017186032c625f', 'v308739c5a74c5c'
+  ] },
+  { slug: 'footsie-babes', name: 'Footsie Babes', films: [
+    'v6488c4309af288', 'v03e551b6d1c342', 'v9753c41d9b35c4', 'v82a5ac1146e981', 'v6f5203739200b9', 'v333c104171beb0',
+    'v965ef254d81fae', 'v838bb42fe807e9', 'vc8357d979f1b58', 'vb22d9e34993bec', 'v2d6230216864cc', 'v5d3c5e868bab65'
+  ] },
+  { slug: 'pure-mature', name: 'PureMature', films: [
+    'v1d43bdfea65c80', 'vd5097ed1adb4d8', 'v3f34e298273a21', 'v08aa958b7c4d1e', 'vf5fa7d63ee3659', 'v2f98752aa2563a',
+    'v5aa07189b10f03', 'v37245467f578f4', 'vf3a0ae65339540', 'v9d41aaebad717f', 'v2b420f776b0efc', 'v8e23479195cdf5'
+  ] },
+  { slug: 'property-sex', name: 'PropertySex', films: [
+    'v60483321957e8f', 'v6b991134dfb579', 'vb3d6571d0e7e2e', 'v6238dd0c708d0b', 'v4ca72bfc542f31', 'vdc8a1431cf5539',
+    'v44de02fcc84bf4', 'v5df6d522ea4010', 'v904fa666abc197'
+  ] },
+  { slug: 'vixen', name: 'VIXEN', films: [
+    'vb83903ed7c452b', 'v2288931fc24e08', 'v0eded736342845', 'v0f89a2fa1ec3e7', 'vb1d80c6903273c', 'v5f9dad81f1e5eb',
+    'v19e3bf52902c29', 'v3868d4bd0d2b5f'
+  ] },
+  { slug: 'reality-kings', name: 'Reality Kings', films: [
+    'ved64eb38931a01', 'v4f6249810139a5', 've42a2fc00dfcf1', 'v7c8f66a820ee87', 'vac91d6177c50a2', 'v696e285e84c63c',
+    'v4ebce9ee51914d'
+  ] },
+  { slug: 'adult-time', name: 'Adult Time', films: [
+    'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6'
+  ] },
+  { slug: 'girlsway', name: 'Girlsway', films: [
+    'v089a89d1bad663', 'v12621b0e6dfaf7', 'v9aa1403b6fa624', 'v42948bd32ed478', 'vb9500347e49355', 'v78ec1116de3636'
+  ] },
+  { slug: 'letsdoeit', name: 'LetsDoeIt', films: [
+    'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318'
+  ] },
+  { slug: '21-sextury', name: '21 Sextury', films: [
+    'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993'
+  ] },
+  { slug: 'moms-bang-teens', name: 'Moms Bang Teens', films: [
+    'v304ad27e1fceb2', 'vff7aed17d32ec0', 'v35525d546dd527', 'v5b98e2180fe094', 'vee73ab26c00f5b'
+  ] },
+  { slug: 'twistys', name: 'Twistys', films: [
+    'v525ba996f44bca', 'v127ea75c3aa0be', 'v00dae534613823', 'v2d7929c958187b', 'veda8570f03983f'
+  ] },
+  { slug: 'whiteboxxx', name: 'Whiteboxxx', films: [
+    'vbd399df814a694', 'v8444283a75b4af', 'vf1011fc8c213d1', 'v962477267745bf', 'vd76438f0049868'
+  ] }
+];
+
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or
    Wikipedia states them; the evidence file with the exact source
    URL per model is hunt-12/model-facts.json. A model absent here
@@ -941,4 +1079,4 @@ try {
   }
 } catch (e) { MEMBERS = []; }
 
-module.exports = { BUILD, SETTINGS, ROSTER, RARE_ORDER, PERFORMER_HUNTS, SERIES, MODEL_FACTS, CATALOG, MEMBERS };
+module.exports = { BUILD, SETTINGS, ROSTER, RARE_ORDER, PERFORMER_HUNTS, SERIES, COMPANIES, MODEL_FACTS, CATALOG, MEMBERS };
