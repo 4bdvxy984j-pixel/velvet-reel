@@ -6,7 +6,30 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.14';
+const BUILD = '2026.11.29.15';
+
+/* Build 2026.11.29.15 — APPROVE ALL + FULLSCREEN ROTATION
+   (Steven's orders of 2026-11-29): "Approve ALL of them, flags
+   and all" and "Make sure that the full screen can rotate."
+   Every one of the 449 verified finds waiting in the deck now
+   stands LIVE — 1,981 live / 0 in the deck — filed exactly as
+   their own records file them: under their own types and their
+   performer collections, the 91 the .12 hunt left unfiled
+   shelved under their records' own types (nothing filed on a
+   guess, no type invented, no parent invented). Duplicate
+   titles stay distinct records — five titles, eleven records,
+   each its own film. Taboo III shelves on the keeper's
+   judgment: its record still names no cast and no cast was
+   invented for it. The Pirates II 5-minute excerpt and the
+   alternate Pirates (2005) print shelve as their records
+   stand, keeperNotes intact. And the watch page's fullscreen
+   now fills the screen it is given: :fullscreen rules drop
+   the 16/9 aspect-ratio trap (in a landscape phone screen the
+   old rule derived a frame taller than the screen and the
+   wrapper cropped it), and the Fullscreen button asks the
+   device for landscape once fullscreen lands — best-effort,
+   refused silently where the browser says no. What the
+   source players do inside their own frames stays theirs. */
 
 /* Build 2026.11.29.14 — THE MEMBER SIDEBAR (Steven's order of
    2026-11-29): "Make it have the side bar that opens and closes

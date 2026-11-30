@@ -439,6 +439,10 @@ td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertic
 th{color:var(--mut);font-family:Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
 .playerwrap{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .playerwrap iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.playerwrap:fullscreen{border-radius:0;border:0}
+.playerwrap:-webkit-full-screen{border-radius:0;border:0}
+.playerwrap:fullscreen iframe,.playerwrap:-webkit-full-screen iframe{width:100%;height:100%;aspect-ratio:auto}
+iframe:fullscreen,iframe:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto}
 footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 10px;color:var(--mut);font-size:13.5px}
 .gate{max-width:560px;margin:9vh auto;text-align:center;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--brass);border-radius:20px;padding:44px 34px}
 .gate h1{font-size:34px;margin-top:0}
@@ -884,7 +888,7 @@ function watchPage(req, id) {
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
-    'document.getElementById("fsBtn").addEventListener("click",function(){var w=document.getElementById("pw");if(w.requestFullscreen)w.requestFullscreen();});' +
+    'document.getElementById("fsBtn").addEventListener("click",function(){var w=document.getElementById("pw");var lock=function(){try{if(screen.orientation&&screen.orientation.lock){var q=screen.orientation.lock("landscape");if(q&&q.catch)q.catch(function(){});}}catch(e){}};if(w.requestFullscreen){var p=w.requestFullscreen();if(p&&p.then)p.then(lock).catch(function(){});else lock();}else if(w.webkitRequestFullscreen)w.webkitRequestFullscreen();});' +
     'document.getElementById("pipBtn").addEventListener("click",async function(){try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return;}var f=document.getElementById("player");if(f.requestPictureInPicture){await f.requestPictureInPicture();}else if(window.documentPictureInPicture){var win=await documentPictureInPicture.requestWindow({width:640,height:360});win.document.body.style.margin="0";win.document.body.append(f);}else{alert("Pop-out is not supported in this browser.");}}catch(e){alert("Pop-out was refused by the player.");}});' +
     'document.getElementById("shareBtn").addEventListener("click",async function(){var url=location.href;if(navigator.share){try{await navigator.share({title:document.title,url:url});}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Link copied — send it anywhere, including AirDrop from your share sheet.");}});' +
     '</script>';

@@ -76,9 +76,9 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1532 live / 449 deck (1310/214 at .11 + the .12 model-and-series hunt batch: 457 records — 221 model films shelved, 232 staged, Emmanuelle shelved as a classic, the Pirates prints staged)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1532 &&
-    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 449);
+  t('catalog counts: 1981 live / 0 deck (1532/449 at .14 + the keeper\'s approve-all ruling at .15: every one of the 449 deck finds shelved, flags and all)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1981 &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* old classics catalog, asserted at boot before any deck action
      moves records (build 2026.11.29.4) */
@@ -87,7 +87,7 @@ async function main() {
   t('classics: four sub-shelves ride under it',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => store.state.roster.some(x => x.slug === s && x.parent === 'old-classics')));
   const classicsBoot = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics'));
-  t('classics: 68 stand live (the 67 of build .11 + Emmanuelle (1974), found by the .12 series hunt and shelved as installment 1)', classicsBoot.length === 68);
+  t('classics: 109 stand live (the 68 of build .14 + 41 classics the keeper approved out of the deck at .15, Taboo III among them)', classicsBoot.length === 109);
   t('classics: every shelved classic is a full feature (>= 30 min)', classicsBoot.every(v => v.durationSec >= 1800));
   t('classics: every sub-shelf carries live films',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => classicsBoot.some(v => v.types.includes(s))));
@@ -104,19 +104,56 @@ async function main() {
     classicsBoot.some(v => /^taboo 2 \[1982\]$/i.test(v.title.trim())));
   t('taboo: exactly one print of Taboo (1980) — the duplicate upload was dropped',
     classicsBoot.filter(v => /^taboo/i.test(v.title) && (v.year === 1980)).length === 1);
-  t('taboo: the Taboo III print waits in the deck — its record names no cast, so the mid-80s cast check could not run',
-    Object.values(store.state.videos).some(v => v.status === 'deck' && /^taboo 3/i.test(v.title) && typeof v.keeperNote === 'string' && v.keeperNote.includes('cast check')));
+  t('taboo: Taboo III stands LIVE — shelved at build .15 on the keeper\'s approve-all judgment; its record still names no cast (the cast check could not run), and no cast stands invented for it',
+    Object.values(store.state.videos).some(v => v.status === 'live' && /^taboo 3/i.test(v.title) && typeof v.keeperNote === 'string' && v.keeperNote.includes('cast check') && !(v.stars || []).length));
   t('taboo: AGE FENCE — no live classic credits Traci Lords, anywhere, ever',
     !Object.values(store.state.videos).filter(v => v.status === 'live').some(v => /traci\s*lords/i.test(v.title) || (v.stars || []).some(s => /traci\s*lords/i.test(s))));
   t('taboo: Kay Parker features stand live, credited to her from their own records',
     classicsBoot.filter(v => (v.stars || []).includes('Kay Parker')).length === 17);
+
+  /* build 2026.11.29.15 — APPROVE ALL + FULLSCREEN ROTATION,
+     asserted at boot before any deck action moves records. The
+     keeper's ruling ("Approve ALL of them, flags and all")
+     shelved every deck find; the deck stands empty and the deck
+     page says so. The watch page's fullscreen fills the screen
+     it is given. */
+  const bootLive15 = Object.values(store.state.videos).filter(v => v.status === 'live');
+  t('fix15: duplicate titles shelved as DISTINCT records — same title, separate films, never merged (five titles, eleven records)',
+    Object.entries({ 'Gianna Dior': 3, 'Blake Blossom': 4, 'Lana Rhoades': 2, 'Adriana Chechik': 2 }).every(([title, n]) => {
+      const vs = bootLive15.filter(v => v.title === title);
+      return vs.length === n && new Set(vs.map(v => v.id)).size === n;
+    }) && (() => { const rk = bootLive15.filter(v => v.title === 'ᛖ𐌆𐌀 ᛖ𐌀𐌋𐌊𐌏ꓦ𐌀'); return rk.length === 2 && new Set(rk.map(v => v.id)).size === 2; })());
+  t('fix15: Peter North\'s six staged films shelved beside the two already live — 8 live under his collection',
+    bootLive15.filter(v => v.collection === 'peter-north').length === 8);
+  t('fix15: the Pirates prints shelve as their records stand — both Part 1 prints plus the 5-minute Part 2 excerpt, every keeperNote intact',
+    (() => { const ps = Object.values(store.state.videos).filter(x => x.series === 'pirates');
+      return ps.length === 3 && ps.every(x => x.status === 'live' && typeof x.keeperNote === 'string') &&
+        ps.filter(x => x.installment === 1).length === 2 &&
+        ps.some(x => x.installment === 2 && x.durationSec < 360 && x.keeperNote.includes('excerpt')); })());
+  const own15 = jar();
+  await req(own15, 'POST', '/age/enter');
+  r = await req(own15, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
+  r = await req(own15, 'GET', '/deck');
+  t('fix15: the deck page renders honestly with an empty deck — 1,981 live, 0 waiting, no band sections, no approve-all buttons',
+    r.text.includes('<b>1981</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
+    !r.text.includes('Approve all') && !r.text.includes('(0)</h3>'));
+  const fsFilm = bootLive15.find(v => v.series === 'taboo' && v.installment === 1);
+  r = await req(anon, 'GET', '/watch/' + fsFilm.id);
+  t('fix15: the watch embed carries allowfullscreen and an allow list that permits fullscreen',
+    r.text.includes('allowfullscreen') && r.text.includes('allow="autoplay; fullscreen; picture-in-picture; encrypted-media"'));
+  t('fix15: fullscreen fills the screen it is given — wrapper and embed drop the aspect-ratio trap in :fullscreen, square corners on the wrapper',
+    r.text.includes('.playerwrap:fullscreen iframe') && r.text.includes('iframe:fullscreen,iframe:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto}') &&
+    r.text.includes('.playerwrap:fullscreen{border-radius:0;border:0}'));
+  t('fix15: the Fullscreen button asks the device for landscape once fullscreen lands — and nothing on the page locks orientation or fights the player',
+    r.text.includes('screen.orientation.lock("landscape")') && r.text.includes('webkitRequestFullscreen') &&
+    !/@media[^{]*orientation/.test(r.text) && r.text.includes('content="width=device-width, initial-scale=1"'));
 
 
   /* organization pass (build 2026.11.29.6): every live film filed
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 508, 'amateur-couples': 95, 'amateur-creampie': 102, 'amateur-pov': 163, 'amateur-solo': 64, 'amateur-threesome': 53, 'classic-stars': 52, 'classics-80s': 41, 'couples': 364, 'couples-homemade': 95, 'couples-massage': 59, 'couples-pov': 154, 'couples-threesome': 26, 'creampie': 269, 'creampie-couples': 97, 'creampie-pov': 86, 'feet-and-men': 117, 'feet-in-heels': 30, 'foot-fetish': 276, 'foot-worship': 145, 'full-features': 68, 'golden-age-70s': 21, 'happy-ending-massage': 75, 'lesbian': 349, 'lesbian-kissing': 76, 'lesbian-massage': 48, 'lesbian-oral': 157, 'lesbian-strapon': 29, 'lesbian-threesome': 50, 'massage': 159, 'massage-pov': 28, 'milf': 545, 'milf-and-women': 103, 'milf-creampie': 87, 'milf-pov': 159, 'milf-solo': 29, 'new-people': 9, 'oiled-massage': 38, 'old-classics': 68, 'pov': 432, 'pov-blowjob': 290, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 159, 'rare-finds': 5, 'solo': 142, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'threesomes': 286, 'threesomes-creampie': 43, 'threesomes-ffm': 28, 'threesomes-mmf': 21, 'threesomes-pov': 60, 'trans': 81, 'trans-couples': 5, 'trans-creampie': 15, 'trans-on-men': 18, 'trans-on-women': 34, 'trans-solo': 37 };
+  const ORG_COUNTS = { 'amateur': 565, 'amateur-couples': 96, 'amateur-creampie': 102, 'amateur-pov': 166, 'amateur-solo': 64, 'amateur-threesome': 57, 'classic-stars': 69, 'classics-80s': 63, 'couples': 441, 'couples-homemade': 96, 'couples-massage': 59, 'couples-pov': 156, 'couples-threesome': 26, 'creampie': 281, 'creampie-couples': 97, 'creampie-pov': 86, 'feet-and-men': 117, 'feet-in-heels': 30, 'foot-fetish': 281, 'foot-worship': 146, 'full-features': 109, 'golden-age-70s': 25, 'happy-ending-massage': 78, 'lesbian': 409, 'lesbian-kissing': 78, 'lesbian-massage': 51, 'lesbian-oral': 161, 'lesbian-strapon': 29, 'lesbian-threesome': 54, 'massage': 166, 'massage-pov': 30, 'milf': 644, 'milf-and-women': 111, 'milf-creampie': 89, 'milf-pov': 162, 'milf-solo': 29, 'new-people': 43, 'new-trending': 16, 'oiled-massage': 39, 'old-classics': 109, 'pov': 463, 'pov-blowjob': 300, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 163, 'rare-finds': 5, 'solo': 143, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'threesomes': 325, 'threesomes-creampie': 45, 'threesomes-ffm': 30, 'threesomes-mmf': 21, 'threesomes-pov': 62, 'trans': 85, 'trans-couples': 5, 'trans-creampie': 30, 'trans-on-men': 31, 'trans-on-women': 50, 'trans-solo': 52 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -127,23 +164,23 @@ async function main() {
       v.types.every(s => store.state.roster.some(r => r.slug === s))));
   t('org: a classic cross-shelves by its own record — Debbie Does Dallas also stands on Threesomes',
     (() => { const d = orgLive.find(v => /debbie does dallas/i.test(v.title) && v.types.includes('old-classics')); return !!d && d.types.includes('threesomes'); })());
-  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics at .7, +1 rare find at .9, +19 model-hunt films at .12, each by its own record)',
-    orgLive.filter(v => v.types.includes('milf-and-women')).length === 103);
+  t('org: MILF & Women filled honestly from the records (was empty; +2 Taboo-batch classics at .7, +1 rare find at .9, +19 model-hunt films at .12, +8 the keeper approved out of the deck at .15, each by its own record)',
+    orgLive.filter(v => v.types.includes('milf-and-women')).length === 111);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
-  t('org: only two documented unsettled sub-without-parent filings remain',
+  t('org: the unsettled sub-without-parent filings stand at 44 — the 2 documented at .6 plus 42 shelved from their own records by the keeper\'s approve-all ruling at .15 (filed from the record; no parent invented)',
     orgLive.filter(v => v.types.some(s => { const r = store.state.roster.find(x => x.slug === s); return r && r.parent && !v.types.includes(r.parent); }))
       .map(v => v.title).sort().join('|') ===
-      ['ASMR Lady Demitrescu sucking two Big Cocks', 'Petite Latina Fucked'].sort().join('|'));
+      ["#4 Sexy Bitch","(Full)A trap wearing a sexy black little dress, shamefully climaxing in front of the camera.","A lot of cum 💦","ASMR Lady Demitrescu sucking two Big Cocks","Amy Inserts Bottles","Amy Shows Iceplay","Amy Wants Cock","Apathetic Depression Treatment Emoless Gooner Sissy Bimbo Brandynette","Big FUTA Cock React- Milf Fucks Classmate With Extreme Cumshot","Big ass ebony Shemale.","Big tits and a massive dick meet dirty pussy now","Cock worship | teasing slowly dripping precum and a huge load handsfree","Commercial creampie","Compañero de trabajo no me reconoce en timder y me quiere coger","Cámara pilla a dos universitarias follando parte 2","Double vaginas, playing with toys","Foot and Blowjob for my white hair DollClara with short Trans scene","Futanary anime: intense deepthroat and pounding ass","Gingutierrez Shemale Cock Fantasy","Horny Hot Teen Nadia Noja Gives Jerk Off Instructions","I straddled my little stepbrother's cock and I want him to cum inside","MOMMY'S GIRL - Redhead MILFs Have A Huge Thirst For Juicy Pussies MEGA COMPILATION","Makima with a dick on Power! Two dicks in the pussy! DOUBLE PENETRATION! Cosplay Chainsaw","Makima with his dick punishing Power hard! Chainsaw Man. TS Makima.","Making love with a new girlfriend and ejaculating directly into her vagina.","My STEPMOM my gives a handjob while watching the movie","Onlyfans sneak peek pussy pleasuring ass action","Petite Latina Fucked","Risky play next to my brother's bed! Chastity cage vibrator masturbation in a slutty microskirt and white lace stockings","Roommate loves sucking cock","Slender Babe Trixie Squirts Gives JOI For Attention","Slutty Trans-Femboy cums from getting ass railed by room-mate - prettyboi2000x","Strapon solo self cum. Pornohub","Surprise: sluttyscarlett30 does deepthroat in a theater","Tied up and fucked her tight pussy","Trans femme chick fucks her own feet and cums on her own feet","Trap moaning sluttily as they peel off their socks and masturbate, then cumming all over their feet and smearing the milk around.","Trying a shemale sex doll for the first time in my life!","femboy ladyboy tgirl. intense fingering and sweet cumshot","watching porn with shemale one dick fucking the other i cum right after he cum i cum together again","wichsanleitung an shemale wendy für dich ich zeig dir wie man wichst! sexdoll realistic doll","Русская вебкамщица с наслаждением сосет на камеру, кремпай","كفت فقت طبوني شاعل بغا لحوا 💦","🌈 Real Orgasm Moment – Asian Woman Screaming During Passionate Sex In A Bath Room"].sort().join('|'));
   t('org: collections assigned only where the record names her',
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('286 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('325 approved films'));
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('276 approved films'));
+  t('org: Foot Fetish page prints its organized count', r.text.includes('281 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
-  t('org: Creampie page prints its organized count', r.text.includes('269 approved films'));
+  t('org: Creampie page prints its organized count', r.text.includes('281 approved films'));
 
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
@@ -831,7 +868,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.14', seed.BUILD === '2026.11.29.14');
+  t('profile8: build is 2026.11.29.15', seed.BUILD === '2026.11.29.15');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -905,7 +942,7 @@ async function main() {
   const rosterSlugs = [...new Set([...Object.keys(huntFilms).filter(c => huntFilms[c].length >= 2), ...classicSlugs])];
   t('models12: the roster stands at 66 — 31 hunted collections with 2+ live films + the 35 classic models',
     rosterSlugs.length === 66 && classicSlugs.length === 35 && Object.keys(huntFilms).filter(c => huntFilms[c].length >= 2).length === 31);
-  t('models12: Peter North stands in the roster — the owner\u2019s first-named target, hunted ahead of the rest of the .12 roster (his genesis count, 2 verified live films, is pinned by the catalog totals above; this suite\u2019s own bulk-approve moves deck films, so the live count here is state-derived)',
+  t('models12: Peter North stands in the roster — the owner\u2019s first-named target, hunted ahead of the rest of the .12 roster (8 verified live films at the .15 genesis \u2014 2 shelved at .12 + the 6 the keeper approved out of the deck, pinned in the fix15 boot block; this suite\u2019s own bulk-approve moves deck films, so the live count here is state-derived)',
     seed.PERFORMER_HUNTS[5].collection === 'peter-north' && rosterSlugs.includes('peter-north') && huntFilms['peter-north'].length >= 2);
 
   /* every collection page: exact count, hunted and classic alike */
@@ -999,7 +1036,7 @@ async function main() {
   r = await req(anon, 'GET', '/search?q=Peter+North');
   t('models12: search places the Models group BEFORE Shelves & collections for a model-name query',
     r.text.indexOf('<h2>Models</h2>') >= 0 && r.text.indexOf('<h2>Models</h2>') < r.text.indexOf('Shelves &amp; collections') &&
-    r.text.includes('Peter North') && r.text.includes('<span>2 films</span>'));
+    r.text.includes('Peter North') && r.text.includes('<span>8 films</span>'));
   r = await req(anon, 'GET', '/');
   t('models12: the home Browse by Model section stands with true counts',
     r.text.includes('Browse by Model') && r.text.includes('Lisa Ann') && r.text.includes('<span>32 films</span>'));
@@ -1033,11 +1070,11 @@ async function main() {
     const rr = await req(anon, 'GET', '/series/' + sd.slug);
     if ((rr.status === 200) !== !!seriesLive[sd.slug]) { pirOK = false; break; }
   }
-  t('series12: a series page exists exactly where installments stand live — Pirates\u2019 verified prints wait in the deck (staged at prep, never shelved on a guess), so at genesis it has no page', pirOK);
+  t('series12: a series page exists exactly where installments stand live — Pirates stands live at .15 on the keeper\u2019s approve-all ruling (both Part 1 prints + the Part 2 excerpt, as their records stand), so its page stands with the rest', pirOK);
   r = await req(anon, 'GET', '/series/nope');
   t('series12: an unknown series 404s', r.status === 404);
-  t('series12: the in-house sequences are record-proven — Taboo\u2019s Part 3 stands in the catalog carrying its series place, its shelf status untouched by this build (the keeper\u2019s pending cast judgment from build .7)',
-    Object.values(store.state.videos).some(v => v.series === 'taboo' && v.installment === 3));
+  t('series12: the in-house sequences are record-proven — Taboo\u2019s Part 3 stands in the catalog carrying its series place, shelved live at .15 when the keeper gave his cast judgment (approve all, flags and all)',
+    Object.values(store.state.videos).some(v => v.series === 'taboo' && v.installment === 3 && v.status === 'live'));
 
   /* build 2026.11.29.13 — the Models panel stays on the phone
      screen, and the profile pickers toggle in place. The panel was
