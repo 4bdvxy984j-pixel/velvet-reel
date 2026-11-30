@@ -634,7 +634,7 @@ function layout(req, title, body, opts) {
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     (opts.bare ? '' : memberSidebar(req, m)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
     '</div></body></html>';
 }
@@ -1456,6 +1456,22 @@ function linksPage(req) {
   return layout(req, 'Links', body);
 }
 
+/* ---------- contact page (build 2026.11.29.25) ----------
+   Steven's order of 2026-11-29: "add contact me on the website"
+   in the next update. A plain page, no form — the house has no
+   mail backend, so the keeper's published business email stands
+   here as a mailto, and the copy says honestly what the house is:
+   it hosts nothing, so takedowns and corrections go to the
+   keeper, who answers for the shelves. Footer-linked in layout()
+   beside the partner line. */
+function contactPage(req) {
+  const body = '<h1>Contact</h1>' +
+    '<p class="lede">The Velvet Reel hosts no video — every film plays in its source\u2019s own player. For takedowns, corrections, and questions, write to the keeper:</p>' +
+    '<div class="card"><p style="margin:12px 0;font-size:19px"><a href="mailto:stevenhall18828@gmail.com">stevenhall18828@gmail.com</a></p></div>' +
+    '<p class="small">One inbox, read by the keeper himself. Membership is free — and so is writing.</p>';
+  return layout(req, 'Contact', body);
+}
+
 function authPage(req, mode, err) {
   const isJoin = mode === 'join';
   let body = '<h1>' + (isJoin ? 'Join the Reel — free' : 'Sign in') + '</h1>' +
@@ -1708,6 +1724,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (path === '/search' && req.method === 'GET') return send(200, searchPage(req, url.searchParams.get('q') || ''));
     if (path === '/links' && req.method === 'GET') return send(200, linksPage(req));
+    if (path === '/contact' && req.method === 'GET') return send(200, contactPage(req));
     if (path === '/models' && req.method === 'GET') return send(200, modelsPage(req));
     if ((m = path.match(/^\/model\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = modelPage(req, m[1]);

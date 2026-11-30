@@ -7,7 +7,11 @@
    embed page itself — then measures, scores, and logs every kill.
 
    Six gates, in order: Source → Truth → Quality → Life → Playback → Taste.
-   A candidate that cannot be verified is never guessed through. */
+   A candidate that cannot be verified is never guessed through.
+   The Quality gate carries the TEN-MINUTE LAW (build 2026.11.29.25,
+   the keeper's order): nothing under 600 seconds shelves — the same
+   law that took 675 shorts off the shelves in that build, cut here
+   at intake so no future batch can land one. */
 const crypto = require('crypto');
 
 const API = 'https://api.redtube.com/';
@@ -287,7 +291,7 @@ async function runGates(cand, typeDef, ctx, opts) {
 
   // GATE 3 — QUALITY (measured metadata)
   if (!cand.durationSec) return kill('quality', 'duration unmeasurable');
-  if (cand.durationSec < 120) return kill('quality', 'under 2 minutes — loop/short, not a shelf video');
+  if (cand.durationSec < 600) return kill('quality', 'under 10 minutes — the Ten-Minute Law (build 2026.11.29.25): nothing under ten minutes shelves');
   if (cand.durationSec > 10800) return kill('quality', 'over 3 hours — compilation risk');
 
   // GATE 4 — LIFE (the embed must actually load a player) + resolution measure

@@ -6,7 +6,41 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.24';
+const BUILD = '2026.11.29.25';
+
+/* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
+   PAGE (Steven's orders of 2026-11-29: "add contact me on
+   the website — in the next update, not now," then "delete
+   everything under 10 minutes long and all the videos have
+   to be at least 10 minutes long," confirmed whole: "Ok so
+   do all of that"). THE LAW: every record under 600 seconds
+   is off the shelves — 675 of the 2,380 live films — and the
+   house lands at 1,705 live / 0 deck, its shortest film now
+   exactly ten minutes. The removed records stand listed in
+   removed-under-10min-2026-11-29.json beside this house's
+   design files (id, title, duration, source), and the seeds
+   are git-versioned, so the cut is recoverable from history
+   — a deletion with a paper trail, not a disappearance. The
+   floor is also wired where the house states its gates: the
+   Scout's Quality gate now kills anything under 600 seconds
+   at intake, so no future batch can land a short. The cut
+   was measured before it was taken, and its consequences
+   stand plainly: NO shelf (79 types), NO series (12) and NO
+   collection (31) emptied. Foot Fetish Fantasies goes 4 → 1
+   — its three shorts went; Lesbian Foot Fetish Fantasies
+   (838 seconds) stands alone and the series stands on it.
+   Pirates goes 3 → 2: the 309-second "Pirates 2" excerpt
+   print went, the two full features stand. Danny D's
+   collection goes 18 → 1, so under the house's standing
+   two-films-or-no-profile rule his model page leaves the
+   roster (66 → 65 models) while his surviving film and his
+   collection page stand. THE CONTACT PAGE: /contact stands
+   in the house's design — the keeper's published business
+   email as a mailto, one honest line (the Reel hosts
+   nothing; takedowns, corrections and questions go to the
+   keeper), no form, because the house has no mail backend —
+   footer-linked beside the partner line. The RTA label and
+   the .24 backlinks stand untouched. */
 
 /* Build 2026.11.29.24 — PARTNER BACKLINKS PLACED (Steven's
    ruling of 2026-11-29: "All of everything" — the footer-
