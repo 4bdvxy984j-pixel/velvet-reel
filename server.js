@@ -637,6 +637,8 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .famhead .pill{flex:none}
 .emberdoor{text-align:center;border-color:var(--brass);padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(232,201,135,.26),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
+.raredoor{text-align:center;border-color:#8e2434;padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(214,69,96,.30),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
+.raredoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
 /* the member sidebar (build 2026.11.29.14) — a slide-in drawer
    that carries the member's picks, the house's recommendations
@@ -921,6 +923,20 @@ const EMBER_DOOR = '<div class="card emberdoor">' +
   '<h3>Ember</h3>' +
   '<p class="lede" style="margin:0 auto 16px;max-width:560px">The candlelit dating house — where adults meet, from the same keeper.</p>' +
   '<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a></div>';
+/* Build 2026.11.30.28: the Rare Finds door — the keeper's order
+   that all the rare movies have an easy-to-find place. It stands
+   directly under the Ember door, in the same prominence class
+   (the Ember door keeps its place; this one matches it, in ruby
+   rather than brass), and it names the shelf's true count from
+   the live catalog at render time. */
+function rareDoor() {
+  const n = liveVideos().filter(v => v.types.includes('rare-finds')).length;
+  return '<div class="card raredoor">' +
+    '<div class="small" style="letter-spacing:.16em;color:#e88ca0">THE RAREST IN THE HOUSE</div>' +
+    '<h3>Rare Finds</h3>' +
+    '<p class="lede" style="margin:0 auto 16px;max-width:560px">' + n + ' films whose own hunt records prove them rare — vintage prints, near-vanished titles, the lowest circulations in the house — gathered from every shelf into one place, rarest first.</p>' +
+    '<a class="btn brass" href="/type/rare-finds">Enter Rare Finds</a></div>';
+}
 function browseModelsSection(m) {
   const models = allModels();
   if (!models.length) return '';
@@ -942,12 +958,13 @@ function browseSeriesSection() {
 function browseHubSection() {
   const live = liveVideos();
   const doors = [
+    ['Rare Finds', live.filter(v => v.types.includes('rare-finds')).length + ' rare films, rarest first', '/type/rare-finds'],
     ['Models', allModels().length + ' models, each with a profile', '/models'],
     ['Collections', (S().performerHunts || []).filter(h => h.status === 'active' && live.some(v => v.collection === h.collection)).length + ' performer collections', '/collections'],
     ['Series', allSeries().length + ' series, numbered and by name', '/series'],
     ['Shelves', S().roster.filter(r => r.status === 'active').length + ' shelves in the tree below', '/#shelves']
   ];
-  return '<h2>Browse the Reel</h2><p class="lede">Four doors into the house — by the people, by their collections, by series, or by the shelves and everything filed under them.</p>' +
+  return '<h2>Browse the Reel</h2><p class="lede">Five doors into the house — the rarest films of all in one room, by the people, by their collections, by series, or by the shelves and everything filed under them.</p>' +
     '<div class="doors">' + doors.map(d => '<a class="door" href="' + d[2] + '"><span class="dn">' + d[0] + '</span><span class="dc">' + d[1] + '</span></a>').join('') + '</div>';
 }
 
@@ -990,8 +1007,11 @@ function homePage(req) {
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
   body += EMBER_DOOR;
+  body += rareDoor();
   /* build 2026.11.29.17: the browse hub stands under the Ember
-     door — four doors, then the family tree. The tree replaces
+     door — four doors, then the family tree (build .28: the
+     Rare Finds door stands between the Ember door and the hub,
+     and the hub carries five doors). The tree replaces
      the old per-shelf film rails that scrolled the home page
      shelf after shelf; the rails that remain below are the
      house's living ones (new today, your favorites, new on the
@@ -1029,7 +1049,15 @@ function typePage(req, slug) {
   const r = S().roster.find(x => x.slug === slug);
   if (!r) return null;
   const m = member(req);
-  const vids = liveVideos().filter(v => v.types.includes(slug));
+  let vids = liveVideos().filter(v => v.types.includes(slug));
+  /* build 2026.11.30.28: the Rare Finds shelf runs rarest-first,
+     in the provenance order pinned in seed.RARE_ORDER — the one
+     shelf whose running order is the hunts' evidence, not the
+     catalog's landing order. */
+  if (slug === 'rare-finds' && Array.isArray(seed.RARE_ORDER)) {
+    const rank = new Map(seed.RARE_ORDER.map((id, i) => [id, i]));
+    vids = vids.slice().sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e9) - (rank.has(b.id) ? rank.get(b.id) : 1e9));
+  }
   const following = m && m.follows.includes(slug);
   const parentRec = r.parent ? S().roster.find(x => x.slug === r.parent) : null;
   const children = S().roster.filter(x => x.parent === slug && x.status === 'active');

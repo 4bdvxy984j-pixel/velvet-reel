@@ -64,7 +64,28 @@ const path = require('path');
    their own favorites and continue-watching — the promise made
    to the keeper this night, kept from the vault's own data,
    nothing invented. */
-const BUILD = '2026.11.30.27';
+/* BUILD .28 (2026-11-30) — RARE FINDS CONSOLIDATED. The keeper's
+   order tonight: "Make sure that all the rare movies have a easy
+   to find place." Every film any hunt's own provenance record
+   marked a rare gem — two or more marks of rarity — now stands
+   on ONE shelf: 301 gems assembled from the hunts' records
+   (hunt-19: 132, hunt-26: 52, hunt-23: 40, hunt-21: 24, hunt-27:
+   23, hunt-24: 13, hunt-22: 8, hunt-10: 6, the .9 finalists: 3),
+   290 of them live and filed; 11 stand excluded, each under a
+   standing ruling — two Young Marrieds prints the keeper held,
+   three mainstream titles turned away at the door, four prints
+   the Ten-Minute Law took, two finalists that never entered the
+   catalog. Rare Finds LEAVES the foot family and stands as a
+   top-level shelf — its company is house-wide now — and the
+   shelf runs rarest-first on the hunts' own evidence (RARE_ORDER:
+   each hunt's five-rarest honorees lead, then the most-marked,
+   then the lowest circulation). Nothing left its home shelf:
+   the filing is added, never moved. The shelf stands two taps
+   from anywhere — a door on the home page directly under the
+   Ember door, a door in the browse hub, its own row in the
+   family tree. The five films of the old .9 surface stand in
+   the company still, deep in the order their evidence earns. */
+const BUILD = '2026.11.30.28';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -433,6 +454,7 @@ const ROSTER = [
     intro: 'The squirting shelf, whole: every film here carries the evidence in its own record — the word in its title or its source tags, never a guess. It stands divided the way the films themselves divide: solo, couples, lesbian, amateur, massage, MILF, POV, anal, threesomes and compilations beneath it, and inside Solo, the toys and machines. A film stands under every sub its record verifies, and some stand on this parent shelf alone.' },
   { slug: 'new-trending',  name: 'New & Trending', status: 'active' },
   { slug: 'new-people',    name: 'New People',    status: 'active' },
+  { slug: 'rare-finds',    name: 'Rare Finds',    status: 'active' },
   { slug: 'trans',         name: 'Trans',         status: 'active' },
   { slug: 'trans-on-men',   name: 'Trans on Men',   status: 'active', parent: 'trans' },
   { slug: 'trans-creampie', name: 'Trans Creampie', status: 'active', parent: 'trans' },
@@ -479,7 +501,6 @@ const ROSTER = [
 const SUBS = [
   ['solo-feet', 'Solo Feet', 'foot-fetish'], ['feet-in-heels', 'Feet in Heels', 'foot-fetish'],
   ['foot-worship', 'Foot Worship', 'foot-fetish'], ['feet-and-men', 'Feet & Men', 'foot-fetish'],
-  ['rare-finds', 'Rare Finds', 'foot-fetish'],
   ['milf-solo', 'MILF Solo', 'milf'], ['milf-creampie', 'MILF Creampie', 'milf'],
   ['milf-pov', 'MILF POV', 'milf'], ['milf-and-women', 'MILF & Women', 'milf'],
   ['creampie-pov', 'Creampie POV', 'creampie'], ['creampie-couples', 'Creampie Couples', 'creampie'],
@@ -544,7 +565,65 @@ for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'acti
    old or low-circulation print) AND it cleared the Scout's highest
    band. The standard is printed on the shelf, not just claimed. */
 const RARE_FINDS_REC = ROSTER.find(r => r.slug === 'rare-finds');
-if (RARE_FINDS_REC) RARE_FINDS_REC.intro = 'The hardest foot films in the house to find. A film stands here only when its own record proves it rare — a full-length feature, a title barely carried anywhere, an old or low-circulation print — and it cleared the Scout\u2019s highest band. Nothing is here on a nickname; the evidence is in each film\u2019s record.';
+/* Build .28: the Rare Finds shelf order — rarest first, on the
+   hunts' own evidence (assemble-rare-roster.py): each hunt's
+   five-rarest honorees lead by their in-hunt rank, then the
+   most-marked films (provenance criteria count), then the
+   lowest circulation (views per day), then title. The shelf
+   page renders in exactly this order. */
+const RARE_ORDER = [
+  'v2221de0ec01bd9', 'vb5191d9905fac7', 'v4f00b0bbe5a7d5', 'vfaf2f833027ee6', 'v7a6f2053903303', 'v60c4c5fd1f9206',
+  'v7cc25f651681ae', 'v42cbe3d634b67f', 'v3a3e39140dda4b', 'v55191f38f70941', 'v8a2f5e169ca3e5', 'vf89484951afae1',
+  'v1b19957321798f', 'vf0faac174cb8c9', 'vdfb1251a927e16', 'v0dd87b62d30a29', 'v903b2d9662c03a', 'vcfc847c9cb4573',
+  'v4e9389436ed334', 'vd0fc20e28b27b2', 'vee21afa393b7f4', 'v9a663240133e05', 'v6628d3321b2ac3', 'vc761b68acdc014',
+  'v6862da623a09bb', 'vfdeef958ae9b43', 'v55c5449348a880', 've793576d2519c4', 'v96056d36a6ebd8', 'v014ef2c720ee2c',
+  'v8d2c15473370b7', 'v1d9a7901edb289', 'vc4693957f3fdeb', 'v0797aabf943d7a', 'vd98bd3eddac2e9', 'v4962103b35ff83',
+  'v7b20020587d21d', 'v69c3ea667db392', 'v03388998f8cb06', 'v1e20380e435d91', 'vee02275b329dea', 'v4cba3a46a46fd5',
+  'v9a422717c57e81', 'v654cac1bd32760', 'vd1012bd0c7d0c6', 'v4f643c95a805bb', 'v0541a22ef2e299', 'v5b4d992113f39d',
+  'vd62ea2928ab425', 'v6de9c4e10be124', 'vb0c77fd08734d8', 'vc2e0395fd9fe9a', 'v2c278a992315e1', 'vf7d98fab74eae3',
+  'vb43bf81e7d0136', 'v07579dbfea3f90', 'vf85ef0d0e861a6', 'v45a04e3b48dc5b', 'vd44bf50bfb8463', 've04845dd73c427',
+  'v72c0b73be7646b', 'vdeb9f5622e0281', 'v6d00592ee53255', 'v5f1fada7db98cc', 'v362e47678e105f', 'veec91d1c69c8d3',
+  'vfa1767501be751', 'v4e9dec7c93cc76', 'v29a2322412d0c2', 'v417d37c1d334e6', 'vec428f608e615a', 'v3d76eec36d5c2b',
+  'v63cf9db64f4294', 'v08ddf14d83cc45', 'va0ff19071d27cb', 'vefd8957201782a', 'vdbf600772af4c2', 'v6eade73ff8d122',
+  'v51dfb1b3ad59ef', 'vfffb5adbf49935', 'va31ff2128cc407', 'v6f235a5722a4ee', 'v4ee26dd498ee84', 'v54631975c823c4',
+  'vb9113b30c9ec3f', 'va3537b5d7adea0', 'vb7327793ff0197', 'v7c3848a31948ce', 'v0c9385e84ca165', 'vb3eb63f4661d06',
+  'v583c5405832a17', 'v693cdabd50ed6b', 'v5b752dc90cd21c', 'v04bae8bfe78c41', 'v5c9f4ed8531c93', 'v2157650ca26497',
+  'v7cf844db168926', 'vf6f1b4f0461ea4', 'v5b638ddc80d52b', 've35096c1f0c592', 'v5ec29603f2b715', 'vbea0487180fa72',
+  've078e41a8b1480', 'v21b02a2b0b09fb', 'v03b659888a7f97', 'v241f3e8682ae21', 'v02e1866370c434', 'vbfde78d39b0898',
+  'v3168d1b634c5de', 'va5bab11a8aa757', 've66a8ae7a73708', 'v3883769ef299b5', 'vd6346612f7f21b', 'v1f721e023e3838',
+  'v0a0510e155668d', 'v8a5dda9df8f1f3', 'v1ecddd7b9f6113', 'vaad2166bafc689', 'vbbf78fe9098a72', 'v750966b7ea041b',
+  'va76bd2d91d66e6', 'v8918caa1494a02', 'v56495313d64889', 'v728b536282d884', 've8b6560d6f4549', 'v111effbab4a69a',
+  'v5c3deb05bc8dda', 'vb829c9bc464e16', 'v601758eab06d42', 'v00cae6deacc565', 'vc83bb68e015cab', 'vdb6c2f21b87a37',
+  'vd77fd5eae0b95c', 'vad14ad365b55e0', 'v0a4100dab4a961', 'v06c1e94588ee9f', 'v43bc6c8b6ff96d', 've1473ae5a1606f',
+  'vbbc08374f386aa', 'v704e6876ef9985', 'v42397ed9db5f26', 'v5899d2faf3e3c9', 'v7266cd7f1bfa5f', 'v8098bc2d0119ef',
+  've0847c911ac3bf', 'vf037c64e09b0ba', 'v656ca055aff511', 'v048fd785416577', 'vac8a28aeefc780', 'v3a3f1e650f3217',
+  'v7d270e9cbb7900', 'vc04c5640bd576e', 'v25ff4e7e9ff54d', 'vc4121d676f7ed9', 'va54852e48d7860', 'v4036cc03dc2604',
+  'vf218c7c5481549', 'v57bd0ea2c86d80', 'vb5e39285637297', 'vf9a8396b3bab5a', 'vccb7b2b60e3457', 'v7980764ec94e7e',
+  'vff6528f9121c56', 'v126ce0f17e04e6', 'v7c164eb98a3080', 'v91d6f6bb72de76', 'vc5655ef2de2bf8', 'v00f9d56dfda7da',
+  'v248f329041abb6', 'vd9dd71345fb365', 'v7df4174910b8a9', 've752a93ea97ba5', 'v7129cbbb4f2c3b', 'va76c95b0e90e5c',
+  'v11472731901ca6', 'v6dbbdbcc9ad776', 'v6efcf44f813d3c', 'v942cd6f1fcfeda', 'vdea90a182ccb98', 've96719f68f6adc',
+  'vfebee37d895083', 'v2e04e2ba47da3a', 'vfc05b58e760674', 'v0980dc664bceaf', 'v73ed3206a32c3c', 'v5f9886427f7ec1',
+  'v28c31f28f9c0ea', 've46287a7773f3d', 'va15a954d5d0aab', 'v51248c86770d4d', 'va3742e70410bbd', 'v1121d032f4d638',
+  'vd49cae164a3f2c', 'vce2346c0da2ecc', 'v78e3484d1c1b7a', 'v756d32b5ba59fb', 'v437af632ccd4a1', 'v7ff12419ccf515',
+  'v46a27ee26f3547', 'vdcc0e0af6312e6', 'vc04f71abab0594', 'vfa232570db7bbe', 'v33f00d0a53b587', 'vfe79651ddecf9d',
+  'vaeebb817e75b12', 'v180825056a0044', 'v8a0ab34cc3fbe3', 'v4c5a79faec7add', 'vb04ff4dfa72db1', 'vf7e5534ae964bb',
+  'v090a9d44aca762', 'v5b4774c8aab53a', 'v4015ecea79a2b0', 'vd30f69217fdf30', 'vc85ea241fbf37f', 'v681ff0fbb792d4',
+  'v391ca1082359da', 'v2b5e39b09c7627', 'v04a46297c1d8ff', 'v9517a5dd5ff9f2', 'v9d691c77158bf2', 'v432f5394cddef3',
+  'vc91018b518ce3f', 'vd5832bf987299f', 'vf9997a6717af12', 'v67ea91bbbe802e', 'vbaf41ac1464d8f', 'v82ffa430798522',
+  'v9964a077b69707', 'v8509bb5b4bd7e0', 've6ee361d50e09b', 'v96b8899a2b53b8', 'v1b08830d81cd5c', 'v3c87a6c0eeebe2',
+  'v048787313e1c6e', 'vc60cd1d5995ae6', 'v710f18e6b00ebf', 'v2371bdf369066f', 'v806c2dee219c58', 'v2d36b4f6ed6739',
+  'vaf95c1f0549f02', 'vbb181f1658418c', 'v7bd1c5740965bf', 'v36433e17db8cda', 'v60acb2e855ad48', 'v236c813cab917c',
+  'va2429b246f1f90', 'v904fa666abc197', 'vd292c3037ed3b7', 'v88fc51f982145b', 'v8b457c9e50163f', 'vd2de5173af836b',
+  'v24525970b07961', 'v0eb4c7486fe2fc', 'v854f4a4258fce6', 'vde3a721695f55d', 'v7e856a37060190', 'vab5aedd00763ed',
+  've7afaf56aec711', 'vc4a717aa67f78c', 'vad945b5b3e5199', 'v7f683a6e55f516', 'v24856b6f7762cc', 'vf724b58afb546b',
+  'v5110f7cac94304', 'vf04629991cd4a2', 'vd07fdfbc8c577f', 'v265fa2f8c06fe7', 'v5eea4e76e92666', 'v4194ba9ca23b5c',
+  'vf13511f621bd70', 'v671eae95c4a3fc', 'vbd9b13dc4e5057', 'v30d3619e9c2286', 'vecc0c2cd3a1615', 'vc99da0ef9f331d',
+  'v35960510c32704', 'v39d134d9e78eed', 'vfbdbd5f10cba74', 've278a127f315d9', 'v00f6f30efc0932', 'v3916dfeb34be08',
+  'vf0b665867ab933', 'v9279b9d0b168b1', 'vfaf69db53b0631', 'v7d4538184e85bb', 'vb0853103c84af1', 'v2d3d3cb858ae1b',
+  'v1e8a840d71e8e0', 've6d75358107340'
+];
+
+if (RARE_FINDS_REC) RARE_FINDS_REC.intro = 'Every film in the house whose own hunt record proves it rare, gathered from every shelf into one place, rarest first. A film stands here only on evidence — two or more marks of rarity in its provenance: a vintage print, a full feature where shorts rule, a title barely carried anywhere, a circulation so low it nearly vanished. Each one keeps its home shelves too; this is their common room. Nothing is here on a nickname; the evidence is in each film\u2019s record.';
 
 /* Performer hunts — Steven's orders, 2026-11-29:
    (1) "Add a lot of the foot videos by the last name Danger" — CONFIRMED
@@ -717,4 +796,4 @@ try {
   }
 } catch (e) { MEMBERS = []; }
 
-module.exports = { BUILD, SETTINGS, ROSTER, PERFORMER_HUNTS, SERIES, MODEL_FACTS, CATALOG, MEMBERS };
+module.exports = { BUILD, SETTINGS, ROSTER, RARE_ORDER, PERFORMER_HUNTS, SERIES, MODEL_FACTS, CATALOG, MEMBERS };

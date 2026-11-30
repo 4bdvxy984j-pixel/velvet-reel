@@ -154,7 +154,7 @@ async function main() {
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
   /* build .25: this table was re-derived from the surviving records after the Ten-Minute Law removed the 675 films under 600 seconds — every count is the post-law truth (Old Classics, Full Features, the Gothic & Vampire family and Rare Finds stand untouched: every one of their films runs ten minutes or more). */
-  const ORG_COUNTS = { 'amateur': 420, 'amateur-couples': 85, 'amateur-creampie': 115, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 71, 'classics-80s': 64, 'couples': 320, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 287, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 120, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 255, 'foot-worship': 113, 'full-features': 191, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 154, 'happy-ending-massage': 57, 'lesbian': 266, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 125, 'massage-pov': 15, 'milf': 431, 'milf-and-women': 73, 'milf-creampie': 99, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 197, 'pov': 336, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 5, 'solo': 71, 'solo-anal': 13, 'solo-feet': 12, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 13, 'threesomes': 255, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 115, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 42 };
+  const ORG_COUNTS = { 'amateur': 420, 'amateur-couples': 85, 'amateur-creampie': 115, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 71, 'classics-80s': 64, 'couples': 320, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 287, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 120, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 255, 'foot-worship': 113, 'full-features': 191, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 154, 'happy-ending-massage': 57, 'lesbian': 266, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 125, 'massage-pov': 15, 'milf': 431, 'milf-and-women': 73, 'milf-creampie': 99, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 197, 'pov': 336, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 290, 'solo': 71, 'solo-anal': 13, 'solo-feet': 12, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 13, 'threesomes': 255, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 115, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 42 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -446,24 +446,37 @@ async function main() {
     r.text.includes('href="https://matureframe.com/"') && r.text.includes('>Allover30 Pics</a>') &&
     r.text.includes('href="https://www.youpornlist.com/"') && r.text.includes('title="Best Porn Sites"') && r.text.includes('>YouPornList</a>'));
 
-  /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
-     A film stands on Rare Finds only when its own source record
-     proved it hard to find (here: a full-length foot feature with a
-     title barely carried on either source) AND it cleared the
-     Scout's highest band. The hunt scanned 2,437 unique candidates
-     and gated the 1,599 that carried a rarity signal; the evidence
-     per film lives in rare-feet-2026-11-29.json. Asserted at boot. */
-  t('rare: roster carries Rare Finds as a sub-shelf of Foot Fetish, its standard printed',
-    (() => { const rr = store.state.roster.find(x => x.slug === 'rare-finds'); return !!rr && rr.parent === 'foot-fetish' && !!rr.intro && rr.intro.includes('hardest foot films'); })());
+  /* rare finds (build 2026.11.29.9; CONSOLIDATED at build
+     2026.11.30.28): Steven's rare films, one easy-to-find place.
+     The shelf began at .9 as a foot-family sub-shelf holding the
+     3 measured finalists of the rare-feet hunt (2 more joined
+     from hunt-10 at .10 — a full-length foot feature with a title
+     barely carried on either source, in the Scout's highest band;
+     that evidence lives in rare-feet-2026-11-29.json). At .28 the
+     keeper ordered every rare film in the house onto it: the
+     roster is the 290 live films whose own hunt provenance
+     records mark them rare gems — two or more marks of rarity
+     (hunts 19, 21, 22, 23, 24, 26, 27, the .9 finalists and
+     hunt-10's finalists; the roster stands assembled in
+     rare-roster-2026-11-30.json) — pinned in seed as RARE_ORDER,
+     rarest first. The shelf is a top-level shelf now, and every
+     film keeps its home shelves: the filing is added, never
+     moved. The fix28 block carries the doors. */
+  t('rare: roster carries Rare Finds as a TOP-LEVEL shelf, its house-wide standard printed (it left the foot family at .28 — its company is every shelf now)',
+    (() => { const rr = store.state.roster.find(x => x.slug === 'rare-finds'); return !!rr && !rr.parent && !!rr.intro && rr.intro.includes('proves it rare') && rr.intro.includes('common room'); })());
   const rareBoot = orgLive.filter(v => v.types.includes('rare-finds'));
-  t('rare: exactly the 5 measured finds stand live (3 from .9 + 2 from the .10 hunt)', rareBoot.length === 5);
-  t('rare: every find also stands on Foot Fetish, in the highest band, a full feature, landed today',
-    rareBoot.every(v => v.types.includes('foot-fetish') && v.band === 'elite' && v.durationSec >= 1800 && v.landedDate === store.todayKey()));
+  t('rare: exactly the 290 provenance-marked gems stand live and filed — every id in seed.RARE_ORDER, no more, no fewer',
+    rareBoot.length === 290 && seed.RARE_ORDER.length === 290 &&
+    seed.RARE_ORDER.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id].types || []).includes('rare-finds')) &&
+    rareBoot.every(v => seed.RARE_ORDER.includes(v.id)));
+  t('rare: the five films of the old .9 surface stand in the company still — the build replaced a slice with the whole roster, it did not empty the shelf',
+    ['v7d4538184e85bb', 'vb0853103c84af1', 'v1e8a840d71e8e0', 'v9279b9d0b168b1', 'v3168d1b634c5de'].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id].types || []).includes('rare-finds')));
   r = await req(anon, 'GET', '/type/rare-finds');
-  t('rare: the sub-shelf page renders its true count and a find',
-    r.text.includes('Rare Finds') && r.text.includes('5 approved films') && r.text.includes('Sara Luvv - Luvv to Tease'));
+  t('rare: the shelf page renders its true count and its rarest film at the head — 1992 Vampirass, hunt-23\u2019s own #1, ahead of The Vampire Queen',
+    r.text.includes('Rare Finds') && r.text.includes('290 approved films') && r.text.includes('Vampirass') &&
+    r.text.indexOf('/watch/v2221de0ec01bd9') >= 0 && r.text.indexOf('/watch/v2221de0ec01bd9') < r.text.indexOf('/watch/vb5191d9905fac7'));
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('rare: a find renders on the Foot Fetish shelf too', r.text.includes('Luvv to Tease'));
+  t('rare: a find still renders on the Foot Fetish shelf too — the consolidation added a home, it took none away', r.text.includes('Luvv to Tease'));
 
   /* hunt .10 (build 2026.11.29.10): Steven's second rare-feet +
      creampie hunt and the full organization audit. Feet: 3,246
@@ -1145,7 +1158,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.27', seed.BUILD === '2026.11.30.27');
+  t('profile8: build is 2026.11.30.28', seed.BUILD === '2026.11.30.28');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1645,11 +1658,11 @@ async function main() {
   r = await req(anon, 'GET', '/type/solo-feet');
   t('fix17: a sub-shelf\u2019s family strip names its parent and every sibling — the Foot Fetish family, whole',
     r.text.includes('Family:') && r.text.includes('href="/type/foot-fetish">↑ Foot Fetish</a>') &&
-    ['feet-in-heels|Feet in Heels', 'foot-worship|Foot Worship', 'feet-and-men|Feet & Men', 'rare-finds|Rare Finds'].every(p => { const [s, n] = p.split('|'); return r.text.includes('href="/type/' + s + '">' + escHtml(n) + '</a>'); }));
+    ['feet-in-heels|Feet in Heels', 'foot-worship|Foot Worship', 'feet-and-men|Feet & Men'].every(p => { const [s, n] = p.split('|'); return r.text.includes('href="/type/' + s + '">' + escHtml(n) + '</a>'); }));
   r = await req(anon, 'GET', '/type/foot-fetish');
   const strip17 = r.text.slice(r.text.indexOf('Family:'), r.text.indexOf('Family:') + 1400);
   t('fix17: a parent shelf\u2019s family strip names its children and no parent — kinship reads both directions',
-    strip17.includes('href="/type/solo-feet">↓ Solo Feet</a>') && strip17.includes('href="/type/rare-finds">↓ Rare Finds</a>') && !strip17.includes('↑'));
+    strip17.includes('href="/type/solo-feet">↓ Solo Feet</a>') && strip17.includes('href="/type/food-feet">↓ Food &amp; Feet</a>') && !strip17.includes('rare-finds') && !strip17.includes('↑'));
   r = await req(anon, 'GET', '/type/new-trending');
   t('fix17: a shelf with no kin carries no family strip — no dead ends, no invented relations',
     !r.text.includes('Family:'));
@@ -1810,6 +1823,28 @@ async function main() {
   store.saveNow();
   t('fix27: the proof member\u2019s record stands restored after the drawer walk',
     JSON.stringify({ favorites: pm27.favorites, continueWatching: pm27.continueWatching }) === snap27);
+
+  /* fix28 (build 2026.11.30.28): RARE FINDS CONSOLIDATED — the
+     doors. The shelf's membership and order are asserted in the
+     rare block above; here the reach the keeper ordered: a door
+     on the home page in the Ember door's prominence class, an
+     entry in the browse hub, and the shelf's own row in the
+     family tree — two taps from anywhere in the house. */
+  r = await req(anon, 'GET', '/');
+  t('fix28: the home page carries the Rare Finds door directly under the Ember door — same prominence class, the Ember door undisplaced, the hub below both',
+    r.text.includes('class="card emberdoor"') && r.text.includes('class="card raredoor"') &&
+    r.text.indexOf('emberdoor') < r.text.indexOf('raredoor') && r.text.indexOf('raredoor') < r.text.indexOf('Browse the Reel') &&
+    r.text.includes('href="/type/rare-finds">Enter Rare Finds</a>') && r.text.includes('290 films whose own hunt records prove them rare'));
+  t('fix28: the browse hub carries the Rare Finds door, first of the five',
+    r.text.includes('<span class="dn">Rare Finds</span>') && r.text.includes('290 rare films, rarest first') &&
+    r.text.indexOf('<span class="dn">Rare Finds</span>') < r.text.indexOf('<span class="dn">Models</span>') && r.text.includes('Five doors into the house'));
+  t('fix28: the family tree carries Rare Finds as a root row of its own — no longer a child of Foot Fetish',
+    /<a class="[^"]*treerow root[^"]*" href="\/type\/rare-finds">/.test(r.text) &&
+    !/<a class="[^"]*treerow d1[^"]*" href="\/type\/rare-finds">/.test(r.text));
+  r = await req(anon, 'GET', '/type/rare-finds');
+  t('fix28: the shelf runs rarest-first on the hunts\u2019 evidence — all 290 tiles stand in seed.RARE_ORDER, the honorees at its head and its last film at its foot',
+    (() => { const links = [...r.text.matchAll(/href="\/watch\/(v[0-9a-f]+)"/g)].map(m => m[1]); const seen = []; for (const id of links) if (!seen.includes(id)) seen.push(id);
+      return seen.length === 290 && seen.slice(0, 5).join(',') === seed.RARE_ORDER.slice(0, 5).join(',') && seen[289] === seed.RARE_ORDER[289]; })());
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
