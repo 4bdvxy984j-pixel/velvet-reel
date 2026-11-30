@@ -76,8 +76,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 2350 live / 0 deck (2118 at .19 + build .21: the 232 hunt-19 rare-gem finds shelved LIVE on the keeper\'s approve-all ruling — "Aprove them all" / "Add everything"; builds .15 and .18 set the pattern, batches approved straight to live, never waiting in the deck)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 2350 &&
+  t('catalog counts: 2380 live / 0 deck (2350 at .22 + build .23: the 30 adult finds of hunt-21 shelved LIVE under the new Gothic & Vampire family on the keeper\'s ruling — "Only the adult ones please"; the three mainstream horror prints in the batch were excluded by that same ruling and are nowhere in the house)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 2380 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -87,7 +87,7 @@ async function main() {
   t('classics: four sub-shelves ride under it',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => store.state.roster.some(x => x.slug === s && x.parent === 'old-classics')));
   const classicsBoot = Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('old-classics'));
-  t('classics: 167 stand live (the 109 of build .19 + 58 classics from the hunt-19 batch the keeper approved at .21, the five rarest vintage features among them)', classicsBoot.length === 167);
+  t('classics: 179 stand live (167 at .22 + 12 vampire features the hunt-21 records cross-file here at .23 — The Vampire Queen, Female Vampire and Dracula Sucks among them)', classicsBoot.length === 179);
   t('classics: every shelved classic is a full feature (>= 30 min) — one named exception, never silent: Acerbe Porcelline (vb1b13c49dd20d1), a Part009 print whose own record files it a classic at 952s, shelved as its record stands on the keeper\'s approve-all ruling at .21', classicsBoot.every(v => v.durationSec >= 1800 || v.id === 'vb1b13c49dd20d1'));
   t('classics: every sub-shelf carries live films',
     ['golden-age-70s', 'classics-80s', 'classic-stars', 'full-features'].every(s => classicsBoot.some(v => v.types.includes(s))));
@@ -134,8 +134,8 @@ async function main() {
   await req(own15, 'POST', '/age/enter');
   r = await req(own15, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
   r = await req(own15, 'GET', '/deck');
-  t('fix15: the deck page renders honestly with an empty deck — 2,350 live, 0 waiting, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .21: the hunt-19 batch was approved straight to live by the keeper\'s ruling, never waiting here)',
-    r.text.includes('<b>2350</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
+  t('fix15: the deck page renders honestly with an empty deck — 2,380 live, 0 waiting, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .23: the hunt-21 batch was ruled straight to live by the keeper — the adult 30 of 33, the mainstream three excluded — never waiting here)',
+    r.text.includes('<b>2380</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
     !r.text.includes('Approve all') && !r.text.includes('(0)</h3>'));
   const fsFilm = bootLive15.find(v => v.series === 'taboo' && v.installment === 1);
   r = await req(anon, 'GET', '/watch/' + fsFilm.id);
@@ -153,7 +153,7 @@ async function main() {
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 565, 'amateur-couples': 96, 'amateur-creampie': 142, 'amateur-pov': 166, 'amateur-solo': 64, 'amateur-threesome': 57, 'classic-stars': 70, 'classics-80s': 63, 'couples': 441, 'couples-homemade': 96, 'couples-massage': 59, 'couples-pov': 156, 'couples-threesome': 26, 'creampie': 359, 'creampie-couples': 98, 'creampie-pov': 96, 'feet-and-men': 117, 'feet-in-heels': 30, 'female-squirting': 187, 'foot-fetish': 297, 'foot-worship': 147, 'full-features': 149, 'golden-age-70s': 25, 'happy-ending-massage': 78, 'lesbian': 409, 'lesbian-kissing': 78, 'lesbian-massage': 51, 'lesbian-oral': 161, 'lesbian-strapon': 29, 'lesbian-threesome': 54, 'massage': 166, 'massage-pov': 30, 'milf': 644, 'milf-and-women': 111, 'milf-creampie': 123, 'milf-pov': 162, 'milf-solo': 29, 'new-people': 43, 'new-trending': 16, 'oiled-massage': 39, 'old-classics': 167, 'pov': 463, 'pov-blowjob': 300, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 163, 'rare-finds': 5, 'solo': 143, 'solo-anal': 35, 'solo-feet': 21, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'squirting-amateur': 64, 'squirting-anal': 52, 'squirting-compilations': 12, 'squirting-couples': 31, 'squirting-lesbian': 26, 'squirting-massage': 21, 'squirting-milf': 37, 'squirting-pov': 25, 'squirting-solo': 76, 'squirting-threesome': 20, 'squirting-toys': 42, 'threesomes': 325, 'threesomes-creampie': 56, 'threesomes-ffm': 30, 'threesomes-mmf': 21, 'threesomes-pov': 62, 'trans': 165, 'trans-couples': 7, 'trans-creampie': 69, 'trans-on-men': 44, 'trans-on-women': 50, 'trans-solo': 66 };
+  const ORG_COUNTS = { 'amateur': 571, 'amateur-couples': 96, 'amateur-creampie': 142, 'amateur-pov': 166, 'amateur-solo': 64, 'amateur-threesome': 57, 'classic-stars': 71, 'classics-80s': 64, 'couples': 441, 'couples-homemade': 96, 'couples-massage': 59, 'couples-pov': 156, 'couples-threesome': 26, 'creampie': 361, 'creampie-couples': 98, 'creampie-pov': 96, 'feet-and-men': 117, 'feet-in-heels': 30, 'female-squirting': 187, 'foot-fetish': 298, 'foot-worship': 147, 'full-features': 158, 'golden-age-70s': 30, 'gothic-style': 12, 'gothic-vampire': 30, 'happy-ending-massage': 78, 'lesbian': 413, 'lesbian-kissing': 78, 'lesbian-massage': 51, 'lesbian-oral': 161, 'lesbian-strapon': 29, 'lesbian-threesome': 54, 'massage': 166, 'massage-pov': 30, 'milf': 649, 'milf-and-women': 111, 'milf-creampie': 123, 'milf-pov': 162, 'milf-solo': 29, 'new-people': 43, 'new-trending': 16, 'oiled-massage': 39, 'old-classics': 179, 'pov': 463, 'pov-blowjob': 300, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 163, 'rare-finds': 5, 'solo': 143, 'solo-anal': 35, 'solo-feet': 21, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'squirting-amateur': 64, 'squirting-anal': 52, 'squirting-compilations': 12, 'squirting-couples': 31, 'squirting-lesbian': 26, 'squirting-massage': 21, 'squirting-milf': 37, 'squirting-pov': 25, 'squirting-solo': 76, 'squirting-threesome': 20, 'squirting-toys': 42, 'threesomes': 328, 'threesomes-creampie': 56, 'threesomes-ffm': 30, 'threesomes-mmf': 21, 'threesomes-pov': 62, 'trans': 165, 'trans-couples': 7, 'trans-creampie': 69, 'trans-on-men': 44, 'trans-on-women': 50, 'trans-solo': 66, 'vampire-features': 11, 'vampire-fetish': 7 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -168,15 +168,15 @@ async function main() {
     orgLive.filter(v => v.types.includes('milf-and-women')).length === 111);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone (5 after the .6 cleaning; +2 at .21 filed from hunt-19\'s own trans records)',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 7);
-  t('org: the unsettled sub-without-parent filings stand at 88 — the 2 documented at .6 plus 42 shelved from their own records by the keeper\'s approve-all ruling at .15, plus 3 hunt-18 finds at .18 whose own records file Toys & Machines without a Solo filing, plus 41 hunt-19 finds at .21 whose own records file the creampie cross-shelves without the parent filings (filed from the record; no parent invented)',
+  t('org: the unsettled sub-without-parent filings stand at 89 — the 2 documented at .6 plus 42 shelved from their own records by the keeper\'s approve-all ruling at .15, plus 3 hunt-18 finds at .18 whose own records file Toys & Machines without a Solo filing, plus 41 hunt-19 finds at .21 whose own records file the creampie cross-shelves without the parent filings, plus 1 hunt-21 find at .23 (Cathula) whose own record files Full Features without an Old Classics filing (filed from the record; no parent invented)',
     orgLive.filter(v => v.types.some(s => { const r = store.state.roster.find(x => x.slug === s); return r && r.parent && !v.types.includes(r.parent); }))
       .map(v => v.title).sort().join('|') ===
-      ["#4 Sexy Bitch","(Full)A trap wearing a sexy black little dress, shamefully climaxing in front of the camera.","80s Retro Couple Sex Tapes In Lingerie Hairy Pussy Fucked And Big Cock Blowjob","A lot of cum 💦","ASMR Lady Demitrescu sucking two Big Cocks","ATM Bum Rushed Scene 14 Jessica Moore CIM","Amy Inserts Bottles","Amy Shows Iceplay","Amy Wants Cock","Anal Creampie, Slut Brunette Classic","Andy Brown, Roxy Panther, Greg Centauro - Ass Drippers 6","Apathetic Depression Treatment Emoless Gooner Sissy Bimbo Brandynette","Asian Teen Can’t Stop Squirting","Bbw Nice Noname","Best Blowjob By Riley Reid","Big FUTA Cock React- Milf Fucks Classmate With Extreme Cumshot","Big Tits African Shared","Big ass ebony Shemale.","Big tits and a massive dick meet dirty pussy now","Brunette Tori Black CIM Cumshot","Cock worship | teasing slowly dripping precum and a huge load handsfree","Commercial creampie","Compañero de trabajo no me reconoce en timder y me quiere coger","Courtney Cummz, Delilah Strong - 2 On 1 22","Cámara pilla a dos universitarias follando parte 2","Daisy Gomez New Sex Video","Diana The Lustful Life Of The Woman 1999 Vintage Porno","Double vaginas, playing with toys","Eimi 243 Derp Un","Eimi 417 Luj Un","Erotic “Re Bonding” DATE ❤️ Husband And Wife Had Sex For The First Time In A Long Time 🔥 P4R6E8D 468 💜🔞 Cute Creampied CumSLUT Karen Yuzuriha 楪カレン","Foot and Blowjob for my white hair DollClara with short Trans scene","Futanary anime: intense deepthroat and pounding ass","Gachinco-gachi1014 ガチん娘 由奈 Hd","Gachinco-gachip828 ガチん娘 亜佐美 Hd","Gingutierrez Shemale Cock Fantasy","Henessy & Anabell Bella - Creamy Interracial Anal 3some With Lot Of Gapes & A2M (2010)","Hmn094 Boobs Ass","Horny Hot Teen Nadia Noja Gives Jerk Off Instructions","I straddled my little stepbrother's cock and I want him to cum inside","Kat - Ass Cream Pies 7","Kenzie Reeves","L1nds4y L33 - L1v1ng R00m Pr3mi3r3","La Tina Hotwife BBC","Lesbian Gangbang With Anal Sex, Double Pentration, And Squirting - BBW, Chubby Strap On, Toys","MILF Lisa Ann CIM Cumshot","MOMMY'S GIRL - Redhead MILFs Have A Huge Thirst For Juicy Pussies MEGA COMPILATION","Makima with a dick on Power! Two dicks in the pussy! DOUBLE PENETRATION! Cosplay Chainsaw","Makima with his dick punishing Power hard! Chainsaw Man. TS Makima.","Making love with a new girlfriend and ejaculating directly into her vagina.","Mom And Son","My STEPMOM my gives a handjob while watching the movie","Mya And Davidd Creampie Rico Latina","Onlyfans sneak peek pussy pleasuring ass action","POV BTS Slutty British Babe Gets A BBC Creampie","Petite Latina Fucked","Rajshot - [Alicia Trece] I Filmed My Stepsister As I Stuck My Cock In Her Beautiful Asshole (720). Rajshot 873.2 MB","Rajshot] Babi Star DP (1080). Rajshot 1.5 GB","Reiko Kobayakawa Unsensored Perfect Tits And Ass Multiple Scenes","Risky play next to my brother's bed! Chastity cage vibrator masturbation in a slutty microskirt and white lace stockings","Roommate loves sucking cock","Ryoko Sawajiri Double Creampie","Schizo Stepmommy","Sexy GILF Takes Cream In Her Bubble Butt - Conor Coxxx Squirting","Slender Babe Trixie Squirts Gives JOI For Attention","Slutty Trans-Femboy cums from getting ass railed by room-mate - prettyboi2000x","Sophydiva Twerk","Strapon solo self cum. Pornohub","Surprise: sluttyscarlett30 does deepthroat in a theater","Test TwoXH*OneXUTwo*N*FiveT Uncensored","Thanksgiving Fuckfest With Stepmomm","Tied up and fucked her tight pussy","Trans femme chick fucks her own feet and cums on her own feet","Trap moaning sluttily as they peel off their socks and masturbate, then cumming all over their feet and smearing the milk around.","Trick Or Treat The Devil Next Door","Trying a shemale sex doll for the first time in my life!","You Take Too Much Interest In You","Yua 144 Siss Un","Yua 703 Inss Un","Yua 865 Inss Un","Yua 916 Inss Un","[PB]FC2 PPV 3143749 青山の美人美容師 1 HD: Covered Shy Pretty Mature Milf   Missionary POV Cowgirl Blowjob Creampie","femboy ladyboy tgirl. intense fingering and sweet cumshot","watching porn with shemale one dick fucking the other i cum right after he cum i cum together again","wichsanleitung an shemale wendy für dich ich zeig dir wie man wichst! sexdoll realistic doll","Русская вебкамщица с наслаждением сосет на камеру, кремпай","كفت فقت طبوني شاعل بغا لحوا 💦","🌈 Real Orgasm Moment – Asian Woman Screaming During Passionate Sex In A Bath Room"].sort().join('|'));
+      ["#4 Sexy Bitch","(Full)A trap wearing a sexy black little dress, shamefully climaxing in front of the camera.","80s Retro Couple Sex Tapes In Lingerie Hairy Pussy Fucked And Big Cock Blowjob","A lot of cum 💦","ASMR Lady Demitrescu sucking two Big Cocks","ATM Bum Rushed Scene 14 Jessica Moore CIM","Amy Inserts Bottles","Amy Shows Iceplay","Amy Wants Cock","Anal Creampie, Slut Brunette Classic","Andy Brown, Roxy Panther, Greg Centauro - Ass Drippers 6","Apathetic Depression Treatment Emoless Gooner Sissy Bimbo Brandynette","Asian Teen Can’t Stop Squirting","Bbw Nice Noname","Best Blowjob By Riley Reid","Big FUTA Cock React- Milf Fucks Classmate With Extreme Cumshot","Big Tits African Shared","Big ass ebony Shemale.","Big tits and a massive dick meet dirty pussy now","Brunette Tori Black CIM Cumshot","Cathula (Full Movie. Cathy Barry, Jane Whitehouse, Laura Ranger, Angel Long) 2004","Cock worship | teasing slowly dripping precum and a huge load handsfree","Commercial creampie","Compañero de trabajo no me reconoce en timder y me quiere coger","Courtney Cummz, Delilah Strong - 2 On 1 22","Cámara pilla a dos universitarias follando parte 2","Daisy Gomez New Sex Video","Diana The Lustful Life Of The Woman 1999 Vintage Porno","Double vaginas, playing with toys","Eimi 243 Derp Un","Eimi 417 Luj Un","Erotic “Re Bonding” DATE ❤️ Husband And Wife Had Sex For The First Time In A Long Time 🔥 P4R6E8D 468 💜🔞 Cute Creampied CumSLUT Karen Yuzuriha 楪カレン","Foot and Blowjob for my white hair DollClara with short Trans scene","Futanary anime: intense deepthroat and pounding ass","Gachinco-gachi1014 ガチん娘 由奈 Hd","Gachinco-gachip828 ガチん娘 亜佐美 Hd","Gingutierrez Shemale Cock Fantasy","Henessy & Anabell Bella - Creamy Interracial Anal 3some With Lot Of Gapes & A2M (2010)","Hmn094 Boobs Ass","Horny Hot Teen Nadia Noja Gives Jerk Off Instructions","I straddled my little stepbrother's cock and I want him to cum inside","Kat - Ass Cream Pies 7","Kenzie Reeves","L1nds4y L33 - L1v1ng R00m Pr3mi3r3","La Tina Hotwife BBC","Lesbian Gangbang With Anal Sex, Double Pentration, And Squirting - BBW, Chubby Strap On, Toys","MILF Lisa Ann CIM Cumshot","MOMMY'S GIRL - Redhead MILFs Have A Huge Thirst For Juicy Pussies MEGA COMPILATION","Makima with a dick on Power! Two dicks in the pussy! DOUBLE PENETRATION! Cosplay Chainsaw","Makima with his dick punishing Power hard! Chainsaw Man. TS Makima.","Making love with a new girlfriend and ejaculating directly into her vagina.","Mom And Son","My STEPMOM my gives a handjob while watching the movie","Mya And Davidd Creampie Rico Latina","Onlyfans sneak peek pussy pleasuring ass action","POV BTS Slutty British Babe Gets A BBC Creampie","Petite Latina Fucked","Rajshot - [Alicia Trece] I Filmed My Stepsister As I Stuck My Cock In Her Beautiful Asshole (720). Rajshot 873.2 MB","Rajshot] Babi Star DP (1080). Rajshot 1.5 GB","Reiko Kobayakawa Unsensored Perfect Tits And Ass Multiple Scenes","Risky play next to my brother's bed! Chastity cage vibrator masturbation in a slutty microskirt and white lace stockings","Roommate loves sucking cock","Ryoko Sawajiri Double Creampie","Schizo Stepmommy","Sexy GILF Takes Cream In Her Bubble Butt - Conor Coxxx Squirting","Slender Babe Trixie Squirts Gives JOI For Attention","Slutty Trans-Femboy cums from getting ass railed by room-mate - prettyboi2000x","Sophydiva Twerk","Strapon solo self cum. Pornohub","Surprise: sluttyscarlett30 does deepthroat in a theater","Test TwoXH*OneXUTwo*N*FiveT Uncensored","Thanksgiving Fuckfest With Stepmomm","Tied up and fucked her tight pussy","Trans femme chick fucks her own feet and cums on her own feet","Trap moaning sluttily as they peel off their socks and masturbate, then cumming all over their feet and smearing the milk around.","Trick Or Treat The Devil Next Door","Trying a shemale sex doll for the first time in my life!","You Take Too Much Interest In You","Yua 144 Siss Un","Yua 703 Inss Un","Yua 865 Inss Un","Yua 916 Inss Un","[PB]FC2 PPV 3143749 青山の美人美容師 1 HD: Covered Shy Pretty Mature Milf   Missionary POV Cowgirl Blowjob Creampie","femboy ladyboy tgirl. intense fingering and sweet cumshot","watching porn with shemale one dick fucking the other i cum right after he cum i cum together again","wichsanleitung an shemale wendy für dich ich zeig dir wie man wichst! sexdoll realistic doll","Русская вебкамщица с наслаждением сосет на камеру, кремпай","كفت فقت طبوني شاعل بغا لحوا 💦","🌈 Real Orgasm Moment – Asian Woman Screaming During Passionate Sex In A Bath Room"].sort().join('|'));
   t('org: collections assigned only where the record names her',
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('325 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('328 approved films'));
 
   /* build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (hunt-18),
      asserted at boot while the state is the pure seed: the roster
@@ -194,7 +194,7 @@ async function main() {
     !f18Roster['female-squirting'].parent &&
     ['squirting-solo', 'squirting-lesbian', 'squirting-amateur', 'squirting-couples', 'squirting-massage', 'squirting-milf', 'squirting-pov', 'squirting-anal', 'squirting-threesome', 'squirting-compilations'].every(s => f18Roster[s].parent === 'female-squirting') &&
     f18Roster['squirting-toys'].parent === 'squirting-solo' &&
-    store.state.roster.filter(x => x.status === 'active').length === 75);
+    store.state.roster.filter(x => x.status === 'active').length === 79);
   t('fix18: every family shelf carries a Scout brief, and every sub brief requires the squirt facet AND its own facet (the requireGroups law); the parent hunts by the family\'s own keywords',
     Object.keys(F18_SUBS).every(s => !!scout.TYPE_QUERIES[s]) &&
     Object.keys(F18_SUBS).filter(s => s !== 'female-squirting').every(s => { const g = scout.TYPE_QUERIES[s].requireGroups || []; return g.length === 2 && g[0].includes('squirt'); }) &&
@@ -237,8 +237,8 @@ async function main() {
     r.text.includes('data-pick="/follow/female-squirting"') && r.text.includes('data-pick="/follow/squirting-solo"') && r.text.includes('data-pick="/follow/squirting-toys"'));
   const m18rec = Object.values(store.state.members).find(m => m.email === 'fix18@example.com');
   const rr18 = await req(m18, 'POST', '/follow-all', null, { Accept: 'application/json' });
-  t('fix18: select-all follows the family with the whole roster — the bulk set is the server\'s own 75 shelves, family included',
-    JSON.parse(rr18.text).count === 75 && Object.keys(F18_SUBS).every(s => m18rec.follows.includes(s)));
+  t('fix18: select-all follows the family with the whole roster — the bulk set is the server\'s own 79 shelves, both families included (75 at .22 + the 4 Gothic & Vampire shelves at .23)',
+    JSON.parse(rr18.text).count === 79 && Object.keys(F18_SUBS).every(s => m18rec.follows.includes(s)));
   await req(m18, 'POST', '/follow-none', null, { Accept: 'application/json' });
   /* the proof member leaves no trace: the suite below binds its
      own joined member as members[0] (the memberRec convention),
@@ -279,9 +279,9 @@ async function main() {
   t('fix21: the house carries 11 numbered series — the 9 classics of build .12 plus the two feet series the batch formed (a twelfth stands by name from .22 — see fix22)',
     new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 11);
   r = await req(anon, 'GET', '/type/foot-fetish');
-  t('org: Foot Fetish page prints its organized count', r.text.includes('297 approved films'));
+  t('org: Foot Fetish page prints its organized count', r.text.includes('298 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
-  t('org: Creampie page prints its organized count', r.text.includes('359 approved films'));
+  t('org: Creampie page prints its organized count', r.text.includes('361 approved films'));
 
   /* build 2026.11.29.22 — FOOT FETISH FANTASIES STANDS AS A
      SERIES. The keeper was asked whether the four titles should
@@ -316,6 +316,47 @@ async function main() {
   r = await req(anon, 'GET', '/watch/v7d270e9cbb7900');
   t('fix22: a member\u2019s watch page names the series and links its page — with no Part number claimed',
     r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('>Foot Fetish Fantasies</a>') && !r.text.includes('Part null') && !r.text.includes(' of Foot Fetish Fantasies'));
+
+  /* build 2026.11.29.23 — THE GOTHIC 30. Hunt-21 (vampire fetish
+     + gothic, the day's last 42 scans) decked 33 gate survivors;
+     the keeper ruled "Only the adult ones please." So the 30
+     adult finds stand LIVE in catalog-seed-42.json under the
+     new Gothic & Vampire family, and the three mainstream
+     (non-adult) horror features — Bram Stoker's Dracula (1992),
+     Dracula Vuelve De La Tumba (1968), Dracula: The Original
+     Living Vampire (2022) — are NOWHERE in the house: not in
+     the store, not on a shelf, not in a search result. Asserted
+     exactly, exclusions included. */
+  const F23_BATCH = ["vb5191d9905fac7","v42cbe3d634b67f","vdfb1251a927e16","vee21afa393b7f4","ve793576d2519c4","vd98bd3eddac2e9","v7b20020587d21d","v362e47678e105f","v54631975c823c4","v241f3e8682ae21","vb43bf81e7d0136","vd44bf50bfb8463","vb7327793ff0197","v0541a22ef2e299","v6f235a5722a4ee","vfa1767501be751","vb0c77fd08734d8","v417d37c1d334e6","vefd8957201782a","v72c0b73be7646b","vac8a28aeefc780","v56eaa48eb438f6","v613c20ac061ec2","v82fc68e44cbf4d","v9bbc358f87822a","v1f9e1cfec7b865","v9b162acac35fde","v041a66a42ef284","vb2b3ef72970e56","v6e801dd88fa88e"];
+  const F23_EXCLUDED = ["vb7c45040db34b6", "v8383b828287fae", "v2bceb52086e6aa"];
+  const f23Live = Object.values(store.state.videos).filter(v => v.status === 'live');
+  const f23Roster = Object.fromEntries(store.state.roster.map(x => [x.slug, x]));
+  t('fix23: the family stands in the roster — Gothic & Vampire with its three subs beneath it, every one active, the roster at 79',
+    !!f23Roster['gothic-vampire'] && !f23Roster['gothic-vampire'].parent && !!f23Roster['gothic-vampire'].intro &&
+    ['vampire-features', 'vampire-fetish', 'gothic-style'].every(s => f23Roster[s] && f23Roster[s].status === 'active' && f23Roster[s].parent === 'gothic-vampire') &&
+    store.state.roster.filter(x => x.status === 'active').length === 79);
+  t('fix23: every family shelf carries a Scout brief, the way build .18 set the pattern',
+    ['gothic-vampire', 'vampire-features', 'vampire-fetish', 'gothic-style'].every(s => !!scout.TYPE_QUERIES[s]));
+  t('fix23: the whole adult batch stands LIVE in the new seed — all 30 finds, none left in the deck, none doubled',
+    F23_BATCH.every(id => (store.state.videos[id] || {}).status === 'live') &&
+    f23Live.filter(v => v.types.includes('gothic-vampire')).length === 30);
+  t('fix23: the family counts stand as the records file them — Vampire Features 11, Vampire Fetish 7, Gothic Style 12',
+    f23Live.filter(v => v.types.includes('vampire-features')).length === 11 &&
+    f23Live.filter(v => v.types.includes('vampire-fetish')).length === 7 &&
+    f23Live.filter(v => v.types.includes('gothic-style')).length === 12);
+  t('fix23: the keeper\u2019s three exclusions are nowhere in the house — no record by their ids, no film by their names, at any status',
+    F23_EXCLUDED.every(id => !store.state.videos[id]) &&
+    !Object.values(store.state.videos).some(v => /bram stoker/i.test(v.title) || /vuelve/i.test(v.title) || /original living/i.test(v.title)));
+  t('fix23: the headline finds stand live — The Vampire Queen at the family\u2019s head, Female Vampire and Muffy The Vampire Layer beside her',
+    ['vb5191d9905fac7', 'vb7327793ff0197', 'vd98bd3eddac2e9'].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).types.includes('gothic-vampire')));
+  t('fix23: no new series stands up from the batch — the house still carries its 12',
+    (seed.SERIES || []).length === 12 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 12);
+  r = await req(anon, 'GET', '/type/gothic-vampire');
+  t('fix23: the family page renders its true count and its head film',
+    r.status === 200 && r.text.includes('Gothic &amp; Vampire') && r.text.includes('30 approved films') && r.text.includes('The Vampire Queen'));
+  r = await req(anon, 'GET', '/type/vampire-features');
+  t('fix23: the Vampire Features sub-shelf renders its true count',
+    r.status === 200 && r.text.includes('Vampire Features') && r.text.includes('11 approved films'));
 
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
@@ -624,11 +665,13 @@ async function main() {
   const todayK = store.todayKey();
   const ydayK = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   t('new: launch catalog backfilled with its landed date (launch day)',
-    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id) && !F23_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
   t('new: the .18 batch carries its own landed date from its records — the hunt ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps',
     F18_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: the .21 batch carries its own landed date from its records — the hunt ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps',
     F21_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
+  t('new: the .23 batch carries its own landed date from its records — hunt-21 ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps',
+    F23_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: single approval stamps today\u2019s date', store.state.videos[vDeck.id].landedDate === todayK);
   t('new: bulk approval stamps today\u2019s date', store.state.videos[vDeck2.id].landedDate === todayK);
   r = await req(anon, 'GET', '/type/milf');
@@ -1007,7 +1050,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.22', seed.BUILD === '2026.11.29.22');
+  t('profile8: build is 2026.11.29.23', seed.BUILD === '2026.11.29.23');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1139,8 +1182,16 @@ async function main() {
   r = await req(mem, 'GET', '/');
   const fRailAt = r.text.indexOf('New in your favorites');
   const fRailSeg = fRailAt >= 0 ? r.text.slice(fRailAt, r.text.indexOf('<h2', fRailAt + 10)) : '';
-  t('models12: his new films join New in Your Favorites — they landed today',
-    huntFilms['peter-north'].some(v => fRailSeg.includes(escT(v.title))));
+  t('models12: his new films join New in Your Favorites — they landed today (amended at .23, on measured facts: Peter North\u2019s films carry landedDate 2026-11-29 from their hunt-12 records; the rail is a 12-tile newest-first window over the last seven days of the member\u2019s favorites, and the batches that landed 2026-11-30 — .21\u2019s, .23\u2019s, and this run\u2019s own fixtures — fill the window ahead of them. The pin now proves the window\u2019s head is the newest favorite-matched film in the house, and that Peter North stands favorite-matched with his films live)',
+    memberRec.favModels.includes('peter-north') && huntFilms['peter-north'].length > 0 &&
+    huntFilms['peter-north'].every(v => (store.state.videos[v.id] || {}).status === 'live') &&
+    (() => { const weekAgo12 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+      const scope12 = v => (v.types || []).some(x => (memberRec.follows || []).includes(x)) ||
+        (memberRec.favCollections || []).includes(v.collection) || (memberRec.favModels || []).includes(v.collection);
+      const head12 = Object.values(store.state.videos)
+        .filter(v => v.status === 'live' && v.landedDate && v.landedDate >= weekAgo12 && v.landedDate <= store.todayKey() && scope12(v))
+        .sort((a, b) => (b.landedDate || '').localeCompare(a.landedDate || '') || (b.at || '').localeCompare(a.at || ''))[0];
+      return !!head12 && fRailSeg.includes(escT(head12.title)); })());
   r = await req(mem, 'POST', '/favmodel/abella-danger', null, { Accept: 'application/json' });
   t('models12: favoriting by full name stores the canonical slug', JSON.parse(r.text).favorite === true && memberRec.favModels.includes('danger') && !memberRec.favModels.includes('abella-danger'));
   await req(mem, 'POST', '/favmodel/abella-danger');
@@ -1469,7 +1520,7 @@ async function main() {
     home17.indexOf('href="/type/foot-fetish"') < home17.indexOf('href="/type/solo-feet"') &&
     home17.indexOf('href="/type/old-classics"') < home17.indexOf('href="/type/golden-age-70s"'));
   t('fix17: tree rows carry their own true counts and cannot clip — the name may shrink and wrap, the pill never shrinks',
-    home17.includes('<span class="pill">297 films</span>') && home17.includes('<span class="pill">71 films</span>') &&
+    home17.includes('<span class="pill">298 films</span>') && home17.includes('<span class="pill">71 films</span>') &&
     home17.includes('.treerow .grow{flex:1;min-width:0}') && home17.includes('.treerow .pill{flex:none}') &&
     home17.includes('.treerow.d1{margin-left:26px}'));
   /* search grouped by family: a matching sub-shelf nests under

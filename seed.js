@@ -6,7 +6,26 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.22';
+const BUILD = '2026.11.29.23';
+
+/* Build 2026.11.29.23 — THE GOTHIC 30 (Steven's order of
+   2026-11-29: "find vampire fetish and gothic style stuff —
+   a big nice selection for gothic"; hunt-21). Thirty-three
+   finds passed all six gates on the day's last 42 scans; the
+   keeper ruled "Only the adult ones please," so exactly 30
+   shelve LIVE as catalog-seed-42.json under a new family —
+   Gothic & Vampire — and the three mainstream (non-adult)
+   horror features riding the batch (Bram Stoker's Dracula,
+   1992; Dracula Vuelve De La Tumba, 1968; Dracula: The
+   Original Living Vampire, 2022) do NOT enter the house in
+   any form: not the seed, not a shelf. The family stands the
+   way .18's did: the parent here, its three subs in SUBS
+   below (Vampire Features 11, Vampire Fetish 7, Gothic
+   Style 12), Scout briefs in scout.js, and every film filed
+   exactly as its record stands — cross-filings onto Old
+   Classics, the 70s and 80s shelves, Full Features and the
+   rest included. The house goes to 2,380 live / 0 deck;
+   series still stand at 12; the RTA label stands. */
 
 /* Build 2026.11.29.22 — FOOT FETISH FANTASIES STANDS AS A
    SERIES (the keeper was asked whether the four Foot Fetish
@@ -321,7 +340,16 @@ const ROSTER = [
   { slug: 'golden-age-70s', name: 'Golden Age 70s', status: 'active', parent: 'old-classics' },
   { slug: 'classics-80s',   name: '80s Classics',   status: 'active', parent: 'old-classics' },
   { slug: 'classic-stars',  name: 'Classic Stars',  status: 'active', parent: 'old-classics' },
-  { slug: 'full-features',  name: 'Full Features',  status: 'active', parent: 'old-classics' }
+  { slug: 'full-features',  name: 'Full Features',  status: 'active', parent: 'old-classics' },
+  /* Gothic & Vampire (build 2026.11.29.23, hunt-21) — a family
+     of its own, the way Female Squirting stands: the parent
+     shelf here, its three sub-shelves in SUBS below. The
+     keeper asked for vampire fetish and gothic style, a big
+     nice selection; the family's first 30 stand filed from
+     their own records — full vampire features, the fetish
+     prints, and the gothic-style films beneath one roof. */
+  { slug: 'gothic-vampire', name: 'Gothic & Vampire', status: 'active',
+    intro: 'The candlelit corner of the house: vampire features whole, the fetish prints, and gothic style, filed from each film\u2019s own record and nothing else. The features stand first \u2014 the golden-age counts and queens of the seventies, eighties and nineties \u2014 with the fetish shelf and the gothic-style films beneath. Only the adult films stand here; the mainstream horror prints that rode the hunt were turned away at the door, by the keeper\u2019s ruling.' }
 ];
 
 /* Subdirectories under EVERY shelf (Steven's order, 2026-11-29:
@@ -366,7 +394,13 @@ const SUBS = [
   ['squirting-pov', 'Squirting POV', 'female-squirting'],
   ['squirting-anal', 'Squirting Anal', 'female-squirting'],
   ['squirting-threesome', 'Squirting Threesomes', 'female-squirting'],
-  ['squirting-compilations', 'Squirt Compilations', 'female-squirting']
+  ['squirting-compilations', 'Squirt Compilations', 'female-squirting'],
+  /* The Gothic & Vampire family (build 2026.11.29.23): three
+     subs under the parent, each standing where the hunt-21
+     records themselves file — features, fetish, style. */
+  ['vampire-features', 'Vampire Features', 'gothic-vampire'],
+  ['vampire-fetish', 'Vampire Fetish', 'gothic-vampire'],
+  ['gothic-style', 'Gothic Style', 'gothic-vampire']
 ];
 for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'active', parent });
 

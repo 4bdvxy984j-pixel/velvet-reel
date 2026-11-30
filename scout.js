@@ -115,6 +115,17 @@ const TYPE_QUERIES = {
   'squirting-threesome': { queries: [{ search: 'threesome squirting' }], epornerTerms: ['threesome squirting'], requireGroups: [['squirt'], ['threesome', 'ffm', 'mmf']] },
   'squirting-compilations': { queries: [{ search: 'squirt compilation' }], epornerTerms: ['squirt compilation'], requireGroups: [['squirt'], ['compilation']] },
 
+  /* Gothic & Vampire (build 2026.11.29.23, hunt-21): the parent
+     hunts by the family's own keywords; each sub brief requires
+     the family's mark AND its own facet, the requireGroups law
+     the squirting family set. The hunt that stocked the family
+     continues from its ungated pools at the next cap reset, so
+     these briefs are the standing orders for that ground. */
+  'gothic-vampire': { queries: [{ search: 'vampire' }, { search: 'gothic' }], epornerTerms: ['vampire', 'gothic'], keywords: ['vampire', 'vamp', 'dracula', 'gothic', 'goth', 'succubus'] },
+  'vampire-features': { queries: [{ search: 'vampire movie' }, { search: 'vampire full movie' }], epornerTerms: ['vampire movie'], requireGroups: [['vampire', 'dracula', 'vamp'], ['movie', 'feature']] },
+  'vampire-fetish': { queries: [{ search: 'vampire fetish' }, { search: 'vampire sex' }], epornerTerms: ['vampire fetish'], requireGroups: [['vampire', 'vamp'], ['fetish', 'sex']] },
+  'gothic-style': { queries: [{ search: 'gothic' }, { search: 'goth girl' }], epornerTerms: ['gothic', 'goth girl'], keywords: ['gothic', 'goth'] },
+
   /* Rare Finds (build 2026.11.29.9): future rounds hunt the same
      ground the first batch came from — full foot features and
      vintage/retro foot prints. A survivor still lands in the deck;
