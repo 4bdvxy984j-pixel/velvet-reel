@@ -6,7 +6,19 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.18';
+const BUILD = '2026.11.29.19';
+
+/* Build 2026.11.29.19 — THE RTA LABEL (Steven's orders of
+   2026-11-29: "Fix everything that you can" / "Go ahead with
+   the RTA build"). One change only: the standard RTA
+   (Restricted To Adults) meta label now stands in the shared
+   <head> in server.js, on every page the house serves.
+   PornSites.xxx's own live check had rejected the Reel for
+   "Missing RTA label"; the label is in, so that venue's first
+   gate stands open (its traffic expectation is the venue's
+   own second gate, not this build's promise). Nothing else
+   moved: no catalog, roster, layout, or copy change — the
+   house stands exactly as .18 left it, 2,118 live / 0 deck. */
 
 /* Build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (Steven's
    order of 2026-11-29: "Add a female squirting and all the videos

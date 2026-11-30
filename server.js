@@ -616,6 +616,7 @@ function layout(req, title, body, opts) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="robots" content="noindex,nofollow">' +
     '<meta name="rating" content="adult">' +
+    '<meta name="rating" content="RTA-5042-1996-1400-1577-RTA">' +
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     (opts.bare ? '' : memberSidebar(req, m)) +
