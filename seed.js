@@ -6,7 +6,30 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.12';
+const BUILD = '2026.11.29.14';
+
+/* Build 2026.11.29.14 — THE MEMBER SIDEBAR (Steven's order of
+   2026-11-29): "Make it have the side bar that opens and closes
+   with all the nice things that they picked out and the
+   recommended ones go only here and all the personally stuff is
+   easy available here." Every page now carries a slide-in drawer
+   behind a "☰ My Reel" header toggle (close button, backdrop tap
+   and Esc all close it; at phone widths it sits inside the
+   viewport with its own internal scroll, per the .13 lesson).
+   Inside: the member's personal links up top (profile, taste
+   pickers, the Deck for the keeper's admin account, sign out),
+   then Continue Watching, Favorites, Watch Later and their taste
+   chips as compact poster rows — and the house's recommendations,
+   which render ONLY in this drawer now: the "Recommended for you"
+   rail was removed from the home page and the profile, and the
+   selection itself (recommendationsFor) is unchanged, only its
+   rendering moved. Signed-out visitors open the same drawer to an
+   honest join-free invitation — no picks are faked for a guest.
+   Audited and deliberately left standing: "New in your favorites"
+   (new arrivals inside the member's own followed shelves, not a
+   recommendation), Member Favorites and New Today (house-wide,
+   not personal). This build rides in the same push as build .13
+   (the Models panel viewport fix + in-place profile pickers). */
 
 /* Build 2026.11.29.12 — EVERY MODEL A PROFILE (Steven's orders of
    2026-11-29): "Make every model have a unique collection and

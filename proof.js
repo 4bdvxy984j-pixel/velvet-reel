@@ -831,7 +831,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.12', seed.BUILD === '2026.11.29.12');
+  t('profile8: build is 2026.11.29.14', seed.BUILD === '2026.11.29.14');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1038,6 +1038,116 @@ async function main() {
   t('series12: an unknown series 404s', r.status === 404);
   t('series12: the in-house sequences are record-proven — Taboo\u2019s Part 3 stands in the catalog carrying its series place, its shelf status untouched by this build (the keeper\u2019s pending cast judgment from build .7)',
     Object.values(store.state.videos).some(v => v.series === 'taboo' && v.installment === 3));
+
+  /* build 2026.11.29.13 — the Models panel stays on the phone
+     screen, and the profile pickers toggle in place. The panel was
+     anchored right:0 to the Models nav item at width
+     min(330px,88vw); on a phone the nav wraps, the item sits
+     mid-header, and the panel ran off the left edge, clipping every
+     model name (the keeper's screenshot). */
+  r = await req(anon, 'GET', '/');
+  const media13 = r.text.indexOf('@media (max-width:640px)');
+  t('fix13: on narrow screens the panel re-anchors to the header — nav item static, header the containing block, panel inside both viewport edges at width auto, top just under the header',
+    media13 >= 0 &&
+    r.text.indexOf('header.top{position:relative}') > media13 &&
+    r.text.indexOf('.navdrop{position:static}') > media13 &&
+    r.text.indexOf('.dropanel{left:-8px;right:-8px;width:auto') > media13 &&
+    r.text.indexOf('top:calc(100% + 8px)') > media13);
+  t('fix13: the panel height is capped against the viewport and it scrolls internally — the whole roster cannot run off the bottom',
+    r.text.indexOf('max-height:min(72vh,calc(100dvh - 210px))') > media13 && r.text.includes('overflow-y:auto'));
+  t('fix13: dropdown rows cannot clip a name — the name may shrink and wrap, the pills never shrink',
+    r.text.indexOf('.modelrow .mn{min-width:0}') > media13 && r.text.indexOf('.modelrow .pill{flex:none}') > media13);
+  t('fix13: the desktop panel rule stands exactly as built in .12',
+    r.text.includes('.dropanel{position:absolute;top:calc(100% + 10px);right:0;width:min(330px,88vw);max-height:72vh;overflow-y:auto'));
+
+  /* the pickers: wiring on the page, fallback intact, and the
+     toggle endpoints round-tripping exactly as before — each
+     round-trip restores the state it found */
+  const pickStateOnPage13 = (page, url) => {
+    const i = page.lastIndexOf('data-pick="' + url + '"');
+    return i >= 0 && page.slice(Math.max(0, i - 90), i).includes('faved');
+  };
+  const pickRoundTrip13 = async (url, was) => {
+    let rr = await req(mem, 'POST', url, null, { Accept: 'application/json' });
+    const flipped = JSON.parse(rr.text).favorite === !was;
+    const page = await req(mem, 'GET', '/profile');
+    const agrees = pickStateOnPage13(page.text, url) === !was &&
+      page.text.includes('data-pick="' + url + '" data-pick-remove="1"') === !was;
+    rr = await req(mem, 'POST', url, null, { Accept: 'application/json' });
+    const restored = JSON.parse(rr.text).favorite === was;
+    return flipped && agrees && restored;
+  };
+  r = await req(mem, 'GET', '/profile');
+  t('fix13: every profile picker carries the in-place wiring — shelves, collections, models — driven by the response, never a guess',
+    r.text.includes('data-pick="/follow/') && r.text.includes('data-pick="/favcol/') && r.text.includes('data-pick="/favmodel/') &&
+    r.text.includes('closest("[data-pick]")') && r.text.includes('typeof j.favorite'));
+  t('fix13: the plain form POSTs remain as the no-JS fallback',
+    r.text.includes('<form class="inline" method="POST" action="/follow/') &&
+    r.text.includes('<form class="inline" method="POST" action="/favcol/') &&
+    r.text.includes('<form class="inline" method="POST" action="/favmodel/'));
+  const folSlug13 = store.state.roster.find(x => x.status === 'active').slug;
+  t('fix13: the follow toggle round-trips as JSON and the re-rendered profile agrees both ways',
+    await pickRoundTrip13('/follow/' + folSlug13, memberRec.follows.includes(folSlug13)));
+  t('fix13: the collection toggle round-trips as JSON and the re-rendered profile agrees both ways',
+    await pickRoundTrip13('/favcol/danger', (memberRec.favCollections || []).includes('danger')));
+  t('fix13: the model toggle round-trips as JSON and the re-rendered profile agrees both ways',
+    await pickRoundTrip13('/favmodel/kay-parker', memberRec.favModels.includes('kay-parker')));
+
+  /* build 2026.11.29.14 — the member sidebar. The drawer's segment
+     of a page is sliced out by its panel markers so every assertion
+     can say WHERE a thing renders: recommendations inside the
+     drawer, and nowhere else on the page. */
+  const sbSeg = text => { const a = text.indexOf('id="sbPanel"'); const b = a >= 0 ? text.indexOf('</aside>', a) : -1; return a >= 0 && b > a ? text.slice(a, b) : ''; };
+  const sbRest = text => { const a = text.indexOf('id="sbPanel"'); const b = a >= 0 ? text.indexOf('</aside>', a) : -1; return a >= 0 && b > a ? text.slice(0, a) + text.slice(b) : text; };
+
+  r = await req(anon, 'GET', '/');
+  let seg14 = sbSeg(r.text), rest14 = sbRest(r.text);
+  t('fix14: the header carries the sidebar toggle and every page carries the panel, backdrop and close control',
+    r.text.includes('id="sbBtn"') && r.text.includes('id="sbPanel"') && r.text.includes('id="sbBg"') && r.text.includes('id="sbClose"') && seg14.length > 0);
+  t('fix14: the open/close wiring is on the page — the toggle, the backdrop, the close button and Esc all work the drawer',
+    r.text.includes('classList.add("open")') && r.text.includes('classList.remove("open")') &&
+    r.text.includes('g.addEventListener("click",close)') && r.text.includes('getElementById("sbClose")'));
+  t('fix14: the drawer is viewport-safe by construction — fixed to the edge, never wider than the screen minus its backdrop strip, full-height with internal scroll',
+    r.text.includes('.sidebar{position:fixed;top:0;right:0') && r.text.includes('width:min(360px,calc(100vw - 40px))') && r.text.includes('overflow-y:auto;padding:16px 16px 44px'));
+  t('fix14: signed-out visitors get the honest invitation — your picks live here, join free — and no faked content',
+    seg14.includes('Your picks live here') && seg14.includes('tell the Reel your favorite types') && seg14.includes('href="/join"') &&
+    !seg14.includes('class="sbrow"') && !seg14.includes('Recommended for you'));
+  t('fix14: recommendations are gone from the signed-out home body — the old join-prompt rail no longer stands there',
+    !rest14.includes('Recommended for you') && !rest14.includes('Picks that learn your taste'));
+
+  const sbFilm = Object.values(store.state.videos).find(v => v.status === 'live' && !memberRec.favorites.includes(v.id) && !memberRec.later.includes(v.id));
+  await req(mem, 'POST', '/fav/' + sbFilm.id, null, { Accept: 'application/json' });
+  await req(mem, 'POST', '/later/' + sbFilm.id, null, { Accept: 'application/json' });
+  r = await req(mem, 'GET', '/');
+  seg14 = sbSeg(r.text); rest14 = sbRest(r.text);
+  t('fix14: the member drawer carries their picks — the favorited, watch-later film stands as a poster row to its watch page',
+    seg14.includes('class="sbrow" href="/watch/' + sbFilm.id + '"') && seg14.includes(escHtml(sbFilm.title)));
+  t('fix14: the member drawer carries their taste and their personal links — profile, the taste pickers, sign out',
+    seg14.includes('Your Taste') && seg14.includes('href="/type/milf"') && seg14.includes('href="/profile"') && seg14.includes('Choose your taste') && seg14.includes('href="/signout"'));
+  t('fix14: recommendations render inside the member drawer — and only there on the home page',
+    seg14.includes('Recommended for you') && seg14.includes('Picked from your favorites and what you\u2019ve watched') && !rest14.includes('Recommended for you'));
+  t('fix14: a regular member\u2019s drawer carries no Deck link',
+    !seg14.includes('href="/deck"'));
+  r = await req(mem, 'GET', '/profile');
+  seg14 = sbSeg(r.text); rest14 = sbRest(r.text);
+  t('fix14: recommendations are gone from the profile body too — the drawer is their only rendering in the house',
+    seg14.includes('Recommended for you') && !rest14.includes('Recommended for you'));
+  t('fix14: the profile\u2019s own shelves still stand where they were — Continue watching, Favorites, Watch Later were not moved',
+    rest14.includes('Continue watching') && rest14.includes('Watch Later') && rest14.includes('Your member key (recovery)'));
+  await req(mem, 'POST', '/fav/' + sbFilm.id, null, { Accept: 'application/json' });
+  await req(mem, 'POST', '/later/' + sbFilm.id, null, { Accept: 'application/json' });
+  t('fix14: the sidebar assertions left the member\u2019s shelves exactly as they found them',
+    !memberRec.favorites.includes(sbFilm.id) && !memberRec.later.includes(sbFilm.id));
+
+  /* the keeper's account already stands in this suite (joined by
+     the build .10 admin proofs with password proofpass9) — sign in
+     as him rather than joining a duplicate the house would refuse */
+  const adm14 = jar(); await req(adm14, 'POST', '/age/enter');
+  await req(adm14, 'POST', '/signin', { email: 'stevenh18818@gmail.com', password: 'proofpass9' });
+  r = await req(adm14, 'GET', '/');
+  seg14 = sbSeg(r.text);
+  t('fix14: the keeper admin account\u2019s drawer carries the Deck link',
+    seg14.includes('href="/deck"') && seg14.includes('Keeper\u2019s Deck'));
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

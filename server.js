@@ -311,18 +311,80 @@ function newInFavoritesRail(m, live) {
   }
   return '<h2>New in your favorites <span class="small">' + todayCount + ' new today · ' + films.length + ' this week</span></h2><div class="grid">' + films.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
 }
-function recommendationsRail(req, m, live) {
-  if (!m) {
-    return '<h2>Recommended for you</h2><div class="card"><h3 style="margin-top:0">Picks that learn your taste</h3><p class="lede">Join free and tell the Reel your favorite types — it will flag what\u2019s new in them, hunt for more of them every day, and pick films for you from them.</p><p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p></div>';
-  }
-  const recs = recommendationsFor(m, live, 12);
+/* ---------- the member sidebar (build 2026.11.29.14) ----------
+   Steven's order: "Make it have the side bar that opens and
+   closes with all the nice things that they picked out and the
+   recommended ones go only here and all the personally stuff is
+   easy available here." A slide-in drawer on every page: the
+   member's own picks (Continue Watching, Favorites, Watch Later,
+   their taste), their personal links (profile, taste pickers,
+   sign out, the Deck for the keeper's admin account) — and the
+   house's recommendations, which render HERE AND NOWHERE ELSE.
+   The "Recommended for you" rail that stood on the home page and
+   on the profile until this build is gone from both; the
+   selection itself (recommendationsFor, unchanged) renders only
+   inside this drawer, as compact poster rows. Signed-out
+   visitors get the same drawer carrying an honest invitation —
+   no picks are faked for a guest. (The "New in your favorites"
+   rail is NOT a recommendation — it is new arrivals inside the
+   member's own followed shelves — and Member Favorites / New
+   Today are house-wide, not personal; those stand where they
+   were, audited and untouched.) */
+function sbRow(v) {
+  return '<a class="sbrow" href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt=""><span class="sbt">' + esc(v.title) + '</span></a>';
+}
+function sidebarRecs(m, live) {
+  const head = '<h2>Recommended for you</h2>';
+  const recs = recommendationsFor(m, live, 8);
   if (!recs.length) {
     if (!hasFavoriteTypes(m) && !(m.continueWatching || []).length) {
-      return '<h2>Recommended for you</h2><div class="card"><p class="lede" style="margin:0">Pick some favorite types and this rail fills with picks from them — tap ★ Favorite on any shelf or collection, or choose them on <a href="/profile">your profile</a>.</p></div>';
+      return head + '<p class="small" style="margin:0 10px">Pick some favorite types and this panel fills with picks from them — tap ★ Favorite on any shelf or collection, or choose them on <a href="/profile">your profile</a>.</p>';
     }
-    return '<h2>Recommended for you</h2><div class="card"><p class="lede" style="margin:0">You\u2019ve already been through everything the shelves hold for your favorites — the Scout hunts for more every day.</p></div>';
+    return head + '<p class="small" style="margin:0 10px">You\u2019ve already been through everything the shelves hold for your favorites — the Scout hunts for more every day.</p>';
   }
-  return '<h2>Recommended for you <span class="small">Picked from your favorites and what you\u2019ve watched — this house\u2019s own shelves only, nothing tracked anywhere else</span></h2><div class="grid">' + recs.map(v => tile(v, m)).join('') + '</div>';
+  return head + '<p class="small" style="margin:0 10px 6px">Picked from your favorites and what you\u2019ve watched — this house\u2019s own shelves only, nothing tracked anywhere else</p>' + recs.map(sbRow).join('');
+}
+function memberSidebar(req, m) {
+  let inner = '<div class="sbhead"><span class="sbtitle">' + (m ? 'My Reel' : 'Your Reel') + '</span>' +
+    '<button class="btn small" id="sbClose" type="button" aria-label="Close the panel">✕ Close</button></div>';
+  if (!m) {
+    inner += '<h2>Your picks live here</h2>' +
+      '<p class="lede" style="font-size:15.5px">Join free and tell the Reel your favorite types — your favorites, your watch-later list and the films you are in the middle of will wait for you in this panel, and the Reel will pick recommendations for you from your favorites. They live here, and nowhere else in the house.</p>' +
+      '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>';
+    return '<div class="sbbg" id="sbBg" hidden></div><aside class="sidebar" id="sbPanel" hidden aria-hidden="true" aria-label="Your Reel panel">' + inner + '</aside>';
+  }
+  const live = liveVideos();
+  const byId = id => S().videos[id];
+  const shelfOf = ids => (ids || []).map(byId).filter(v => v && v.status === 'live');
+  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live');
+  const favFilms = shelfOf(m.favorites);
+  const laterFilms = shelfOf(m.later);
+  const sbList = (vids, capN, total, label) => vids.slice(0, capN).map(sbRow).join('') +
+    (total > capN ? '<p class="small" style="margin:6px 10px 0">All ' + total + ' ' + label + ' on <a href="/profile">your profile</a>.</p>' : '');
+  const sbEmpty = text => '<p class="small" style="margin:0 10px">' + text + '</p>';
+  /* the personal stuff, easy available at the top of the drawer */
+  inner += '<div style="margin-top:10px">' +
+    '<a class="sblink" href="/profile">My Reel — your profile</a>' +
+    '<a class="sblink" href="/profile">Choose your taste</a>' +
+    (m.role === 'admin' ? '<a class="sblink" href="/deck">The Keeper\u2019s Deck</a>' : '') +
+    '<a class="sblink" href="/signout">Sign out</a></div>';
+  /* the recommended ones — only here */
+  inner += sidebarRecs(m, live);
+  /* all the nice things they picked out */
+  inner += '<h2>Continue watching</h2>' + (cont.length ? sbList(cont, 6, cont.length, 'waiting') : sbEmpty('Films you open will wait for you here.'));
+  inner += '<h2>Favorites</h2>' + (favFilms.length ? sbList(favFilms, 8, favFilms.length, 'favorites') : sbEmpty('Tap the heart on any film and it lands here.'));
+  inner += '<h2>Watch Later</h2>' + (laterFilms.length ? sbList(laterFilms, 8, laterFilms.length, 'saved for later') : sbEmpty('Nothing saved for later yet.'));
+  inner += '<h2>Your Taste</h2>';
+  if (hasFavoriteTypes(m)) {
+    inner += '<div class="tastechips">' +
+      favTypeSlugs(m).map(slug => '<a class="chip" href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a>').join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
+      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
+      '</div>';
+  } else {
+    inner += sbEmpty('No favorite types yet — <a href="/profile">pick them on your profile</a>.');
+  }
+  return '<div class="sbbg" id="sbBg" hidden></div><aside class="sidebar" id="sbPanel" hidden aria-hidden="true" aria-label="Your Reel panel">' + inner + '</aside>';
 }
 function slugify(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -426,8 +488,37 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .emberdoor{text-align:center;border-color:var(--brass);padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(232,201,135,.26),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
+/* the member sidebar (build 2026.11.29.14) — a slide-in drawer
+   that carries the member's picks, the house's recommendations
+   (which live ONLY here now), and their personal links. Fixed to
+   the right edge, never wider than the viewport minus a backdrop
+   strip (the .13 lesson: nothing runs off a phone screen), full
+   height against the dynamic viewport, scrolling internally. */
+.sbbg{position:fixed;inset:0;background:rgba(5,1,3,.62);z-index:90}
+.sidebar{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(360px,calc(100vw - 40px));background:linear-gradient(180deg,var(--panel2),var(--panel));border-left:1px solid var(--brass);z-index:95;overflow-y:auto;padding:16px 16px 44px;transform:translateX(105%);transition:transform .28s ease;box-shadow:-18px 0 44px rgba(0,0,0,.62)}
+.sidebar.open{transform:translateX(0)}
+.sidebar h2{font-size:19px;margin:24px 0 8px}
+.sbhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sbtitle{font-size:21px;color:var(--brass2);letter-spacing:.04em}
+.sblink{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--ink);font-size:16px}
+.sblink:hover{background:rgba(201,163,92,.14);text-decoration:none}
+.sbrow{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;color:var(--ink)}
+.sbrow:hover{background:rgba(201,163,92,.14);text-decoration:none}
+.sbrow img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#000;flex:none}
+.sbrow .sbt{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
 footer a{color:var(--brass2)}
-@media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}}
+/* build 2026.11.29.13 — the Models panel on a phone: it was anchored
+   right:0 to the Models nav item at width min(330px,88vw); on a phone
+   the nav wraps and that item sits mid-header, so the panel ran off
+   the LEFT edge of the screen and clipped every model name (the
+   keeper's screenshot). On narrow screens the panel now anchors to
+   the header itself (navdrop goes static, header becomes the
+   containing block): left/right -8px against the wrap's 18px side
+   padding lands it 10px inside each viewport edge, width auto, top
+   just under the header, height capped so its bottom stays on
+   screen, still scrolling internally. Rows: the name may shrink and
+   wrap (min-width:0), the pills never shrink. Desktop is untouched. */
+@media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}header.top{position:relative}.navdrop{position:static}.dropanel{left:-8px;right:-8px;width:auto;top:calc(100% + 8px);max-height:min(72vh,calc(100vh - 210px));max-height:min(72vh,calc(100dvh - 210px))}.modelrow .mn{min-width:0}.modelrow .pill{flex:none}}
 `;
 
 const SEARCH_FORM = '<form class="searchbar" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
@@ -436,6 +527,7 @@ function layout(req, title, body, opts) {
   opts = opts || {};
   const m = member(req);
   const nav = [
+    '<button class="btn small" id="sbBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sbPanel">☰ My Reel</button>',
     '<a class="btn small" href="/">Shelves</a>',
     modelsNav(),
     '<a class="btn small" href="/search">Search</a>',
@@ -448,9 +540,10 @@ function layout(req, title, body, opts) {
     '<meta name="rating" content="adult">' +
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
+    (opts.bare ? '' : memberSidebar(req, m)) +
     body +
     (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
-    (opts.bare ? '' : DROP_JS) +
+    (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
     '</div></body></html>';
 }
 /* The Models dropdown (build 2026.11.29.12, Steven's order:
@@ -478,6 +571,21 @@ const DROP_JS = '<script>' +
   'b.addEventListener("click",function(e){e.stopPropagation();var open=p.hidden;p.hidden=!open;b.setAttribute("aria-expanded",String(open));});' +
   'document.addEventListener("click",function(e){if(!p.hidden&&!p.contains(e.target)&&e.target!==b)close();});' +
   'document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});})();' +
+  '</script>';
+
+/* The sidebar's open/close (build 2026.11.29.14) — the header
+   toggle opens and closes it, and so do its own Close button, a
+   tap on the backdrop, and Esc. It slides: unhide first, then the
+   .open class lands on the next frame so the transition runs;
+   closing reverses it and re-hides once the slide is done. */
+const SIDEBAR_JS = '<script>' +
+  '(function(){var b=document.getElementById("sbBtn"),p=document.getElementById("sbPanel"),g=document.getElementById("sbBg"),c=document.getElementById("sbClose");if(!b||!p||!g)return;' +
+  'function open(){g.hidden=false;p.hidden=false;requestAnimationFrame(function(){p.classList.add("open");});b.setAttribute("aria-expanded","true");p.setAttribute("aria-hidden","false");}' +
+  'function close(){p.classList.remove("open");b.setAttribute("aria-expanded","false");p.setAttribute("aria-hidden","true");setTimeout(function(){if(!p.classList.contains("open")){p.hidden=true;g.hidden=true;}},300);}' +
+  'b.addEventListener("click",function(e){e.stopPropagation();if(p.classList.contains("open"))close();else open();});' +
+  'g.addEventListener("click",close);' +
+  'if(c)c.addEventListener("click",close);' +
+  'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("open"))close();});})();' +
   '</script>';
 
 function tile(v, m) {
@@ -529,6 +637,38 @@ function seriesCard(s) {
 const CLIENT_JS = '<script>' +
   'document.addEventListener("click",function(e){var b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();' +
   'fetch("/fav/"+b.dataset.fav,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{b.classList.toggle("on",j.favorite);b.textContent=j.favorite?"♥":"♡";}).catch(()=>{});});' +
+  '</script>';
+
+/* Profile pickers toggle in place (build 2026.11.29.13, Steven's
+   order: "Make it stay while you choose your stuff instead of one
+   at a time"). Every picker on /profile — shelves & sub-shelves,
+   performer collections, models, and the Your Taste remove rows —
+   was a plain form POST: each tap reloaded the whole page and threw
+   the member back to the top, so choosing several favorites meant
+   tap, reload, scroll back, tap. The buttons now carry
+   data-pick="<toggle url>"; this script follows the watch-page
+   heart's convention: POST the SAME endpoint with an Accept:
+   application/json header (those endpoints have always answered
+   {favorite:on} to it) and flip the gold state from the response —
+   so a failed request changes nothing on screen and never lies
+   about what is saved. Every control for one target shares its
+   data-pick url and stays in sync, and a toggle-off also takes the
+   target's Your Taste row and chip off the page. The plain form
+   POST remains untouched as the no-JS fallback. */
+const PICK_JS = '<script>' +
+  'document.addEventListener("click",function(e){var b=e.target.closest("[data-pick]");if(!b)return;e.preventDefault();' +
+  'if(b.dataset.busy)return;b.dataset.busy="1";var url=b.dataset.pick;' +
+  'fetch(url,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{' +
+  'delete b.dataset.busy;if(!j||typeof j.favorite!=="boolean")return;var on=j.favorite;' +
+  'document.querySelectorAll("[data-pick=\\""+url+"\\"]").forEach(function(x){' +
+  'if(x.hasAttribute("data-pick-remove"))return;' +
+  'x.classList.toggle("faved",on);' +
+  'var tx=x.textContent;x.textContent=on?(tx.indexOf("★")===0?tx:"★ "+tx):tx.replace(/^★ /,"");});' +
+  'if(!on){var rb=document.querySelector("[data-pick=\\""+url+"\\"][data-pick-remove]");' +
+  'if(rb){var row=rb.closest("div.row");if(row)row.remove();}' +
+  'var seg=url.split("/");var href=(seg[1]==="follow"?"/type/":seg[1]==="favcol"?"/collection/":"/model/")+seg[2];' +
+  'var chip=document.querySelector(".tastechips a[href=\\""+href+"\\"]");if(chip)chip.remove();}' +
+  '}).catch(function(){delete b.dataset.busy;});});' +
   '</script>';
 
 function gatePage() {
@@ -608,7 +748,9 @@ function homePage(req) {
     return '<h2>' + (fav ? '★ ' : '') + esc(title) + (fav ? FAV_PILL : '') + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
   };
   if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, live);
-  body += recommendationsRail(req, m, live);
+  /* build 2026.11.29.14: the Recommended for you rail no longer
+     stands on the home page — recommendations live only in the
+     member sidebar now (see memberSidebar). */
   if (m && m.follows.length) {
     for (const slug of m.follows) {
       body += shelf(typeName(slug) + ' — your type', live.filter(v => v.types.includes(slug)), '/type/' + slug, true);
@@ -1077,21 +1219,21 @@ function profilePage(req) {
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
       '</div>' +
       '<div class="card" style="margin-top:0">' +
-      favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit">Remove</button></form></div>').join('') +
-      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
-      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + x.slug + '">★ ' + esc(x.name) + (x.classic && !x.collection ? ' — Classic Model' : ' — Model') + '</a><form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small" type="submit">Remove</button></form></div>' : ''; }).join('') +
+      favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit" data-pick="/follow/' + slug + '" data-pick-remove="1">Remove</button></form></div>').join('') +
+      favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit" data-pick="/favcol/' + col + '" data-pick-remove="1">Remove</button></form></div>' : ''; }).join('') +
+      favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + x.slug + '">★ ' + esc(x.name) + (x.classic && !x.collection ? ' — Classic Model' : ' — Model') + '</a><form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small" type="submit" data-pick="/favmodel/' + x.slug + '" data-pick-remove="1">Remove</button></form></div>' : ''; }).join('') +
       '</div>';
   } else {
     body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
   }
   body += '<h3>Shelves &amp; sub-shelves</h3><div class="row">' +
-    S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' faved' : '') + '" type="submit">' + (m.follows.includes(r.slug) ? '★ ' : '') + esc(r.name) + '</button></form>').join('') + '</div>';
+    S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' faved' : '') + '" type="submit" data-pick="/follow/' + r.slug + '">' + (m.follows.includes(r.slug) ? '★ ' : '') + esc(r.name) + '</button></form>').join('') + '</div>';
   const hunts = (S().performerHunts || []).filter(h => h.status === 'active');
   if (hunts.length) {
     body += '<h3>Performer collections</h3><div class="row">' +
-      hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
+      hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit" data-pick="/favcol/' + h.collection + '">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
   }
-  const pickerRow = list => '<div class="row">' + list.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
+  const pickerRow = list => '<div class="row">' + list.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit" data-pick="/favmodel/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
   const rosterMods = allModels().filter(x => x.collection);
   if (rosterMods.length) body += '<h3>Models</h3>' + pickerRow(rosterMods);
   const classicMods = allModels().filter(x => x.classic && !x.collection);
@@ -1100,14 +1242,16 @@ function profilePage(req) {
   /* (f) New in Your Favorites, standing on the profile itself */
   if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, liveVideos());
 
-  /* (g) unchanged: key card, the three shelves, recommendations */
+  /* (g) unchanged: key card and the three shelves. Build
+     2026.11.29.14: the recommendations rail no longer stands on
+     the profile either — recommendations live only in the member
+     sidebar now (see memberSidebar). */
   body += '<div class="card"><h3 style="margin-top:0">Your member key (recovery)</h3><p>Keep this somewhere safe — it is the only way back in if you lose your password.</p><p class="kv">' + esc(m.memberKey) + '</p></div>';
   const section = (t, vids, empty) => '<h2>' + t + '</h2>' + (vids.length ? '<div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>' : '<p class="lede">' + empty + '</p>');
   body += section('Continue watching', cont, 'Films you open will wait for you here.');
   body += section('Favorites', favFilms, 'Tap the heart on any film and it lands here.');
   body += section('Watch Later', laterFilms, 'Nothing saved for later yet.');
-  body += recommendationsRail(req, m, liveVideos());
-  return layout(req, 'My Reel', body + CLIENT_JS);
+  return layout(req, 'My Reel', body + CLIENT_JS + PICK_JS);
 }
 
 /* ---------- deck ---------- */
