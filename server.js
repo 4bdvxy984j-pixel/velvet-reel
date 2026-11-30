@@ -303,7 +303,7 @@ function allSeries() {
       return a.title.localeCompare(b.title);
     });
     const yrs = films.map(v => v.year).filter(y => typeof y === 'number');
-    out.push({ slug, name: def.name, kind: def.kind || 'movies', note: def.note || '', films, count: films.length,
+    out.push({ slug, name: def.name, kind: def.kind || 'movies', note: def.note || '', gaps: Array.isArray(def.gaps) ? def.gaps : null, films, count: films.length,
       numbered: films.filter(v => typeof v.installment === 'number').length,
       portrait: films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0],
       span: !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs)) });
@@ -1743,6 +1743,33 @@ function seriesPage(req, slug) {
           body += '<h3 class="gap" style="margin-top:26px">Episode #' + n + ' — not yet on the Reel</h3>' +
             '<p class="small" style="margin:0 0 6px">This episode\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
         }
+      }
+    }
+    body += films.filter(v => typeof v.installment !== 'number').map(v =>
+      (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '') + '<div class="grid">' + tile(v, m) + '</div>').join('');
+    return layout(req, s.name + ' — Series', body + MEMBER_JS);
+  }
+  if (Array.isArray(s.gaps)) {
+    /* Declared-gap movie runs (build 2026.11.30.32, hunt 32): the
+       short numbered-volume lines whose missing volumes a hunt has
+       already sought. Their places render in order — each held
+       film under its place's heading, in the standing shape (a
+       volume held as two scene records stands as two prints at
+       the one place) — and a declared gap, or a place this member
+       has hidden (build .30), as the honest gap marker of the
+       episodic pattern. Only the definition's own
+       `gaps` are marked: a sparse line that declares none keeps
+       the standing rendering below, its numbers places, not
+       promises. */
+    const heldNums = [...new Set(s.films.filter(v => typeof v.installment === 'number').map(v => v.installment))];
+    const places = [...new Set([...heldNums, ...s.gaps])].sort((a, b) => a - b);
+    for (const n of places) {
+      const here = films.filter(v => v.installment === n);
+      if (here.length) {
+        body += here.map(v => '<h3 style="margin-top:26px">Part ' + n + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>').join('');
+      } else {
+        body += '<h3 class="gap" style="margin-top:26px">Part #' + n + ' — not yet on the Reel</h3>' +
+          '<p class="small" style="margin:0 0 6px">This installment\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
       }
     }
     body += films.filter(v => typeof v.installment !== 'number').map(v =>

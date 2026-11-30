@@ -156,7 +156,46 @@ const path = require('path');
    and the Next-Episode drawer and the .30 taste system read
    the new episodes by their (season, episode) places like any
    other film. Totals: 1,976 live / 0 deck; series 23 → 26. */
-const BUILD = '2026.11.30.31';
+/* BUILD .32 (2026-11-30) — THE NUMBERED-VOLUME LINES STAND.
+   The keeper's order: "Put stuff like this in serie and collect
+   them — things that can be collected across the board like
+   this" (over Asian Penetration Vol 3, Black Cherry Co Eds 5,
+   Cream Queens Part 1). Hunt-32 audited the whole live catalog
+   for records whose OWN titles carry a collectible-line marker
+   and found fourteen lines that stand as series NOW, from
+   records already in the house — this build files them: 22
+   volumes across 23 records take their series places, and no
+   new record shelves. DP Dolls (Vols 1–4) and Cream Queens
+   (Parts 1–2) stand complete and say so; Demon In Pants stands
+   complete at 1–2. House Of Ass stands on 1 and 3 with Vol 2 a
+   gap; Black Cherry Co Eds on Parts 3 and 5 with 1, 2 and 4 as
+   gaps — those volumes were hunted on all three sources and
+   NOT FOUND AT DISCOVERY, and the gaps are declared on the
+   series definitions (`gaps`), so the pages mark the places
+   honestly instead of promising them. MMTN stands on #2 and
+   #3 with #1 a gap the Dec 1 gating may fill (a print was
+   found and staged). Eight lines stand on their held
+   beginnings: American Ass, Classic Retro Orgy Best Of, Cum
+   Catchers, Cunt Gushers (its Vol 1 held as two scene records
+   from the disc, both under the one place), Girlfriend
+   Auditions, Kamikaze Anal Cum Lovers, Kurea Hasumi Lesbian
+   Uncensored, Trailer Park Taboo. The Russian Feet 13 print
+   joins the standing Russian Feet series as No. 13 — its own
+   title carries the place and its 91 minutes sit inside that
+   line's own shape (its standing prints run 32–153 minutes).
+   The Taboo 9 print does NOT join Taboo: the standing series
+   is the feature line (its three members run 85–99 minutes)
+   and an 11-minute scene print falls below the house's
+   series-entry standard — the marker is on its title, but
+   filing it as Part 9 would claim it is the ninth feature,
+   and its record does not vouch for that. NOT filed: the 21
+   standalone lines (Asian Penetration's Vol 3 among them —
+   its beginning surfaced nowhere), the 13 excluded groups,
+   the 3 descriptor pairs held for the keeper's judgment, and
+   the 8 beginnings-found lines, which stand after Dec 1
+   gating in a later build. Totals: 1,976 live / 0 deck;
+   series 26 → 40. */
+const BUILD = '2026.11.30.32';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -810,7 +849,30 @@ const SERIES = [
      episode under the My Family Pies precedent. */
   { slug: 'bratty-sis', name: 'Bratty Sis', kind: 'show', note: 'The Reel\u2019s run of Bratty Sis begins at Season 3. Seasons 1 and 2 do not exist on the house\u2019s sources in any form a record will vouch for — four hunts have looked, on all three sources — so the run starts where the verifiable record starts, and says so plainly.' },
   { slug: 'moms-teach-sex', name: 'MomsTeachSex', kind: 'show', note: 'The Reel\u2019s run of MomsTeachSex begins at Season 9, the earliest season the house\u2019s sources carry in verifiable form. Season 1 was hunted the same way, more than once, and does not exist on them in a form a record will vouch for; no season before the ninth stands verified in the run, so the run starts where the record starts.' },
-  { slug: 'step-siblings-caught', name: 'Step Siblings Caught', kind: 'show', note: 'The run stands on Season 1, Episode 9 — the one episode the sources carry with its place on its own record, verified through the Pornhub fallback. The eight places before it stand marked as gaps, the way My Family Pies stands: a season stands on the episodes that verify.' }
+  { slug: 'step-siblings-caught', name: 'Step Siblings Caught', kind: 'show', note: 'The run stands on Season 1, Episode 9 — the one episode the sources carry with its place on its own record, verified through the Pornhub fallback. The eight places before it stand marked as gaps, the way My Family Pies stands: a season stands on the episodes that verify.' },
+  /* build 2026.11.30.32 (hunt 32): the numbered-volume lines the
+     audit found standing in the house's own records — each line's
+     held volumes take their places on their records' own title
+     markers. A line's `gaps` names the volumes its numbering
+     implies and a hunt has already sought: those places render
+     as honest gap markers on the series page (the episodic
+     pattern of builds .27/.31, carried to these short runs).
+     Lines whose numbers run sparse by nature carry no `gaps`
+     and keep the standing rendering — a place, not a promise. */
+  { slug: 'dp-dolls', name: 'DP Dolls', kind: 'movies', gaps: [], note: 'The run stands complete as the sources carry it: Volumes 1–4 are every volume of DP Dolls the sources hold — a hunt for a fifth volume found nothing, so nothing is missing that the record could fill.' },
+  { slug: 'cream-queens', name: 'Cream Queens', kind: 'movies', gaps: [], note: 'The run stands complete as the sources carry it: Parts 1 and 2 are the whole run the sources hold — a hunt for a third part found nothing, so nothing is missing that the record could fill.' },
+  { slug: 'demon-in-pants', name: 'Demon In Pants', kind: 'movies', gaps: [], note: 'The run stands complete as the sources carry it: Volumes 1 and 2 are the whole run the sources hold — a hunt for a third volume found nothing, so nothing is missing that the record could fill.' },
+  { slug: 'house-of-ass', name: 'House Of Ass', kind: 'movies', gaps: [2], note: 'Volume 2 was hunted on all three of the house\u2019s sources and not found on any of them; its place stands as a gap, honestly marked, until a print surfaces.' },
+  { slug: 'black-cherry-co-eds', name: 'Black Cherry Co Eds', kind: 'movies', gaps: [1, 2, 4], note: 'Parts 1, 2 and 4 were hunted on all three of the house\u2019s sources and not found on any of them; their places stand as gaps, honestly marked. The run stands on the parts the record vouches for: 3 and 5.' },
+  { slug: 'mmtn-megane-succubus-and-lotion', name: 'MMTN Megane Succubus And Lotion', kind: 'movies', gaps: [1], note: 'Volume 1 was found at the sources and stands in the Dec 1 gating queue; until it passes the house\u2019s gates, its place stands as a gap.' },
+  { slug: 'american-ass', name: 'American Ass', kind: 'movies', gaps: [], note: 'A second volume was found at the sources and stands in the Dec 1 gating queue; the run stands on its beginning until that print passes the house\u2019s gates.' },
+  { slug: 'cunt-gushers', name: 'Cunt Gushers', kind: 'movies', gaps: [], note: 'Volume 1 stands here as two scene records from the disc — both carry the volume\u2019s own marker in their titles, so they share the one place. A second volume was found at the sources and stands in the Dec 1 gating queue.' },
+  { slug: 'kurea-hasumi-lesbian-uncensored', name: 'Kurea Hasumi Lesbian Uncensored', kind: 'movies', gaps: [], note: 'A second volume was found at the sources and stands in the Dec 1 gating queue; the run stands on its beginning until that print passes the house\u2019s gates.' },
+  { slug: 'classic-retro-orgy-best-of', name: 'Classic Retro Orgy Best Of', kind: 'movies', gaps: [] },
+  { slug: 'cum-catchers', name: 'Cum Catchers', kind: 'movies', gaps: [] },
+  { slug: 'girlfriend-auditions', name: 'Girlfriend Auditions', kind: 'movies', gaps: [] },
+  { slug: 'kamikaze-anal-cum-lovers', name: 'Kamikaze Anal Cum Lovers', kind: 'movies', gaps: [] },
+  { slug: 'trailer-park-taboo', name: 'Trailer Park Taboo', kind: 'movies', gaps: [] }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or

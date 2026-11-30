@@ -281,8 +281,8 @@ async function main() {
     (store.state.videos['vc04c5640bd576e'] || {}).series === 'insatiable' && (store.state.videos['vc04c5640bd576e'] || {}).installment === 2);
   t('fix21: the unnumbered series kin carry no series place — the Roxanne Hall Barefoot Confidential entry stands live on its shelf only (a missing installment is a gap, never papered over); the four Foot Fetish Fantasies titles stood the same way at .21 and are governed by fix22 from .22 on',
     (store.state.videos['v0a4100dab4a961'] || {}).status === 'live' && (store.state.videos['v0a4100dab4a961'] || {}).series == null);
-  t('fix21: the house carries 25 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes, plus build .31\u2019s three hunt-30 shows (a twenty-sixth stands by name — see fix22)',
-    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 25);
+  t('fix21: the house carries 39 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes, plus build .31\u2019s three hunt-30 shows, plus build .32\u2019s fourteen hunt-32 volume lines (a fortieth stands by name — see fix22)',
+    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 39);
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('org: Foot Fetish page prints its organized count (260 at build .31 — hunt-30\u2019s five foot-filed episodes joined the shelf, Barefoot Confidential\u2019s two among them)', r.text.includes('260 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
@@ -300,17 +300,17 @@ async function main() {
   const FFF22 = ["v7d270e9cbb7900", "vbfe01bc3a7b055", "v7f760f535a55bf", "v4817326a6cafa3"];
   const f22Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   const fff22 = f22Live.filter(v => v.series === 'foot-fetish-fantasies');
-  t('fix22: the series roster carries Foot Fetish Fantasies — 26 series definitions in all (12 at .25 + the seven hunt-22 series build .26 stood up + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows)',
-    (seed.SERIES || []).length === 26 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
+  t('fix22: the series roster carries Foot Fetish Fantasies — 40 series definitions in all (12 at .25 + the seven hunt-22 series build .26 stood up + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows + build .32\u2019s fourteen hunt-32 volume lines)',
+    (seed.SERIES || []).length === 40 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
   t('fix22: the Foot Fetish Fantasies group stands at ONE film after build .25 — the Ten-Minute Law took the other three (368, 445 and 512 seconds); the survivor is the 838-second \'Lesbian Foot Fetish Fantasies\', carrying the series by name, and the three taken films are asserted absent',
     fff22.length === 1 && fff22[0].id === 'v7d270e9cbb7900' && FFF22.every(id => id === 'v7d270e9cbb7900' ? ((store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).series === 'foot-fetish-fantasies') : !store.state.videos[id]));
   t('fix22: zero claimed installments — no member of the group carries an installment number, on any record',
     fff22.every(v => v.installment == null) && !f22Live.some(v => v.series === 'foot-fetish-fantasies' && typeof v.installment === 'number'));
-  t('fix22: the house carries 26 standing series — 25 numbered by their records, 1 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four + build .31\u2019s three)',
-    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 26);
+  t('fix22: the house carries 40 standing series — 39 numbered by their records, 1 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four + build .31\u2019s three + build .32\u2019s fourteen)',
+    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 40);
   r = await req(anon, 'GET', '/series');
-  t('fix22: the series index counts 26 and cards Foot Fetish Fantasies at 1 film — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23; build .31\u2019s three hunt-30 shows take it to 26)',
-    r.text.includes('26 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>1 film</span>'));
+  t('fix22: the series index counts 40 and cards Foot Fetish Fantasies at 1 film — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23; build .31\u2019s three hunt-30 shows take it to 26; build .32\u2019s fourteen volume lines take it to 40)',
+    r.text.includes('40 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>1 film</span>'));
   r = await req(anon, 'GET', '/series/foot-fetish-fantasies');
   const FFF_TITLES = ['Lesbian Foot Fetish Fantasies']; /* build .25: the other three titles (Hot JAV…, Jasmina S.…, Vince Karter…) were under ten minutes and the Ten-Minute Law took them; the survivor stands alone */
   const fffIdx = FFF_TITLES.map(x => r.text.indexOf(x));
@@ -357,8 +357,8 @@ async function main() {
     !Object.values(store.state.videos).some(v => /bram stoker/i.test(v.title) || /vuelve/i.test(v.title) || /original living/i.test(v.title)));
   t('fix23: the headline finds stand live — The Vampire Queen at the family\u2019s head, Female Vampire and Muffy The Vampire Layer beside her',
     ['vb5191d9905fac7', 'vb7327793ff0197', 'vd98bd3eddac2e9'].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).types.includes('gothic-vampire')));
-  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane; 26 and 26 at build .31 with hunt-30\u2019s three shows) all trace to the classics, to hunt-22\u2019s feet batch and to the episodic lanes, none to this one',
-    (seed.SERIES || []).length === 26 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 26);
+  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane; 26 and 26 at build .31 with hunt-30\u2019s three shows; 40 and 40 at build .32 with hunt-32\u2019s volume lines) all trace to the classics, to hunt-22\u2019s feet batch, to the episodic lanes and to the volume audit, none to this one',
+    (seed.SERIES || []).length === 40 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 40);
   r = await req(anon, 'GET', '/type/gothic-vampire');
   t('fix23: the family page renders its true count and its head film',
     r.status === 200 && r.text.includes('Gothic &amp; Vampire') && r.text.includes('154 approved films') && r.text.includes('The Vampire Queen'));
@@ -421,10 +421,10 @@ async function main() {
   r = await req(anon, 'GET', '/watch/v7d270e9cbb7900');
   t('fix25: a survivor renders — the 838-second Lesbian Foot Fetish Fantasies, last film of its series',
     r.status === 200 && r.text.includes('Lesbian Foot Fetish Fantasies'));
-  t('fix25: no series stands empty — all 26 series keep at least one live film (19 at build .26 + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows); Foot Fetish Fantasies stands at 1, Pirates at its 2 full features, Russian Feet at its 12',
+  t('fix25: no series stands empty — all 40 series keep at least one live film (19 at build .26 + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows + build .32\u2019s fourteen volume lines); Foot Fetish Fantasies stands at 1, Pirates at its 2 full features, Russian Feet at its 13 (build .32 filed the No. 13 print hunt-32 referred to the series lane)',
     (() => { const bySeries = {}; for (const v of f25Live) if (v.series) bySeries[v.series] = (bySeries[v.series] || 0) + 1;
-      return Object.keys(bySeries).length === 26 && Object.values(bySeries).every(n => n >= 1) &&
-        bySeries['foot-fetish-fantasies'] === 1 && bySeries['pirates'] === 2 && bySeries['russian-feet'] === 12; })());
+      return Object.keys(bySeries).length === 40 && Object.values(bySeries).every(n => n >= 1) &&
+        bySeries['foot-fetish-fantasies'] === 1 && bySeries['pirates'] === 2 && bySeries['russian-feet'] === 13; })());
   t('fix25: no shelf stands empty — every one of the 87 roster shelves keeps at least one live film',
     store.state.roster.filter(x => x.status === 'active').length === 87 &&
     store.state.roster.filter(x => x.status === 'active').every(x => f25Live.some(v => v.types.includes(x.slug))));
@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.31', seed.BUILD === '2026.11.30.31');
+  t('profile8: build is 2026.11.30.32', seed.BUILD === '2026.11.30.32');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1375,7 +1375,7 @@ async function main() {
   }
   t('series12: every series page renders its installments in ascending order (episodic runs by their (season, episode) places since build .31)' + (serOK ? '' : ' — failed at ' + serDetail), serOK);
   r = await req(anon, 'GET', '/series');
-  t('series12: the index lists every standing series with its count (build .26 amendment: Russian Feet is the house\u2019s first MIXED series — 12 films, 10 numbered by their records — and its card says so plainly, "12 films \u00b7 10 numbered"; a fully numbered series reads as installments, and the name-only Foot Fetish Fantasies stands beside them at 1 film)',
+  t('series12: the index lists every standing series with its count (build .26 amendment: Russian Feet is the house\u2019s first MIXED series — 12 films, 10 numbered by their records at .26; build .32\u2019s filing of the No. 13 print has since made it 13 films, 11 numbered — and its card says so plainly; a fully numbered series reads as installments, and the name-only Foot Fetish Fantasies stands beside them at 1 film)',
     Object.entries(seriesLive).every(([sl, films]) => {
       const all = liveNow.filter(v => v.series === sl);
       const want = all.length === films.length ? films.length + ' installment' : all.length + ' films \u00b7 ' + films.length + ' numbered';
@@ -1725,9 +1725,9 @@ async function main() {
     f26Live.filter(v => v.id === 'vaa6552445d54d1').length === 1 &&
     f26Live.filter(v => /caf\u00e9 flesh/i.test(v.title)).length === 1);
   const rf26 = f26Live.filter(v => v.series === 'russian-feet');
-  t('fix26: Russian Feet stands as a series of 12 — ten numbered by their records (5, 7, 37, 41, 44, 53, 54, 57, 58, 59) and two carrying the name alone, no number invented for them',
-    rf26.length === 12 &&
-    JSON.stringify(rf26.map(v => v.installment).filter(n => n != null).sort((a, b) => a - b)) === '[5,7,37,41,44,53,54,57,58,59]' &&
+  t('fix26: Russian Feet stands as a series of 13 — eleven numbered by their records (5, 7, 37, 41, 44, 53, 54, 57, 58, 59 at this build; build .32 has since filed hunt-32\u2019s referred No. 13 print — the fix32 block carries it) and two carrying the name alone, no number invented for them',
+    rf26.length === 13 &&
+    JSON.stringify(rf26.map(v => v.installment).filter(n => n != null).sort((a, b) => a - b)) === '[5,7,13,37,41,44,53,54,57,58,59]' &&
     rf26.filter(v => v.installment == null).length === 2);
   r = await req(anon, 'GET', '/series/russian-feet');
   t('fix26: the Russian Feet series page renders its installments in their own order and claims no number for the unnumbered pair',
@@ -2130,6 +2130,99 @@ async function main() {
   r = await req(tD, 'POST', '/unhide/v790ee6de1d5c9e', null, { Accept: 'application/json' });
   t('fix31: un-hide restores the episode to its place in the run',
     JSON.parse(r.text).hidden === false && !recD.hidden.includes('v790ee6de1d5c9e'));
+
+  /* fix32 (build 2026.11.30.32): THE NUMBERED-VOLUME LINES STAND —
+     hunt-32's audit filed fourteen lines from records already in
+     the house: 22 volumes across 23 records take their places on
+     their own title markers. DP Dolls, Cream Queens and Demon In
+     Pants stand complete; House Of Ass, Black Cherry Co Eds and
+     MMTN carry declared gaps where a hunt sought the volume and
+     did not find it; eight lines stand on their held beginnings.
+     The Russian Feet 13 print joins its standing series; the
+     Taboo 9 scene print does not join the feature line. No new
+     record shelves — the catalog stands at 1,976 live / 0 deck. */
+  const F32 = {
+    'dp-dolls': [1, 2, 3, 4], 'house-of-ass': [1, 3], 'cream-queens': [1, 2],
+    'black-cherry-co-eds': [3, 5], 'mmtn-megane-succubus-and-lotion': [2, 3],
+    'demon-in-pants': [1, 2], 'american-ass': [1], 'classic-retro-orgy-best-of': [1],
+    'cum-catchers': [1], 'cunt-gushers': [1, 1], 'girlfriend-auditions': [1],
+    'kamikaze-anal-cum-lovers': [1], 'kurea-hasumi-lesbian-uncensored': [1],
+    'trailer-park-taboo': [1]
+  };
+  const f32 = slug => Object.values(store.state.videos).filter(v => v.status === 'live' && v.series === slug);
+  t('fix32: the fourteen lines stand at the audit\u2019s own volumes — 22 volumes across 23 records, each installment the number its own title carries',
+    Object.entries(F32).every(([sl, want]) => JSON.stringify(f32(sl).map(v => v.installment).sort((a, b) => a - b)) === JSON.stringify(want)) &&
+    Object.keys(F32).reduce((n, sl) => n + f32(sl).length, 0) === 23);
+  t('fix32: the filing moved no totals — the pinned catalog stands at 1,976 live / 0 deck and the series count stands at 40 definitions, 40 standing (read from the seed itself: the store beside it also carries the proof suite\u2019s own fixture films)',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    (seed.SERIES || []).length === 40 && new Set(seed.CATALOG.filter(v => v.series).map(v => v.series)).size === 40);
+  t('fix32: the referred member candidates were judged on their records — the Russian Feet 13 print joins its series at No. 13, and the Taboo 9 print keeps no series place (an 11-minute scene print below the series-entry standard of a feature line whose members run 85–99 minutes)',
+    (store.state.videos['v656ca055aff511'] || {}).series === 'russian-feet' && (store.state.videos['v656ca055aff511'] || {}).installment === 13 &&
+    f32('russian-feet').length === 13 &&
+    (store.state.videos['v629e6a3406d03c'] || {}).series == null &&
+    JSON.stringify(f32('taboo').map(v => v.installment).sort((a, b) => a - b)) === '[1,2,3]');
+  t('fix32: the lines the audit left standing alone stay unfiled — Asian Penetration\u2019s Vol 3 keeps no series place, and no excluded or judgment-held group gained one',
+    (store.state.videos['vfffb5adbf49935'] || {}).series == null &&
+    ['v936ea4deda8b2d', 'v7786845f50a555', 'v6d95d86a3fc901', 'v7980764ec94e7e'].every(id => (store.state.videos[id] || {}).series == null));
+  r = await req(anon, 'GET', '/series/dp-dolls');
+  t('fix32: DP Dolls stands complete — Volumes 1–4 in their order under the completeness note, no gap anywhere on the page',
+    r.status === 200 && ['Part 1', 'Part 2', 'Part 3', 'Part 4'].every((h, i, a) => r.text.includes(h) && (i === 0 || r.text.indexOf(a[i - 1]) < r.text.indexOf(h))) &&
+    r.text.includes('stands complete as the sources carry it') && !r.text.includes('not yet on the Reel') &&
+    r.text.includes('4 installments on the Reel'));
+  r = await req(anon, 'GET', '/series/cream-queens');
+  t('fix32: Cream Queens stands complete at Parts 1–2 — Steven\u2019s screenshot film at its beginning, the completeness note on the page',
+    r.status === 200 && r.text.includes('href="/watch/vdbf600772af4c2"') && r.text.includes('Part 1') &&
+    r.text.indexOf('Part 1') < r.text.indexOf('Part 2') && r.text.includes('stands complete as the sources carry it'));
+  r = await req(anon, 'GET', '/series/black-cherry-co-eds');
+  t('fix32: Black Cherry Co Eds stands on Parts 3 and 5 — Parts 1, 2 and 4 render as honest gap markers in their places, in order, and the page names the hunt that sought them',
+    r.status === 200 && r.text.includes('2 installments on the Reel') &&
+    r.text.includes('Part #1 — not yet on the Reel') && r.text.includes('Part #2 — not yet on the Reel') && r.text.includes('Part #4 — not yet on the Reel') &&
+    r.text.indexOf('Part #1 — not yet on the Reel') < r.text.indexOf('Part 3') &&
+    r.text.indexOf('Part 3') < r.text.indexOf('Part #4 — not yet on the Reel') &&
+    r.text.indexOf('Part #4 — not yet on the Reel') < r.text.indexOf('Part 5') &&
+    r.text.includes('hunted on all three of the house'));
+  r = await req(anon, 'GET', '/series/house-of-ass');
+  t('fix32: House Of Ass stands on Volumes 1 and 3 — Volume 2 a single honest gap between them',
+    r.status === 200 && r.text.includes('Part #2 — not yet on the Reel') &&
+    r.text.indexOf('Part 1') < r.text.indexOf('Part #2 — not yet on the Reel') &&
+    r.text.indexOf('Part #2 — not yet on the Reel') < r.text.indexOf('Part 3'));
+  r = await req(anon, 'GET', '/series/mmtn-megane-succubus-and-lotion');
+  t('fix32: MMTN stands on #2 and #3 — #1 a gap the page says the Dec 1 gating may fill',
+    r.status === 200 && r.text.includes('Part #1 — not yet on the Reel') &&
+    r.text.indexOf('Part #1 — not yet on the Reel') < r.text.indexOf('Part 2') &&
+    r.text.indexOf('Part 2') < r.text.indexOf('Part 3') && r.text.includes('Dec 1 gating queue'));
+  r = await req(anon, 'GET', '/series/cunt-gushers');
+  t('fix32: Cunt Gushers\u2019 first volume stands as its two scene records at the one place — both prints render, and the page says why there are two',
+    r.status === 200 && r.text.includes('href="/watch/vcfe799e929680a"') && r.text.includes('href="/watch/v3dd0046fdd6b13"') &&
+    r.text.includes('two scene records from the disc') && r.text.includes('2 installments on the Reel'));
+  r = await req(anon, 'GET', '/series/cum-catchers');
+  t('fix32: a beginning-standing line renders whole at its one place — Cum Catchers at Part 1, one installment, no gap claimed',
+    r.status === 200 && r.text.includes('1 installment on the Reel') && r.text.includes('Part 1') && !r.text.includes('not yet on the Reel'));
+  r = await req(anon, 'GET', '/watch/v7c164eb98a3080');
+  t('fix32: a filed volume\u2019s watch page names its place and links its series — Part 1 of DP Dolls',
+    r.status === 200 && r.text.includes('Part 1 of DP Dolls') && r.text.includes('href="/series/dp-dolls"'));
+  r = await req(anon, 'GET', '/series');
+  const idxN32 = Number((r.text.match(/(\d+) series stand in the house/) || [])[1]);
+  const storeSlugs32 = new Set(Object.values(store.state.videos).filter(v => v.series).map(v => v.series));
+  t('fix32: the series index counts the house\u2019s 40 standing series (its number here also carries the proof suite\u2019s own fixture series, standing in the store beside the house for the taste tests) and cards the new lines with their true counts',
+    r.status === 200 && idxN32 === storeSlugs32.size && storeSlugs32.size >= 40 &&
+    r.text.includes('href="/series/dp-dolls"') && r.text.includes('4 installments') &&
+    r.text.includes('href="/series/black-cherry-co-eds"') && r.text.includes('2 installments'));
+  const tE = jar(); await req(tE, 'POST', '/age/enter');
+  await req(tE, 'POST', '/join', { name: 'Series E', email: 'seriese@example.com', password: 'seriespass1' });
+  const recE = Object.values(store.state.members).find(x => x.email === 'seriese@example.com');
+  r = await req(anon, 'GET', '/series/dp-dolls');
+  t('fix32: a guest sees DP Dolls whole — Volume 2 on its tile, no gap at its place',
+    r.text.includes('href="/watch/v08ddf14d83cc45"') && !r.text.includes('Part #2 — not yet on the Reel'));
+  r = await req(tE, 'POST', '/downvote/v08ddf14d83cc45', null, { Accept: 'application/json' });
+  t('fix32: the taste system takes a filed volume like any other film — a downvote on DP Dolls Vol 2 answers hidden and lands on the member\u2019s record',
+    JSON.parse(r.text).hidden === true && recE.hidden.includes('v08ddf14d83cc45'));
+  r = await req(tE, 'GET', '/series/dp-dolls');
+  t('fix32: for that member the hidden volume\u2019s place shows the honest gap marker — its tile gone from the page, its place marked open (the dismissal\u2019s shared facets hold the rest of the line down for that member too, exactly as build .30\u2019s documented rule runs)',
+    !r.text.includes('href="/watch/v08ddf14d83cc45"') && r.text.includes('Part #2 — not yet on the Reel'));
+  r = await req(tE, 'POST', '/unhide/v08ddf14d83cc45', null, { Accept: 'application/json' });
+  t('fix32: un-hide restores the volume to its place',
+    JSON.parse(r.text).hidden === false && !recE.hidden.includes('v08ddf14d83cc45'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
