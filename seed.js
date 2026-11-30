@@ -6,7 +6,25 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.19';
+const BUILD = '2026.11.29.21';
+
+/* Build 2026.11.29.21 — APPROVE ALL, THE RARE-GEMS HUNT
+   (Steven's orders of 2026-11-29: "Aprove them all" /
+   "Add everything"). The whole hunt-19 deck — 232 rare-gem
+   finds that passed all six gates under the rare-gems law
+   (trans, trans on men, creampie, all types, and series
+   about women's feet) — shelved LIVE as catalog-seed-41.json,
+   filed exactly as their records stand. The house goes to
+   2,350 live / 0 deck. Two series groups stand up from the
+   batch's own numbered records: Barefoot Confidential
+   (#20, #40, #60) and Webcam Feet (#48, #74); Insatiable II
+   takes its place as insatiable #2, closing a classics gap.
+   The batch's unnumbered series kin (the Roxanne Hall
+   Barefoot Confidential entry, the four Foot Fetish
+   Fantasies titles) carry no installment on their records,
+   so they stand on their shelves without a series place —
+   a missing installment is a gap, never papered over.
+   The RTA label from .19 stands untouched in the head. */
 
 /* Build 2026.11.29.19 — THE RTA LABEL (Steven's orders of
    2026-11-29: "Fix everything that you can" / "Go ahead with
@@ -414,7 +432,9 @@ const SERIES = [
   { slug: 'insatiable', name: 'Insatiable', kind: 'movies' },
   { slug: 'deep-throat', name: 'Deep Throat', kind: 'movies' },
   { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies' },
-  { slug: 'pirates', name: 'Pirates', kind: 'movies' }
+  { slug: 'pirates', name: 'Pirates', kind: 'movies' },
+  { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies' },
+  { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or
