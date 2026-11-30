@@ -6,7 +6,29 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.17';
+const BUILD = '2026.11.29.18';
+
+/* Build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (Steven's
+   order of 2026-11-29: "Add a female squirting and all the videos
+   for them sections with multiple sub categories and everything";
+   hunt-18). A whole new family stands in the tree: the parent
+   shelf Female Squirting, ten sub-shelves beneath it, and one
+   sub-sub — Squirting with Toys & Machines under Squirting Solo,
+   the one nesting the data itself supports (39 of its 42 films
+   are solo films; every other facet crosses its siblings too
+   evenly to nest honestly). Fifty films the house already held
+   are RE-FILED under the family — each from its own record's
+   evidence, quoted in hunt-18/existing-filing.json; types were
+   ADDED, never removed, and the two weak "Cunt Gushers" records
+   the hunt flagged (series-name slang only) were left exactly
+   as they stand, unfiled. The hunt's 137 fresh finds stand in
+   catalog-seed-40.json: the keeper ruled on them the same night
+   ("Approve all 137 finds — the family stands at 187"), so they
+   shelve LIVE, never waiting in the deck — the family stands at
+   187 films, the house at 2,118 live / 0 in the deck. Eight of
+   the fresh finds and two of the re-filed fit the parent and no
+   sub; they stand on the parent shelf alone, which is a real
+   place in this tree, not a bin. */
 
 /* Build 2026.11.29.17 — THE ORGANIZATION, PRESENTED (Steven's
    ruling of 2026-11-29): he was offered a flattening of the
@@ -225,6 +247,15 @@ const ROSTER = [
   { slug: 'threesomes',    name: 'Threesomes',    status: 'active' },
   { slug: 'massage',       name: 'Massage',       status: 'active' },
   { slug: 'pov',           name: 'POV',           status: 'active' },
+  /* Female Squirting (build 2026.11.29.18, hunt-18) — a family of
+     its own: the parent shelf here, its ten sub-shelves in SUBS
+     below, and Squirting with Toys & Machines nested one level
+     deeper under Squirting Solo. A film stands under the parent
+     and every sub its own record verifies — the family's name in
+     the sources' mouth is "squirt / squirting"; "female
+     ejaculation" stays a Truth keyword, not a shelf name. */
+  { slug: 'female-squirting', name: 'Female Squirting', status: 'active',
+    intro: 'The squirting shelf, whole: every film here carries the evidence in its own record — the word in its title or its source tags, never a guess. It stands divided the way the films themselves divide: solo, couples, lesbian, amateur, massage, MILF, POV, anal, threesomes and compilations beneath it, and inside Solo, the toys and machines. A film stands under every sub its record verifies, and some stand on this parent shelf alone.' },
   { slug: 'new-trending',  name: 'New & Trending', status: 'active' },
   { slug: 'new-people',    name: 'New People',    status: 'active' },
   { slug: 'trans',         name: 'Trans',         status: 'active' },
@@ -274,7 +305,21 @@ const SUBS = [
   ['oiled-massage', 'Oiled Massage', 'massage'], ['massage-pov', 'Massage POV', 'massage'],
   ['happy-ending-massage', 'Happy-Ending Massage', 'massage'], ['lesbian-massage', 'Lesbian Massage', 'massage'],
   ['pov-blowjob', 'POV Blowjob', 'pov'], ['pov-creampie', 'POV Creampie', 'pov'],
-  ['pov-milf', 'POV with MILFs', 'pov'], ['pov-feet', 'POV Feet', 'pov']
+  ['pov-milf', 'POV with MILFs', 'pov'], ['pov-feet', 'POV Feet', 'pov'],
+  /* The Female Squirting family (build 2026.11.29.18): ten subs
+     under the parent, and the house's one honestly-supported
+     sub-sub — Toys & Machines under Solo. */
+  ['squirting-solo', 'Squirting Solo', 'female-squirting'],
+  ['squirting-toys', 'Squirting with Toys & Machines', 'squirting-solo'],
+  ['squirting-lesbian', 'Squirting Lesbians', 'female-squirting'],
+  ['squirting-amateur', 'Amateur Squirting', 'female-squirting'],
+  ['squirting-couples', 'Squirting Couples', 'female-squirting'],
+  ['squirting-massage', 'Squirting Massage', 'female-squirting'],
+  ['squirting-milf', 'Squirting MILFs', 'female-squirting'],
+  ['squirting-pov', 'Squirting POV', 'female-squirting'],
+  ['squirting-anal', 'Squirting Anal', 'female-squirting'],
+  ['squirting-threesome', 'Squirting Threesomes', 'female-squirting'],
+  ['squirting-compilations', 'Squirt Compilations', 'female-squirting']
 ];
 for (const [slug, name, parent] of SUBS) ROSTER.push({ slug, name, status: 'active', parent });
 

@@ -76,8 +76,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 1981 live / 0 deck (1532/449 at .14 + the keeper\'s approve-all ruling at .15: every one of the 449 deck finds shelved, flags and all)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 1981 &&
+  t('catalog counts: 2118 live / 0 deck (1981 at .17 + build .18: the 137 hunt-18 finds shelved LIVE on the keeper\'s ruling — "Approve all 137 finds — the family stands at 187"; the 50 re-filings added memberships, not films)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 2118 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -134,8 +134,8 @@ async function main() {
   await req(own15, 'POST', '/age/enter');
   r = await req(own15, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
   r = await req(own15, 'GET', '/deck');
-  t('fix15: the deck page renders honestly with an empty deck — 1,981 live, 0 waiting, no band sections, no approve-all buttons',
-    r.text.includes('<b>1981</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
+  t('fix15: the deck page renders honestly with an empty deck — 2,118 live, 0 waiting, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .18: the hunt-18 batch was approved straight to live by the keeper\'s ruling, never waiting here)',
+    r.text.includes('<b>2118</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
     !r.text.includes('Approve all') && !r.text.includes('(0)</h3>'));
   const fsFilm = bootLive15.find(v => v.series === 'taboo' && v.installment === 1);
   r = await req(anon, 'GET', '/watch/' + fsFilm.id);
@@ -153,7 +153,7 @@ async function main() {
      by type + subtype from its own source record. The counts below
      are the organized house, asserted at boot; the per-film evidence
      lives in organization-2026-11-29.json. */
-  const ORG_COUNTS = { 'amateur': 565, 'amateur-couples': 96, 'amateur-creampie': 102, 'amateur-pov': 166, 'amateur-solo': 64, 'amateur-threesome': 57, 'classic-stars': 69, 'classics-80s': 63, 'couples': 441, 'couples-homemade': 96, 'couples-massage': 59, 'couples-pov': 156, 'couples-threesome': 26, 'creampie': 281, 'creampie-couples': 97, 'creampie-pov': 86, 'feet-and-men': 117, 'feet-in-heels': 30, 'foot-fetish': 281, 'foot-worship': 146, 'full-features': 109, 'golden-age-70s': 25, 'happy-ending-massage': 78, 'lesbian': 409, 'lesbian-kissing': 78, 'lesbian-massage': 51, 'lesbian-oral': 161, 'lesbian-strapon': 29, 'lesbian-threesome': 54, 'massage': 166, 'massage-pov': 30, 'milf': 644, 'milf-and-women': 111, 'milf-creampie': 89, 'milf-pov': 162, 'milf-solo': 29, 'new-people': 43, 'new-trending': 16, 'oiled-massage': 39, 'old-classics': 109, 'pov': 463, 'pov-blowjob': 300, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 163, 'rare-finds': 5, 'solo': 143, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'threesomes': 325, 'threesomes-creampie': 45, 'threesomes-ffm': 30, 'threesomes-mmf': 21, 'threesomes-pov': 62, 'trans': 85, 'trans-couples': 5, 'trans-creampie': 30, 'trans-on-men': 31, 'trans-on-women': 50, 'trans-solo': 52 };
+  const ORG_COUNTS = { 'amateur': 565, 'amateur-couples': 96, 'amateur-creampie': 102, 'amateur-pov': 166, 'amateur-solo': 64, 'amateur-threesome': 57, 'classic-stars': 69, 'classics-80s': 63, 'couples': 441, 'couples-homemade': 96, 'couples-massage': 59, 'couples-pov': 156, 'couples-threesome': 26, 'creampie': 281, 'creampie-couples': 97, 'creampie-pov': 86, 'feet-and-men': 117, 'feet-in-heels': 30, 'foot-fetish': 281, 'foot-worship': 146, 'full-features': 109, 'golden-age-70s': 25, 'happy-ending-massage': 78, 'lesbian': 409, 'lesbian-kissing': 78, 'lesbian-massage': 51, 'lesbian-oral': 161, 'lesbian-strapon': 29, 'lesbian-threesome': 54, 'massage': 166, 'massage-pov': 30, 'milf': 644, 'milf-and-women': 111, 'milf-creampie': 89, 'milf-pov': 162, 'milf-solo': 29, 'new-people': 43, 'new-trending': 16, 'oiled-massage': 39, 'old-classics': 109, 'pov': 463, 'pov-blowjob': 300, 'pov-creampie': 86, 'pov-feet': 71, 'pov-milf': 163, 'rare-finds': 5, 'solo': 143, 'solo-anal': 35, 'solo-feet': 18, 'solo-orgasm': 64, 'solo-pov': 25, 'solo-toys': 65, 'threesomes': 325, 'threesomes-creampie': 45, 'threesomes-ffm': 30, 'threesomes-mmf': 21, 'threesomes-pov': 62, 'trans': 85, 'trans-couples': 5, 'trans-creampie': 30, 'trans-on-men': 31, 'trans-on-women': 50, 'trans-solo': 52, 'female-squirting': 187, 'squirting-solo': 76, 'squirting-toys': 42, 'squirting-lesbian': 26, 'squirting-amateur': 64, 'squirting-couples': 31, 'squirting-massage': 21, 'squirting-milf': 37, 'squirting-pov': 25, 'squirting-anal': 52, 'squirting-threesome': 20, 'squirting-compilations': 12 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -168,15 +168,87 @@ async function main() {
     orgLive.filter(v => v.types.includes('milf-and-women')).length === 111);
   t('org: Trans & Couples cleaned — the loose-merge filings with zero trans evidence are gone',
     orgLive.filter(v => v.types.includes('trans-couples')).length === 5);
-  t('org: the unsettled sub-without-parent filings stand at 44 — the 2 documented at .6 plus 42 shelved from their own records by the keeper\'s approve-all ruling at .15 (filed from the record; no parent invented)',
+  t('org: the unsettled sub-without-parent filings stand at 47 — the 2 documented at .6 plus 42 shelved from their own records by the keeper\'s approve-all ruling at .15, plus 3 hunt-18 finds at .18 whose own records file Toys & Machines without a Solo filing (filed from the record; no parent invented)',
     orgLive.filter(v => v.types.some(s => { const r = store.state.roster.find(x => x.slug === s); return r && r.parent && !v.types.includes(r.parent); }))
       .map(v => v.title).sort().join('|') ===
-      ["#4 Sexy Bitch","(Full)A trap wearing a sexy black little dress, shamefully climaxing in front of the camera.","A lot of cum 💦","ASMR Lady Demitrescu sucking two Big Cocks","Amy Inserts Bottles","Amy Shows Iceplay","Amy Wants Cock","Apathetic Depression Treatment Emoless Gooner Sissy Bimbo Brandynette","Big FUTA Cock React- Milf Fucks Classmate With Extreme Cumshot","Big ass ebony Shemale.","Big tits and a massive dick meet dirty pussy now","Cock worship | teasing slowly dripping precum and a huge load handsfree","Commercial creampie","Compañero de trabajo no me reconoce en timder y me quiere coger","Cámara pilla a dos universitarias follando parte 2","Double vaginas, playing with toys","Foot and Blowjob for my white hair DollClara with short Trans scene","Futanary anime: intense deepthroat and pounding ass","Gingutierrez Shemale Cock Fantasy","Horny Hot Teen Nadia Noja Gives Jerk Off Instructions","I straddled my little stepbrother's cock and I want him to cum inside","MOMMY'S GIRL - Redhead MILFs Have A Huge Thirst For Juicy Pussies MEGA COMPILATION","Makima with a dick on Power! Two dicks in the pussy! DOUBLE PENETRATION! Cosplay Chainsaw","Makima with his dick punishing Power hard! Chainsaw Man. TS Makima.","Making love with a new girlfriend and ejaculating directly into her vagina.","My STEPMOM my gives a handjob while watching the movie","Onlyfans sneak peek pussy pleasuring ass action","Petite Latina Fucked","Risky play next to my brother's bed! Chastity cage vibrator masturbation in a slutty microskirt and white lace stockings","Roommate loves sucking cock","Slender Babe Trixie Squirts Gives JOI For Attention","Slutty Trans-Femboy cums from getting ass railed by room-mate - prettyboi2000x","Strapon solo self cum. Pornohub","Surprise: sluttyscarlett30 does deepthroat in a theater","Tied up and fucked her tight pussy","Trans femme chick fucks her own feet and cums on her own feet","Trap moaning sluttily as they peel off their socks and masturbate, then cumming all over their feet and smearing the milk around.","Trying a shemale sex doll for the first time in my life!","femboy ladyboy tgirl. intense fingering and sweet cumshot","watching porn with shemale one dick fucking the other i cum right after he cum i cum together again","wichsanleitung an shemale wendy für dich ich zeig dir wie man wichst! sexdoll realistic doll","Русская вебкамщица с наслаждением сосет на камеру, кремпай","كفت فقت طبوني شاعل بغا لحوا 💦","🌈 Real Orgasm Moment – Asian Woman Screaming During Passionate Sex In A Bath Room"].sort().join('|'));
+      ["#4 Sexy Bitch","(Full)A trap wearing a sexy black little dress, shamefully climaxing in front of the camera.","A lot of cum 💦","ASMR Lady Demitrescu sucking two Big Cocks","Amy Inserts Bottles","Amy Shows Iceplay","Amy Wants Cock","Apathetic Depression Treatment Emoless Gooner Sissy Bimbo Brandynette","Big FUTA Cock React- Milf Fucks Classmate With Extreme Cumshot","Big ass ebony Shemale.","Big tits and a massive dick meet dirty pussy now","Cock worship | teasing slowly dripping precum and a huge load handsfree","Commercial creampie","Compañero de trabajo no me reconoce en timder y me quiere coger","Cámara pilla a dos universitarias follando parte 2","Double vaginas, playing with toys","Foot and Blowjob for my white hair DollClara with short Trans scene","Futanary anime: intense deepthroat and pounding ass","Gingutierrez Shemale Cock Fantasy","Horny Hot Teen Nadia Noja Gives Jerk Off Instructions","I straddled my little stepbrother's cock and I want him to cum inside","MOMMY'S GIRL - Redhead MILFs Have A Huge Thirst For Juicy Pussies MEGA COMPILATION","Makima with a dick on Power! Two dicks in the pussy! DOUBLE PENETRATION! Cosplay Chainsaw","Makima with his dick punishing Power hard! Chainsaw Man. TS Makima.","Making love with a new girlfriend and ejaculating directly into her vagina.","My STEPMOM my gives a handjob while watching the movie","Onlyfans sneak peek pussy pleasuring ass action","Petite Latina Fucked","Risky play next to my brother's bed! Chastity cage vibrator masturbation in a slutty microskirt and white lace stockings","Roommate loves sucking cock","Slender Babe Trixie Squirts Gives JOI For Attention","Slutty Trans-Femboy cums from getting ass railed by room-mate - prettyboi2000x","Strapon solo self cum. Pornohub","Surprise: sluttyscarlett30 does deepthroat in a theater","Tied up and fucked her tight pussy","Trans femme chick fucks her own feet and cums on her own feet","Trap moaning sluttily as they peel off their socks and masturbate, then cumming all over their feet and smearing the milk around.","Trying a shemale sex doll for the first time in my life!","femboy ladyboy tgirl. intense fingering and sweet cumshot","watching porn with shemale one dick fucking the other i cum right after he cum i cum together again","wichsanleitung an shemale wendy für dich ich zeig dir wie man wichst! sexdoll realistic doll","Русская вебкамщица с наслаждением сосет на камеру, кремпай","كفت فقت طبوني شاعل بغا لحوا 💦","Asian Teen Can’t Stop Squirting","Sexy GILF Takes Cream In Her Bubble Butt - Conor Coxxx Squirting","Lesbian Gangbang With Anal Sex, Double Pentration, And Squirting - BBW, Chubby Strap On, Toys","🌈 Real Orgasm Moment – Asian Woman Screaming During Passionate Sex In A Bath Room"].sort().join('|'));
   t('org: collections assigned only where the record names her',
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['v6246579b9852cc'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
   t('org: the cross-shelved classic renders on its new shelf', r.text.includes('Debbie Does Dallas') && r.text.includes('325 approved films'));
+
+  /* build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (hunt-18),
+     asserted at boot while the state is the pure seed: the roster
+     shape and Scout briefs, the family's true counts, the 50
+     re-filings film by film (types added, none removed, exact to
+     the hunt's per-film list), the records the hunt left alone,
+     and the 137 finds the keeper approved straight to live. */
+  const F18_SUBS = { 'female-squirting': 187, 'squirting-solo': 76, 'squirting-toys': 42, 'squirting-lesbian': 26, 'squirting-amateur': 64, 'squirting-couples': 31, 'squirting-massage': 21, 'squirting-milf': 37, 'squirting-pov': 25, 'squirting-anal': 52, 'squirting-threesome': 20, 'squirting-compilations': 12 };
+  const F18_REFILED = {"vf3b2c308f3c479": ["lesbian", "lesbian-oral", "female-squirting", "squirting-lesbian"], "v6a78b74387456e": ["lesbian", "lesbian-oral", "lesbian-kissing", "female-squirting", "squirting-lesbian"], "vebc56a5d61ab1b": ["lesbian", "female-squirting", "squirting-lesbian"], "ve2a62a7cd21a18": ["solo", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys"], "v77e3cc8b217bd1": ["solo", "amateur", "amateur-solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur"], "v525ba996f44bca": ["foot-fetish", "lesbian", "foot-worship", "lesbian-oral", "lesbian-kissing", "female-squirting", "squirting-lesbian"], "va41f47697775c1": ["solo", "amateur", "amateur-solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur", "squirting-compilations"], "v2ae2e0d3003861": ["solo", "amateur", "amateur-solo", "solo-toys", "solo-anal", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur", "squirting-toys", "squirting-anal", "squirting-compilations"], "vbe66f5b0e36a78": ["solo", "amateur", "female-squirting", "squirting-solo", "squirting-amateur"], "v2a2cae8df2659d": ["solo", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys"], "v9e2d66ff87476a": ["solo", "solo-orgasm", "female-squirting", "squirting-solo"], "vf43a59a35fe662": ["massage", "couples", "couples-massage", "female-squirting", "squirting-couples", "squirting-massage"], "v12283e4e66e055": ["massage", "couples", "couples-massage", "happy-ending-massage", "female-squirting", "squirting-couples", "squirting-massage"], "vfdb4142f8e5998": ["massage", "couples", "couples-massage", "happy-ending-massage", "female-squirting", "squirting-couples", "squirting-massage"], "v9ceeaaa912fecc": ["trans-on-women", "female-squirting"], "v6de500e92155b7": ["couples", "female-squirting", "squirting-couples"], "vf6b3d577b812a2": ["solo-feet", "foot-fetish", "creampie", "amateur", "solo", "amateur-solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur"], "v01360bf9f6c157": ["solo-feet", "foot-fetish", "amateur", "solo", "amateur-solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur"], "v4caca4cfff7cbb": ["feet-and-men", "lesbian-massage", "foot-fetish", "lesbian", "massage", "foot-worship", "lesbian-oral", "lesbian-kissing", "female-squirting", "squirting-lesbian", "squirting-massage"], "v803e0f51f8ab91": ["feet-and-men", "foot-fetish", "couples", "massage", "couples-massage", "happy-ending-massage", "female-squirting", "squirting-couples", "squirting-massage"], "v7a3b31f19cea60": ["milf-solo", "milf", "solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-milf"], "v7b6b65b8f6c4c7": ["milf-solo", "milf", "solo", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-milf", "squirting-toys"], "vb540994ca946f6": ["lesbian-threesome", "lesbian", "threesomes", "lesbian-oral", "female-squirting", "squirting-lesbian", "squirting-threesome"], "vf389fb56b70b18": ["solo-toys", "solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys"], "v5ea5668d759006": ["solo-toys", "solo", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys"], "v5bbebd8310fb51": ["solo-toys", "amateur", "solo", "amateur-solo", "solo-anal", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-amateur", "squirting-toys", "squirting-anal", "squirting-compilations"], "v3f458fff6e0c02": ["solo-anal", "solo", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys", "squirting-anal"], "v99e4adaab57880": ["solo-anal", "solo", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-toys", "squirting-anal"], "vbba99dfd9a8d67": ["threesomes-pov", "threesomes", "pov", "female-squirting", "squirting-pov", "squirting-threesome", "squirting-anal"], "vc9d80d2ff183a7": ["threesomes-pov", "threesomes", "pov", "female-squirting", "squirting-pov", "squirting-threesome"], "vc1d01275d08203": ["oiled-massage", "couples", "massage", "pov", "couples-pov", "couples-massage", "massage-pov", "happy-ending-massage", "pov-blowjob", "female-squirting", "squirting-couples", "squirting-massage", "squirting-pov"], "vb694faef6653e8": ["foot-fetish", "amateur", "couples", "massage", "pov", "feet-and-men", "amateur-couples", "amateur-pov", "couples-homemade", "couples-pov", "pov-feet", "female-squirting", "squirting-amateur", "squirting-couples", "squirting-massage", "squirting-pov"], "vd929913ddd5a66": ["foot-fetish", "creampie", "amateur", "amateur-creampie", "female-squirting", "squirting-amateur", "squirting-anal"], "vaa82c0e161218f": ["milf", "pov", "milf-pov", "pov-blowjob", "pov-milf", "female-squirting", "squirting-milf", "squirting-pov"], "v5e6200e309d1ae": ["lesbian", "couples", "female-squirting", "squirting-lesbian", "squirting-couples"], "vcaa0d85d4c434a": ["couples", "female-squirting", "squirting-couples"], "v8f3abd4f4b4e34": ["creampie", "female-squirting"], "v30643eeb45bdb4": ["lesbian", "female-squirting", "squirting-lesbian"], "ve7d639b3cfac3e": ["foot-fetish", "solo", "massage", "solo-feet", "solo-toys", "solo-orgasm", "female-squirting", "squirting-solo", "squirting-massage", "squirting-toys"], "vcccf0bae07f4c6": ["foot-fetish", "amateur", "female-squirting", "squirting-amateur"], "vd519d802368579": ["milf", "female-squirting", "squirting-milf"], "va1d282852a8b64": ["creampie", "amateur", "amateur-creampie", "female-squirting", "squirting-amateur"], "v3efb102ab36114": ["creampie", "amateur", "couples", "creampie-couples", "amateur-creampie", "amateur-couples", "couples-homemade", "female-squirting", "squirting-amateur", "squirting-couples"], "vea5e1620e67378": ["lesbian", "female-squirting", "squirting-lesbian"], "v878c6083f1fb68": ["lesbian", "pov", "lesbian-oral", "female-squirting", "squirting-lesbian", "squirting-pov"], "vd3cbffdac72f84": ["foot-fetish", "lesbian", "threesomes", "massage", "foot-worship", "lesbian-oral", "lesbian-threesome", "female-squirting", "squirting-lesbian", "squirting-massage", "squirting-threesome"], "v96c136d1309323": ["milf", "couples", "pov", "milf-pov", "couples-pov", "pov-blowjob", "pov-milf", "female-squirting", "squirting-couples", "squirting-milf", "squirting-pov"], "v68af639f658c41": ["milf", "lesbian", "couples", "milf-and-women", "lesbian-oral", "female-squirting", "squirting-lesbian", "squirting-couples", "squirting-milf"], "v96c524b5ca3e8f": ["milf", "female-squirting", "squirting-milf"], "vfa46c6d6aa1262": ["milf", "lesbian", "milf-and-women", "lesbian-oral", "female-squirting", "squirting-lesbian", "squirting-milf"]};
+  const F18_BATCH = ["vbba5a55faa2c97", "v4d24840a2aefe7", "ve92ab40a2e8312", "vfd0c533dcb89af", "v4bcb38402ab395", "v199926ebf287e3", "vaa63b0ec021ae8", "v017186032c625f", "vf77e642d0a0bfc", "ve86697aa2ddadc", "vdae8ff9fd2ca2f", "v7a7c27b592d306", "v308739c5a74c5c", "vbee0fa6d24779d", "v653e7e937f9c15", "vb16c20c79a207a", "vb8a6c416818289", "v6e43ebece58ffa", "v941b8e23ef7f53", "va26ce9a1534d90", "vbb6cb38803920f", "v8d329854d9052e", "v859d5112b9beb5", "v2ac772732ed14b", "v4fb4d9062dc2e8", "v7e8361cd7e01bd", "v1b98605ddd7462", "vfea474a9c111f7", "v858a32607a02f7", "v0cbf6fbf05314a", "vc16d105aa84d78", "v7ff46e53b8c2e6", "veb7bc061e2e8df", "v8392272d50052f", "v18b0e8c3d645a5", "v9d077188cb2922", "v0b1138c856068b", "v3f2c9e8d306621", "v16b45ea8a06c72", "v5d85a3f0d66580", "vf959a3ef0b13e5", "vbe0110887a8912", "v72aa2c99c0f07b", "v1479cfc8308ed6", "v46cb18371a5359", "vaffd3e436babb1", "v9ac5632f6e07ea", "vd46426edda46c5", "vf5741e2f2698fc", "vfb99aa40ac4a55", "v268a2f5128caf1", "vab21aa6d74978e", "v5bb25a68577356", "v981fbd5011449c", "vd403d2bfa0662f", "ve7b2d3ed1b7487", "vb26b62d73d5c17", "v12e00083d73a05", "v92e7754f9997c1", "v4938ef395244bb", "vea03c038ca0e10", "v845b32f78b16dc", "vdd0d31055647ec", "v5e9adf5be659b0", "va2518a7aa9b28b", "v834337bd572924", "vc4f000a863aa6c", "v7e942be9c681cb", "v9b0e28fe9f19ce", "vcf1d663c311268", "va0767906842332", "v8c58d6b404a3f1", "vbfb754a5046db1", "v02d12421465cd3", "v9c84088347086c", "v59cce0cdf6867e", "vda571401784ae9", "vd38e6a7bc52c67", "v73c890c95794d8", "v6c1a0c11414603", "v9cf524dc1fed20", "v45388b2b79526b", "v8c08fd8b18f1c5", "v69db44dff81a86", "va24f215f6dda05", "vbb73121d857704", "v350f249d76eedf", "v79768bbb80b5c9", "v8c889eb49071da", "va72dfcb40607c6", "vcfd7ba5acdce1b", "v5c263fd8bfe63a", "va5a5c360a47325", "v2a1728765da354", "v5cc858dd434392", "v6307b0a5c01ee7", "v3aee5f710860de", "vc3ccd72ed401ee", "vec2fd930a09d4a", "v663993521a9e1c", "v6d990de556cf0b", "v4d0291e1080a5d", "v1d4b93712d95ab", "v37e452440d2ca5", "v45625ddf8ebae4", "v5d7cd28988b18f", "v113135b13587dd", "v2c153d2b8cf932", "v2e0d520d88eccd", "v681ad2d0b2b28c", "v90c4dcebbc39af", "va3fa7fb44c9fd2", "v387083be4039fc", "v20083fe2e1fbc4", "v25da9c6e0c2504", "v8769f201f4b74c", "v2bb9e1b16b9fde", "v18110d21d898f1", "vc4472242b92bac", "veea4a9f018c5dd", "va4007500f9e19b", "vb283ce8d2201ea", "vd82d282571fc40", "v765867221228f6", "v66073ab8add819", "v1c2d3d2cb91e39", "va5b5a127346b58", "v569bf51fcc209e", "v48e91e08240e5f", "vdd1bacc511f972", "v0f54c6844ca4c7", "vb637ce968fe092", "v3c074b016492e1", "v8ae45207261737", "vb63a518bc37113", "vfd1372890b5b45", "v21589717041eb8"];
+  const f18Live = Object.values(store.state.videos).filter(v => v.status === 'live');
+  const f18Roster = Object.fromEntries(store.state.roster.map(x => [x.slug, x]));
+  t('fix18: the family stands in the roster — the parent, ten subs beneath it, and Toys & Machines nested one level deeper under Solo, every one active',
+    Object.keys(F18_SUBS).every(s => f18Roster[s] && f18Roster[s].status === 'active') &&
+    !f18Roster['female-squirting'].parent &&
+    ['squirting-solo', 'squirting-lesbian', 'squirting-amateur', 'squirting-couples', 'squirting-massage', 'squirting-milf', 'squirting-pov', 'squirting-anal', 'squirting-threesome', 'squirting-compilations'].every(s => f18Roster[s].parent === 'female-squirting') &&
+    f18Roster['squirting-toys'].parent === 'squirting-solo' &&
+    store.state.roster.filter(x => x.status === 'active').length === 75);
+  t('fix18: every family shelf carries a Scout brief, and every sub brief requires the squirt facet AND its own facet (the requireGroups law); the parent hunts by the family\'s own keywords',
+    Object.keys(F18_SUBS).every(s => !!scout.TYPE_QUERIES[s]) &&
+    Object.keys(F18_SUBS).filter(s => s !== 'female-squirting').every(s => { const g = scout.TYPE_QUERIES[s].requireGroups || []; return g.length === 2 && g[0].includes('squirt'); }) &&
+    (scout.TYPE_QUERIES['female-squirting'].keywords || []).includes('female ejaculation'));
+  t('fix18: the family\'s live counts are the hunt-18 table exactly — the 50 re-filed plus the 137 approved finds, subs overlapping as the records file them',
+    Object.entries(F18_SUBS).every(([s, n]) => f18Live.filter(v => v.types.includes(s)).length === n));
+  t('fix18: the family is 187 distinct films — every film under any family sub also carries the parent filing',
+    f18Live.filter(v => v.types.some(s => s in F18_SUBS)).length === 187 &&
+    f18Live.filter(v => v.types.includes('female-squirting')).length === 187);
+  t('fix18: Solo\'s whole family counts 79 distinct films — its own 76 plus the 3 Toys films filed from their own records without a Solo filing (a sub-parent\'s family total, counted here at state level; the tree prints family lines on root rows)',
+    f18Live.filter(v => v.types.includes('squirting-solo') || v.types.includes('squirting-toys')).length === 79);
+  t('fix18: the 50 re-filed films carry exactly the added types — parent and fitting subs appended to each film\'s own filings, nothing removed, nothing else added',
+    Object.entries(F18_REFILED).every(([id, types]) => { const v = store.state.videos[id]; return v && v.status === 'live' && JSON.stringify(v.types) === JSON.stringify(types); }));
+  t('fix18: the records the hunt left alone stand untouched — the two weak-evidence Gushers records unfiled, the ambiguous exclusion unfiled',
+    JSON.stringify((store.state.videos['vcfe799e929680a'] || {}).types) === '["pov"]' &&
+    JSON.stringify((store.state.videos['v3dd0046fdd6b13'] || {}).types) === '["pov"]' &&
+    !((store.state.videos['v39970f40d27e20'] || {}).types || []).some(s => s in F18_SUBS));
+  t('fix18: the 137 finds stand LIVE in the new seed — every one filed in the family and nowhere else, none left in the deck, none doubling a re-filed film',
+    F18_BATCH.every(id => { const v = store.state.videos[id]; return v && v.status === 'live' && v.types.includes('female-squirting') && v.types.every(s => s in F18_SUBS); }) &&
+    !F18_BATCH.some(id => id in F18_REFILED) &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
+  r = await req(anon, 'GET', '/');
+  const f18Tree = [...r.text.matchAll(/<a class="(treerow[^"]*)" href="\/type\/([a-z0-9-]+)">/g)].map(mm => mm[1] + '|' + mm[2]);
+  t('fix18: the tree nests the family in its family position — the parent at the root, Solo beneath it, Toys & Machines one level deeper (d2), the family count printed whole on the root row (187)',
+    f18Tree.includes('treerow root|female-squirting') && f18Tree.includes('treerow d1|squirting-solo') && f18Tree.includes('treerow d2|squirting-toys') &&
+    f18Tree.indexOf('treerow root|female-squirting') < f18Tree.indexOf('treerow d1|squirting-solo') &&
+    f18Tree.indexOf('treerow d1|squirting-solo') < f18Tree.indexOf('treerow d2|squirting-toys') &&
+    r.text.includes('Shelf \u00b7 187 films in the whole family'));
+  r = await req(anon, 'GET', '/type/female-squirting');
+  t('fix18: the parent shelf page renders its 187 approved films', r.text.includes('187 approved films'));
+  r = await req(anon, 'GET', '/type/squirting-solo');
+  t('fix18: the Solo sub-shelf renders its 76 approved films', r.text.includes('76 approved films'));
+  r = await req(anon, 'GET', '/type/squirting-toys');
+  t('fix18: the sub-sub page renders under its parent — 42 approved films, the crumb naming Squirting Solo',
+    r.text.includes('42 approved films') && r.text.includes('A sub-shelf of') && r.text.includes('href="/type/squirting-solo"'));
+  const m18 = jar(); await req(m18, 'POST', '/age/enter');
+  await req(m18, 'POST', '/join', { name: 'Fix18 Member', email: 'fix18@example.com', password: 'fix18pass1' });
+  r = await req(m18, 'GET', '/profile');
+  t('fix18: the family stands in the profile pickers — parent, subs and the sub-sub each a follow button, like every other shelf',
+    r.text.includes('data-pick="/follow/female-squirting"') && r.text.includes('data-pick="/follow/squirting-solo"') && r.text.includes('data-pick="/follow/squirting-toys"'));
+  const m18rec = Object.values(store.state.members).find(m => m.email === 'fix18@example.com');
+  const rr18 = await req(m18, 'POST', '/follow-all', null, { Accept: 'application/json' });
+  t('fix18: select-all follows the family with the whole roster — the bulk set is the server\'s own 75 shelves, family included',
+    JSON.parse(rr18.text).count === 75 && Object.keys(F18_SUBS).every(s => m18rec.follows.includes(s)));
+  await req(m18, 'POST', '/follow-none', null, { Accept: 'application/json' });
+  /* the proof member leaves no trace: the suite below binds its
+     own joined member as members[0] (the memberRec convention),
+     so this block's member is struck from the roll first */
+  delete store.state.members[m18rec.id]; store.saveNow();
+  const own18 = jar(); await req(own18, 'POST', '/age/enter');
+  await req(own18, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
+  r = await req(own18, 'GET', '/deck');
+  t('fix18: the deck\'s Type Roster carries the family — Female Squirting standing at 187 live and 0 in deck, the sub-sub named beneath Solo',
+    r.text.includes('Female Squirting') && r.text.includes('<td>187</td><td>0</td>') && r.text.includes('Squirting with Toys &amp; Machines'));
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('org: Foot Fetish page prints its organized count', r.text.includes('281 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
@@ -489,7 +561,9 @@ async function main() {
   const todayK = store.todayKey();
   const ydayK = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   t('new: launch catalog backfilled with its landed date (launch day)',
-    seed.CATALOG.filter(v => v.status === 'live').every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+  t('new: the .18 batch carries its own landed date from its records — the hunt ran past midnight UTC, so its films landed 2026-11-30 by their own timestamps',
+    F18_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: single approval stamps today\u2019s date', store.state.videos[vDeck.id].landedDate === todayK);
   t('new: bulk approval stamps today\u2019s date', store.state.videos[vDeck2.id].landedDate === todayK);
   r = await req(anon, 'GET', '/type/milf');
@@ -868,7 +942,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.17', seed.BUILD === '2026.11.29.17');
+  t('profile8: build is 2026.11.29.18', seed.BUILD === '2026.11.29.18');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1269,7 +1343,7 @@ async function main() {
     !r.text.includes('/watch/' + dFilms16[0].id));
   dFilms16.forEach(v => { v.landedDate = savedLD16[v.id]; });
   store.saveNow();
-  t('fix16: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 1,981 live / 0 deck)',
+  t('fix16: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 2,118 live / 0 deck at .18)',
     Object.values(store.state.videos).filter(v => v.status === 'live').length === catAt16.live &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === catAt16.deck);
 
@@ -1322,8 +1396,8 @@ async function main() {
   const renderedTree17 = [...home17.matchAll(/<a class="(treerow[^"]*)" href="\/type\/([a-z0-9-]+)">/g)].map(mm => mm[1] + '|' + mm[2]);
   t('fix17: the family tree renders every shelf exactly once, in its correct family position — ' + expectedTree17.length + ' shelves, sequence identical to the parent map',
     JSON.stringify(renderedTree17) === JSON.stringify(expectedTree17));
-  t('fix17: every parent shelf carries its whole family\u2019s count, and the deep families nest visibly (Foot Fetish over Solo Feet, Old Classics over its eras)',
-    actRoster17.filter(x => (kids17.get(x.slug) || []).length).every(x => home17.includes('Shelf · ' + famCount17(x.slug) + ' films in the whole family')) &&
+  t('fix17: every root parent shelf carries its whole family\u2019s count (the family line stands on the root row; a sub-parent\u2019s family total is pinned at state level in fix18), and the deep families nest visibly (Foot Fetish over Solo Feet, Old Classics over its eras)',
+    actRoster17.filter(x => (kids17.get(x.slug) || []).length && (!x.parent || !bySlug17.has(x.parent))).every(x => home17.includes('Shelf · ' + famCount17(x.slug) + ' films in the whole family')) &&
     home17.includes('Shelf · ' + famCount17('milf') + ' films in the whole family') &&
     home17.indexOf('href="/type/foot-fetish"') < home17.indexOf('href="/type/solo-feet"') &&
     home17.indexOf('href="/type/old-classics"') < home17.indexOf('href="/type/golden-age-70s"'));
@@ -1362,7 +1436,7 @@ async function main() {
   r = await req(anon, 'GET', '/type/new-trending');
   t('fix17: a shelf with no kin carries no family strip — no dead ends, no invented relations',
     !r.text.includes('Family:'));
-  t('fix17: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 1,981 live / 0 deck)',
+  t('fix17: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 2,118 live / 0 deck at .18)',
     Object.values(store.state.videos).filter(v => v.status === 'live').length === catAt17.live &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === catAt17.deck);
 

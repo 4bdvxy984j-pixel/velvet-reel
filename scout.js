@@ -95,6 +95,26 @@ const TYPE_QUERIES = {
   'pov-milf':     { queries: [{ search: 'pov milf' }], epornerTerms: ['pov milf'], requireGroups: [['pov'], ['milf', 'mom', 'mature']] },
   'pov-feet':     { queries: [{ search: 'pov footjob' }, { search: 'pov feet' }], epornerTerms: ['pov footjob'], requireGroups: [['pov'], ['foot', 'feet', 'footjob']] },
 
+  /* The Female Squirting family (build 2026.11.29.18, hunt-18):
+     the parent hunts the family's own name in the sources' mouth;
+     every sub requires the squirt facet AND its own facet — the
+     requireGroups law, same as every subdirectory above. Toys &
+     Machines hunts from under Solo, where it nests. No
+     "squirting orgasm" brief: the sources say it, but it describes
+     the whole family, not a shelf inside it. */
+  'female-squirting': { queries: [{ search: 'squirting' }, { search: 'female squirting' }], epornerTerms: ['squirting', 'female squirting'], keywords: ['squirt', 'female ejaculation'] },
+  'squirting-solo': { queries: [{ search: 'squirting solo' }, { search: 'solo squirting' }], epornerTerms: ['squirting solo'], requireGroups: [['squirt'], ['solo', 'masturbation']] },
+  'squirting-toys': { queries: [{ search: 'squirting toy' }, { search: 'squirting dildo' }], epornerTerms: ['squirting toy'], requireGroups: [['squirt'], ['toy', 'dildo', 'vibrator', 'machine', 'sybian']] },
+  'squirting-lesbian': { queries: [{ search: 'lesbian squirting' }], epornerTerms: ['lesbian squirting'], requireGroups: [['squirt'], ['lesbian']] },
+  'squirting-amateur': { queries: [{ search: 'amateur squirting' }, { search: 'homemade squirting' }], epornerTerms: ['amateur squirting'], requireGroups: [['squirt'], ['amateur', 'homemade']] },
+  'squirting-couples': { queries: [{ search: 'couple squirting' }], epornerTerms: ['couple squirting'], requireGroups: [['squirt'], ['couple']] },
+  'squirting-massage': { queries: [{ search: 'massage squirting' }], epornerTerms: ['massage squirting'], requireGroups: [['squirt'], ['massage']] },
+  'squirting-milf': { queries: [{ search: 'milf squirting' }], epornerTerms: ['milf squirting'], requireGroups: [['squirt'], ['milf', 'mom', 'mature']] },
+  'squirting-pov': { queries: [{ search: 'pov squirting' }], epornerTerms: ['pov squirting'], requireGroups: [['squirt'], ['pov']] },
+  'squirting-anal': { queries: [{ search: 'anal squirting' }], epornerTerms: ['anal squirting'], requireGroups: [['squirt'], ['anal']] },
+  'squirting-threesome': { queries: [{ search: 'threesome squirting' }], epornerTerms: ['threesome squirting'], requireGroups: [['squirt'], ['threesome', 'ffm', 'mmf']] },
+  'squirting-compilations': { queries: [{ search: 'squirt compilation' }], epornerTerms: ['squirt compilation'], requireGroups: [['squirt'], ['compilation']] },
+
   /* Rare Finds (build 2026.11.29.9): future rounds hunt the same
      ground the first batch came from — full foot features and
      vintage/retro foot prints. A survivor still lands in the deck;
