@@ -868,7 +868,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.15', seed.BUILD === '2026.11.29.15');
+  t('profile8: build is 2026.11.29.16', seed.BUILD === '2026.11.29.16');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1175,6 +1175,103 @@ async function main() {
   await req(mem, 'POST', '/later/' + sbFilm.id, null, { Accept: 'application/json' });
   t('fix14: the sidebar assertions left the member\u2019s shelves exactly as they found them',
     !memberRec.favorites.includes(sbFilm.id) && !memberRec.later.includes(sbFilm.id));
+
+  /* build 2026.11.29.16 — Select all / Clear all on the profile
+     pickers, and the Models dropdown's two buttons for everyone.
+     The bulk round-trips snapshot the member's taste first and
+     restore it at the end, exactly as they found it. */
+  r = await req(mem, 'GET', '/profile');
+  t('fix16: every picker group carries its bulk controls — Select all and Clear all as plain forms with the in-place wiring',
+    ['/follow-all', '/follow-none', '/favcol-all', '/favcol-none', '/favmodel-all', '/favmodel-none'].every(u =>
+      r.text.includes('<form class="inline" method="POST" action="' + u + '">') && r.text.includes('data-bulk-url="' + u + '"')) &&
+    r.text.includes('closest("[data-bulk]")') && r.text.includes('>Select all</button>') && r.text.includes('>Clear all</button>'));
+  const savedTaste16 = { follows: memberRec.follows.slice(), favCollections: (memberRec.favCollections || []).slice(), favModels: (memberRec.favModels || []).slice() };
+  const catAt16 = { live: Object.values(store.state.videos).filter(v => v.status === 'live').length, deck: Object.values(store.state.videos).filter(v => v.status === 'deck').length };
+  const allShelfSlugs16 = store.state.roster.filter(x => x.status === 'active').map(x => x.slug);
+  const allColSlugs16 = (store.state.performerHunts || []).filter(h => h.status === 'active').map(h => h.collection);
+  let rr16 = await req(anon, 'POST', '/follow-all', null, { Accept: 'application/json' });
+  t('fix16: the bulk endpoints refuse the signed-out', rr16.status === 401);
+  rr16 = await req(mem, 'POST', '/follow-all', null, { Accept: 'application/json' });
+  t('fix16: select-all shelves sets the whole active roster — the server\u2019s own list, not a client\u2019s',
+    JSON.parse(rr16.text).favorite === true && memberRec.follows.length === allShelfSlugs16.length &&
+    allShelfSlugs16.every(s => memberRec.follows.includes(s)));
+  let page16 = await req(mem, 'GET', '/profile');
+  t('fix16: the re-rendered profile agrees — every shelf picker stands faved',
+    allShelfSlugs16.every(s => pickStateOnPage13(page16.text, '/follow/' + s)));
+  rr16 = await req(mem, 'POST', '/follow-none', null, { Accept: 'application/json' });
+  t('fix16: clear-all shelves empties that group and touches neither of the others',
+    JSON.parse(rr16.text).favorite === false && memberRec.follows.length === 0 &&
+    JSON.stringify(memberRec.favCollections || []) === JSON.stringify(savedTaste16.favCollections) &&
+    JSON.stringify(memberRec.favModels || []) === JSON.stringify(savedTaste16.favModels));
+  page16 = await req(mem, 'GET', '/profile');
+  t('fix16: the re-rendered profile agrees the other way — no shelf picker stands faved',
+    allShelfSlugs16.every(s => !pickStateOnPage13(page16.text, '/follow/' + s)));
+  rr16 = await req(mem, 'POST', '/favcol-all', null, { Accept: 'application/json' });
+  t('fix16: select-all collections sets every active hunt and leaves shelves and models untouched',
+    JSON.parse(rr16.text).favorite === true && memberRec.favCollections.length === allColSlugs16.length &&
+    allColSlugs16.every(s => memberRec.favCollections.includes(s)) &&
+    memberRec.follows.length === 0 && JSON.stringify(memberRec.favModels || []) === JSON.stringify(savedTaste16.favModels));
+  page16 = await req(mem, 'GET', '/profile');
+  t('fix16: the re-rendered profile agrees — every collection picker stands faved',
+    allColSlugs16.every(s => pickStateOnPage13(page16.text, '/favcol/' + s)));
+  rr16 = await req(mem, 'POST', '/favcol-none', null, { Accept: 'application/json' });
+  t('fix16: clear-all collections empties that group only',
+    JSON.parse(rr16.text).favorite === false && memberRec.favCollections.length === 0 && memberRec.follows.length === 0);
+  rr16 = await req(mem, 'POST', '/favmodel-all', null, { Accept: 'application/json' });
+  page16 = await req(anon, 'GET', '/');
+  const modelRows16 = (page16.text.match(/class="modelrow"/g) || []).length;
+  t('fix16: select-all models sets the whole model roster — collections and classics alike, one per dropdown row',
+    JSON.parse(rr16.text).favorite === true && memberRec.favModels.length === modelRows16 &&
+    memberRec.favModels.includes('danger') && memberRec.favModels.includes('kay-parker') &&
+    memberRec.follows.length === 0 && memberRec.favCollections.length === 0);
+  rr16 = await req(mem, 'POST', '/favmodel-none', null, { Accept: 'application/json' });
+  t('fix16: clear-all models empties that group only',
+    JSON.parse(rr16.text).favorite === false && memberRec.favModels.length === 0);
+  memberRec.follows = savedTaste16.follows; memberRec.favCollections = savedTaste16.favCollections; memberRec.favModels = savedTaste16.favModels;
+  store.saveNow();
+  t('fix16: the bulk assertions left the member\u2019s taste exactly as they found it',
+    JSON.stringify(memberRec.follows) === JSON.stringify(savedTaste16.follows) &&
+    JSON.stringify(memberRec.favCollections) === JSON.stringify(savedTaste16.favCollections) &&
+    JSON.stringify(memberRec.favModels) === JSON.stringify(savedTaste16.favModels));
+
+  /* the dropdown buttons, read by a signed-out visitor: every
+     model row carries both, the name still opens the full page */
+  t('fix16: every dropdown model row carries both buttons for everyone — one \u2605 New button per row, and the name still opens the full page',
+    modelRows16 >= 66 && (page16.text.match(/\?new=1/g) || []).length === modelRows16 &&
+    page16.text.includes('<a class="mn" href="/model/lisa-ann">Lisa Ann</a>') &&
+    ['lisa-ann', 'peter-north', 'kay-parker'].every(s =>
+      page16.text.includes('<a class="pill new" href="/model/' + s + '?new=1">\u2605 New</a>') &&
+      page16.text.includes('<a class="pill" href="/model/' + s + '">All films</a>')));
+  t('fix16: the buttons ride their own line under the name — the row wraps, so a phone-width panel cannot clip the name',
+    page16.text.includes('.modelrow{flex-wrap:wrap}') && page16.text.includes('.modelrow .mbtns{flex-basis:100%'));
+
+  /* the ?new=1 view: Danger's films are re-dated for the test —
+     one inside the window, the rest outside — then restored */
+  const dFilms16 = Object.values(store.state.videos).filter(v => v.status === 'live' && v.collection === 'danger');
+  const savedLD16 = {}; dFilms16.forEach(v => { savedLD16[v.id] = v.landedDate; });
+  const staleK16 = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10);
+  dFilms16.forEach((v, i) => { v.landedDate = i === 0 ? store.todayKey() : staleK16; });
+  store.saveNow();
+  r = await req(anon, 'GET', '/model/danger?new=1');
+  t('fix16: the new-only view lists only the films wearing the mark — the week\u2019s film in, the stale ones out',
+    r.text.includes('<h2>New additions</h2>') && r.text.includes('/watch/' + dFilms16[0].id) &&
+    dFilms16.slice(1).every(v => !r.text.includes('/watch/' + v.id)));
+  t('fix16: the new-only view carries the switch back to All films',
+    r.text.includes('<a class="btn small brass" href="/model/danger">All films</a>'));
+  r = await req(anon, 'GET', '/model/danger');
+  t('fix16: the full page still lists every film — the switch returns the whole shelf',
+    dFilms16.every(v => r.text.includes('/watch/' + v.id)));
+  dFilms16.forEach(v => { v.landedDate = staleK16; });
+  store.saveNow();
+  r = await req(anon, 'GET', '/model/danger?new=1');
+  t('fix16: a model with nothing new still gets the view — honest empty line, switch intact, the button never hidden',
+    r.text.includes('No new additions') && r.text.includes('href="/model/danger">All films</a>') &&
+    !r.text.includes('/watch/' + dFilms16[0].id));
+  dFilms16.forEach(v => { v.landedDate = savedLD16[v.id]; });
+  store.saveNow();
+  t('fix16: this build\u2019s own work did not move the catalog — live and deck counts exactly as the section found them (the boot assertion above pins the keeper\u2019s 1,981 live / 0 deck)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === catAt16.live &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === catAt16.deck);
 
   /* the keeper's account already stands in this suite (joined by
      the build .10 admin proofs with password proofpass9) — sign in

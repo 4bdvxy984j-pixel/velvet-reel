@@ -6,7 +6,27 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.15';
+const BUILD = '2026.11.29.16';
+
+/* Build 2026.11.29.16 — SELECT ALL + THE MODELS DROPDOWN
+   BUTTONS (Steven's orders of 2026-11-29): "Fix so you can
+   select all of everything you like and save it" and "On this
+   list all but have a button to open the new ones and all of
+   them for everyone." (1) Every picker group on /profile —
+   shelves & sub-shelves, performer collections, models +
+   classic models — carries Select all / Clear all at its head:
+   one tap sets the whole group, saved at once through new bulk
+   endpoints that apply the house's OWN roster server-side (a
+   client list is never trusted), in place via BULK_JS on the
+   .13 convention, plain forms as the fallback. (2) Every row
+   of the site-wide Models dropdown now carries two buttons
+   beside the name — "★ New" opens the model's page showing
+   only the ★ New additions (/model/<slug>?new=1, the seven-day
+   window that earns the badge, with a "New additions" heading
+   and an "All films" switch back), "All films" opens the full
+   page — for everyone, signed in or not, on every row; a model
+   with nothing new gets the view with an honest empty line.
+   The catalog does not move: 1,981 live / 0 deck. */
 
 /* Build 2026.11.29.15 — APPROVE ALL + FULLSCREEN ROTATION
    (Steven's orders of 2026-11-29): "Approve ALL of them, flags

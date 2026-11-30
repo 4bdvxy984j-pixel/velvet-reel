@@ -215,8 +215,11 @@ function allModels() {
     /* A model carries ★ NEW while any of her/his films sits in the
        house's seven-day new-arrivals window (the window the
        favorites rail uses); the films themselves keep the stricter
-       landed-today ★ NEW tile mark. */
-    x.hasNew = x.films.some(v => v.landedDate && v.landedDate >= weekAgo && v.landedDate <= today);
+       landed-today ★ NEW tile mark. The window's films are kept
+       as newFilms: they are exactly what the model's ★ New view
+       (build 2026.11.29.16, /model/<slug>?new=1) lists. */
+    x.newFilms = x.films.filter(v => v.landedDate && v.landedDate >= weekAgo && v.landedDate <= today);
+    x.hasNew = x.newFilms.length > 0;
     const tc = new Map();
     for (const v of x.films) for (const t of v.types) tc.set(t, (tc.get(t) || 0) + 1);
     x.typeCounts = [...tc.entries()].sort((a, b) => b[1] - a[1]);
@@ -488,7 +491,16 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .modelrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--ink);font-family:Arial,sans-serif}
 .modelrow:hover{background:rgba(201,163,92,.14);text-decoration:none}
 .modelrow .mn{flex:1;font-size:16px;font-family:Georgia,serif}
+.modelrow a.mn{color:var(--ink);text-decoration:none}
+.modelrow a.mn:hover{text-decoration:none}
 .modelrow.all{color:var(--brass2);font-size:16px}
+/* build 2026.11.29.16 — every dropdown row carries its two
+   buttons (★ New / All films) on their own line under the name:
+   the row wraps, the name keeps the full first line beside the
+   pills, and nothing can clip at the panel's phone width. */
+.modelrow{flex-wrap:wrap}
+.modelrow .mbtns{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.modelrow .mbtns a.pill{flex:none}
 .emberdoor{text-align:center;border-color:var(--brass);padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(232,201,135,.26),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
@@ -563,7 +575,19 @@ function modelsNav() {
     else if (x.gender === 'm') groups[1][1].push(x);
     else groups[0][1].push(x);
   }
-  const row = x => '<a class="modelrow" href="/model/' + x.slug + '"><span class="mn">' + esc(x.name) + '</span>' + (x.hasNew ? '<span class="pill new">★ New</span>' : '') + '<span class="pill">' + x.count + ' films</span></a>';
+  /* Build 2026.11.29.16 (Steven's order: "a button to open the
+     new ones and all of them for everyone"): every row carries
+     TWO buttons beside the name — "★ New" opens the model's page
+     showing only the ★ New additions (?new=1), "All films" opens
+     the full page — and they stand for EVERY visitor, signed in
+     or not, on every row, whether or not the model currently has
+     anything new (the view itself says so honestly). The name
+     itself still opens the full page, exactly as before; the
+     ★ New and count pills stay as they were. The buttons ride
+     their own line under the name (.mbtns) so the row fits the
+     phone-width panel without ever clipping the name. */
+  const row = x => '<span class="modelrow"><a class="mn" href="/model/' + x.slug + '">' + esc(x.name) + '</a>' + (x.hasNew ? '<span class="pill new">★ New</span>' : '') + '<span class="pill">' + x.count + ' films</span>' +
+    '<span class="mbtns"><a class="pill new" href="/model/' + x.slug + '?new=1">★ New</a><a class="pill" href="/model/' + x.slug + '">All films</a></span></span>';
   const panel = groups.filter(g => g[1].length).map(g => '<h4>' + g[0] + '</h4>' + g[1].map(row).join('')).join('') +
     '<h4>Browse</h4><a class="modelrow all" href="/models">All models →</a><a class="modelrow all" href="/series">Series →</a>';
   return '<span class="navdrop"><a class="btn small" href="/models">Models</a><button class="btn small dropbtn" id="modelsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open the models menu">▾</button>' +
@@ -672,6 +696,46 @@ const PICK_JS = '<script>' +
   'if(rb){var row=rb.closest("div.row");if(row)row.remove();}' +
   'var seg=url.split("/");var href=(seg[1]==="follow"?"/type/":seg[1]==="favcol"?"/collection/":"/model/")+seg[2];' +
   'var chip=document.querySelector(".tastechips a[href=\\""+href+"\\"]");if(chip)chip.remove();}' +
+  '}).catch(function(){delete b.dataset.busy;});});' +
+  '</script>';
+
+/* Select all / Clear all (build 2026.11.29.16, Steven's order:
+   "Fix so you can select all of everything you like and save
+   it"). Each picker group on /profile — shelves & sub-shelves,
+   performer collections, models + classic models — carries a
+   Select all and a Clear all control at its head. They are plain
+   forms (the no-JS fallback POSTs and lands back on /profile);
+   with JS, this script POSTs the same bulk endpoint with an
+   Accept: application/json header and flips the WHOLE group
+   from the response — every picker button in the group takes
+   its gold state from the server's answer, so a failed request
+   changes nothing on screen. Only the tapped group is touched:
+   the script keys off the group's own toggle-url prefix. On a
+   clear, the group's Your Taste rows and chips come off the
+   page too (the .13 convention); on a select-all, missing taste
+   chips are added from the pickers' own labels — the remove
+   rows for newly-added picks render on the next page load. */
+const BULK_JS = '<script>' +
+  'document.addEventListener("click",function(e){var b=e.target.closest("[data-bulk]");if(!b)return;e.preventDefault();' +
+  'if(b.dataset.busy)return;b.dataset.busy="1";var url=b.dataset.bulkUrl;' +
+  'var pre={shelves:"/follow/",collections:"/favcol/",models:"/favmodel/"}[b.dataset.bulk];' +
+  'var hre={shelves:"/type/",collections:"/collection/",models:"/model/"}[b.dataset.bulk];' +
+  'fetch(url,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{' +
+  'delete b.dataset.busy;if(!j||typeof j.favorite!=="boolean"||!pre)return;var on=j.favorite;' +
+  'document.querySelectorAll("[data-pick]").forEach(function(x){var u=x.getAttribute("data-pick");' +
+  'if(!u||u.indexOf(pre)!==0||x.hasAttribute("data-pick-remove"))return;' +
+  'x.classList.toggle("faved",on);' +
+  'var tx=x.textContent;x.textContent=on?(tx.indexOf("★")===0?tx:"★ "+tx):tx.replace(/^★ /,"");});' +
+  'if(!on){document.querySelectorAll("[data-pick-remove]").forEach(function(x){var u=x.getAttribute("data-pick");' +
+  'if(!u||u.indexOf(pre)!==0)return;var row=x.closest("div.row");if(row)row.remove();});' +
+  'document.querySelectorAll(".tastechips a").forEach(function(c){var h=c.getAttribute("href");if(h&&h.indexOf(hre)===0)c.remove();});}' +
+  'else{var box=document.querySelector(".tastechips");if(box){' +
+  'document.querySelectorAll("[data-pick]").forEach(function(x){var u=x.getAttribute("data-pick");' +
+  'if(!u||u.indexOf(pre)!==0||x.hasAttribute("data-pick-remove"))return;' +
+  'var href=hre+u.slice(pre.length);' +
+  'if(box.querySelector("a[href=\\""+href+"\\"]"))return;' +
+  'var a=document.createElement("a");a.className="chip";a.href=href;' +
+  'a.textContent="★ "+x.textContent.replace(/^★ /,"");box.appendChild(a);});}}' +
   '}).catch(function(){delete b.dataset.busy;});});' +
   '</script>';
 
@@ -1082,6 +1146,15 @@ function modelPage(req, slug) {
   const m = member(req);
   const fav = isFavModel(m, x.slug);
   const his = x.gender === 'm';
+  /* Build 2026.11.29.16: ?new=1 renders this same profile listing
+     ONLY the films wearing the model's ★ New mark — the seven-day
+     new-arrivals window that gives the model her ★ New badge
+     (x.newFilms). The dropdown's ★ New button lands here; the
+     view carries its own "New additions" heading and an
+     "All films" switch back to the full page, and a model with
+     nothing new gets the view with an honest empty line — the
+     button is never hidden per model. */
+  const newOnly = new URL(req.url, 'http://x').searchParams.get('new') === '1';
   let body = '<p class="small" style="margin-top:14px"><a href="/models">← All Models</a>' +
     (x.collection ? ' · <a href="/collection/' + x.collection + '">The ' + esc(x.name) + ' Collection</a>' : '') +
     (x.classic ? ' · <a href="/type/old-classics">Old Classics</a>' : '') + '</p>' +
@@ -1099,8 +1172,19 @@ function modelPage(req, slug) {
   if (x.collection) {
     body += '<div class="card" style="margin-top:18px"><h3 style="margin-top:0">★ The ' + esc(x.name) + ' Collection</h3><p class="lede" style="margin:0 0 10px">' + (his ? 'His' : 'Her') + ' standing collection in the house — every film the Scout hunted under ' + (his ? 'his' : 'her') + ' name and the keeper approved.</p><a class="btn brass" href="/collection/' + x.collection + '">Open the collection</a></div>';
   }
-  body += '<h2>' + (his ? 'His' : 'Her') + ' films on the Reel</h2><div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>' +
-    '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags.' +
+  if (newOnly) {
+    body += '<h2>New additions</h2>' +
+      '<p class="row" style="margin:0 0 12px"><a class="btn small brass" href="/model/' + x.slug + '">All films</a>' +
+      '<span class="small">Only ' + (his ? 'his' : 'her') + ' ★ New additions — the films that landed on the Reel this week.</span></p>' +
+      (x.newFilms.length
+        ? '<div class="grid">' + x.newFilms.map(v => tile(v, m)).join('') + '</div>'
+        : '<p class="lede">No new additions this week — ' + (his ? 'his' : 'her') + ' shelf is quiet right now. Everything the Reel holds stands under All films.</p>');
+  } else {
+    body += '<h2>' + (his ? 'His' : 'Her') + ' films on the Reel</h2>' +
+      (x.hasNew ? '<p class="row" style="margin:0 0 12px"><a class="btn small" href="/model/' + x.slug + '?new=1">★ New additions</a><span class="small">' + x.newFilms.length + ' landed this week</span></p>' : '') +
+      '<div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>';
+  }
+  body += '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags.' +
     (x.facts ? '' : ' No verified career years are published for ' + (his ? 'him' : 'her') + ', so none are printed — the house never invents them.') + '</p>';
   return layout(req, x.name, body + CLIENT_JS);
 }
@@ -1230,16 +1314,24 @@ function profilePage(req) {
   } else {
     body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
   }
-  body += '<h3>Shelves &amp; sub-shelves</h3><div class="row">' +
+  /* Select all / Clear all (build 2026.11.29.16): one pair of
+     controls at the head of each picker group. They are forms —
+     the no-JS fallback — and carry data-bulk so BULK_JS can run
+     them in place; the endpoints apply the house's own roster
+     server-side (see the bulk routes below). */
+  const bulkRow = (group, allUrl, noneUrl) => '<div class="row" style="margin:0 0 10px">' +
+    '<form class="inline" method="POST" action="' + allUrl + '"><button class="btn small brass" type="submit" data-bulk="' + group + '" data-bulk-url="' + allUrl + '">Select all</button></form>' +
+    '<form class="inline" method="POST" action="' + noneUrl + '"><button class="btn small" type="submit" data-bulk="' + group + '" data-bulk-url="' + noneUrl + '">Clear all</button></form></div>';
+  body += '<h3>Shelves &amp; sub-shelves</h3>' + bulkRow('shelves', '/follow-all', '/follow-none') + '<div class="row">' +
     S().roster.filter(r => r.status === 'active').map(r => '<form class="inline" method="POST" action="/follow/' + r.slug + '"><button class="btn small' + (m.follows.includes(r.slug) ? ' faved' : '') + '" type="submit" data-pick="/follow/' + r.slug + '">' + (m.follows.includes(r.slug) ? '★ ' : '') + esc(r.name) + '</button></form>').join('') + '</div>';
   const hunts = (S().performerHunts || []).filter(h => h.status === 'active');
   if (hunts.length) {
-    body += '<h3>Performer collections</h3><div class="row">' +
+    body += '<h3>Performer collections</h3>' + bulkRow('collections', '/favcol-all', '/favcol-none') + '<div class="row">' +
       hunts.map(h => '<form class="inline" method="POST" action="/favcol/' + h.collection + '"><button class="btn small' + (isFavCollection(m, h.collection) ? ' faved' : '') + '" type="submit" data-pick="/favcol/' + h.collection + '">' + (isFavCollection(m, h.collection) ? '★ ' : '') + 'The ' + esc(h.label) + ' Collection</button></form>').join('') + '</div>';
   }
   const pickerRow = list => '<div class="row">' + list.map(x => '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small' + (isFavModel(m, x.slug) ? ' faved' : '') + '" type="submit" data-pick="/favmodel/' + x.slug + '">' + (isFavModel(m, x.slug) ? '★ ' : '') + esc(x.name) + '</button></form>').join('') + '</div>';
   const rosterMods = allModels().filter(x => x.collection);
-  if (rosterMods.length) body += '<h3>Models</h3>' + pickerRow(rosterMods);
+  if (rosterMods.length) body += '<h3>Models</h3>' + bulkRow('models', '/favmodel-all', '/favmodel-none') + pickerRow(rosterMods);
   const classicMods = allModels().filter(x => x.classic && !x.collection);
   if (classicMods.length) body += '<h3>Classic models</h3>' + pickerRow(classicMods);
 
@@ -1255,7 +1347,7 @@ function profilePage(req) {
   body += section('Continue watching', cont, 'Films you open will wait for you here.');
   body += section('Favorites', favFilms, 'Tap the heart on any film and it lands here.');
   body += section('Watch Later', laterFilms, 'Nothing saved for later yet.');
-  return layout(req, 'My Reel', body + CLIENT_JS + PICK_JS);
+  return layout(req, 'My Reel', body + CLIENT_JS + PICK_JS + BULK_JS);
 }
 
 /* ---------- deck ---------- */
@@ -1509,6 +1601,40 @@ const server = http.createServer(async (req, res) => {
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
+    }
+    /* bulk taste (build 2026.11.29.16, Steven's order: "select
+       all of everything you like and save it"): Select all /
+       Clear all for one whole picker group at a time. SET
+       semantics — the group becomes exactly the house's own
+       roster for that group, computed server-side from the same
+       lists the profile pickers render (active shelves &
+       sub-shelves; active performer hunts; every model on the
+       roster, collections and classics alike). A client-supplied
+       list is never read, let alone trusted. Saved through the
+       ordinary store save, so the member vault backs the new
+       taste up with the rest of the roll. JSON callers get the
+       toggle convention's answer — {favorite: on} — plus the
+       group and how many it now holds; plain forms land back on
+       the profile. One group per call: the other two are never
+       touched. */
+    if ((m = path.match(/^\/(follow|favcol|favmodel)-(all|none)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      const on = m[2] === 'all';
+      let count = 0;
+      if (m[1] === 'follow') {
+        mem.follows = on ? S().roster.filter(r => r.status === 'active').map(r => r.slug) : [];
+        count = mem.follows.length;
+      } else if (m[1] === 'favcol') {
+        mem.favCollections = on ? (S().performerHunts || []).filter(h => h.status === 'active').map(h => h.collection) : [];
+        count = mem.favCollections.length;
+      } else {
+        mem.favModels = on ? allModels().map(x => x.slug) : [];
+        count = mem.favModels.length;
+      }
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on, bulk: m[1], count });
+      return redirect('/profile');
     }
 
     // deck
