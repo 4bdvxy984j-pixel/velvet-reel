@@ -6,7 +6,24 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.21';
+const BUILD = '2026.11.29.22';
+
+/* Build 2026.11.29.22 — FOOT FETISH FANTASIES STANDS AS A
+   SERIES (the keeper was asked whether the four Foot Fetish
+   Fantasies films should stand as a series and answered
+   2026-11-29: "Do what you think is best"). The judgment:
+   GROUP THEM — the series name stands in each film's own
+   title, which is record evidence, and grouping claims no
+   order. So the four (Lesbian Foot Fetish Fantasies; Vince
+   Karter And Rory Knox Explore Intense Squirt, Gaping, And
+   Foot Fetish Fantasies; Jasmina S. Indulges Her Wet And
+   Horny Foot Fetish Fantasies; Hot JAV Seductive Foot
+   Fetish Fantasies With Sexy Yuria Mano) join the series
+   with installment NULL — no numbers invented, presented
+   in title order. The house carries 12 series: eleven
+   numbered by their records, one standing by name. Nothing
+   else moved: 2,350 live / 0 deck stands, the RTA label
+   stands. */
 
 /* Build 2026.11.29.21 — APPROVE ALL, THE RARE-GEMS HUNT
    (Steven's orders of 2026-11-29: "Aprove them all" /
@@ -416,9 +433,14 @@ const PERFORMER_HUNTS = [
 
 /* Series (build 2026.11.29.12, Steven's order: "have series of
    movies and get the first season first"). A series stands here
-   only where the films' own records carry their places — title
+   where the films' own records carry their places — title
    markers and recorded years; membership lives on the film
-   records themselves (`series` + `installment`). The hunt went
+   records themselves (`series` + `installment`). Build .22
+   adds the one honest extension: a series also stands where
+   the films' own titles carry the series NAME and no record
+   carries a number — the members join with `installment`
+   null and the house claims no order for them (Foot Fetish
+   Fantasies, the keeper's "do what you think is best"). The hunt went
    first-installment-first and reported its gaps honestly:
    Insatiable II, Deep Throat Part II, Emmanuelle 2, Debbie Does
    Dallas III and Brazzers House S1E1 were hunted and NOT found in
@@ -434,7 +456,8 @@ const SERIES = [
   { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies' },
   { slug: 'pirates', name: 'Pirates', kind: 'movies' },
   { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies' },
-  { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' }
+  { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' },
+  { slug: 'foot-fetish-fantasies', name: 'Foot Fetish Fantasies', kind: 'movies' }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or

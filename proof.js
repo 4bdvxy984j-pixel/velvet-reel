@@ -274,15 +274,48 @@ async function main() {
   t('fix21: Insatiable II takes its place — the insatiable series stands at [1, 2], the gap closed',
     JSON.stringify(f21Live.filter(v => v.series === 'insatiable').map(v => v.installment).sort((a, b) => a - b)) === '[1,2]' &&
     (store.state.videos['vc04c5640bd576e'] || {}).series === 'insatiable' && (store.state.videos['vc04c5640bd576e'] || {}).installment === 2);
-  t('fix21: the unnumbered series kin carry no series place — the Roxanne Hall Barefoot Confidential entry and the four Foot Fetish Fantasies titles stand live on their shelves only (a missing installment is a gap, never papered over)',
-    (store.state.videos['v0a4100dab4a961'] || {}).status === 'live' && (store.state.videos['v0a4100dab4a961'] || {}).series == null &&
-    ["v7d270e9cbb7900", "vbfe01bc3a7b055", "v7f760f535a55bf", "v4817326a6cafa3"].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).series == null));
-  t('fix21: the house carries 11 series in all — the 9 classics of build .12 plus the two feet series the batch formed',
+  t('fix21: the unnumbered series kin carry no series place — the Roxanne Hall Barefoot Confidential entry stands live on its shelf only (a missing installment is a gap, never papered over); the four Foot Fetish Fantasies titles stood the same way at .21 and are governed by fix22 from .22 on',
+    (store.state.videos['v0a4100dab4a961'] || {}).status === 'live' && (store.state.videos['v0a4100dab4a961'] || {}).series == null);
+  t('fix21: the house carries 11 numbered series — the 9 classics of build .12 plus the two feet series the batch formed (a twelfth stands by name from .22 — see fix22)',
     new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 11);
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('org: Foot Fetish page prints its organized count', r.text.includes('297 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
   t('org: Creampie page prints its organized count', r.text.includes('359 approved films'));
+
+  /* build 2026.11.29.22 — FOOT FETISH FANTASIES STANDS AS A
+     SERIES. The keeper was asked whether the four titles should
+     stand as a series and answered "Do what you think is best";
+     the judgment: group them — the series name stands in each
+     film's own title (record evidence) and grouping claims no
+     order. Asserted exactly: the group stands with 4 members
+     and ZERO claimed installments; no number is invented
+     anywhere — not on the records, not on the series page,
+     not on the films' watch pages. */
+  const FFF22 = ["v7d270e9cbb7900", "vbfe01bc3a7b055", "v7f760f535a55bf", "v4817326a6cafa3"];
+  const f22Live = Object.values(store.state.videos).filter(v => v.status === 'live');
+  const fff22 = f22Live.filter(v => v.series === 'foot-fetish-fantasies');
+  t('fix22: the series roster carries Foot Fetish Fantasies — 12 series definitions in all',
+    (seed.SERIES || []).length === 12 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
+  t('fix22: the four Foot Fetish Fantasies films stand live as the group — exactly 4 members, each carrying the series by name',
+    fff22.length === 4 && FFF22.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).series === 'foot-fetish-fantasies'));
+  t('fix22: zero claimed installments — no member of the group carries an installment number, on any record',
+    fff22.every(v => v.installment == null) && !f22Live.some(v => v.series === 'foot-fetish-fantasies' && typeof v.installment === 'number'));
+  t('fix22: the house carries 12 standing series — 11 numbered by their records, 1 by name',
+    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 12);
+  r = await req(anon, 'GET', '/series');
+  t('fix22: the series index counts 12 and cards Foot Fetish Fantasies at 4 films — films, not installments',
+    r.text.includes('12 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>4 films</span>'));
+  r = await req(anon, 'GET', '/series/foot-fetish-fantasies');
+  const FFF_TITLES = ['Hot JAV Seductive Foot Fetish Fantasies With Sexy Yuria Mano', 'Jasmina S. Indulges Her Wet And Horny Foot Fetish Fantasies', 'Lesbian Foot Fetish Fantasies', 'Vince Karter And Rory Knox Explore Intense Squirt, Gaping, And Foot Fetish Fantasies'];
+  const fffIdx = FFF_TITLES.map(x => r.text.indexOf(x));
+  t('fix22: the Foot Fetish Fantasies series page renders all four films, in title order',
+    r.status === 200 && fffIdx.every(i => i >= 0) && fffIdx.every((v, i) => i === 0 || v > fffIdx[i - 1]));
+  t('fix22: the series page claims no order and prints no installment numbers — no Part/Episode heading, no number of the series, the no-order lede standing',
+    !/<h3[^>]*>(Part|Episode) /.test(r.text) && !r.text.includes('Part null') && !r.text.includes('of Foot Fetish Fantasies') && r.text.includes('the house claims no order'));
+  r = await req(anon, 'GET', '/watch/v7d270e9cbb7900');
+  t('fix22: a member\u2019s watch page names the series and links its page — with no Part number claimed',
+    r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('>Foot Fetish Fantasies</a>') && !r.text.includes('Part null') && !r.text.includes(' of Foot Fetish Fantasies'));
 
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
@@ -974,7 +1007,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.21', seed.BUILD === '2026.11.29.21');
+  t('profile8: build is 2026.11.29.22', seed.BUILD === '2026.11.29.22');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1172,11 +1205,13 @@ async function main() {
   t('series12: Emmanuelle (1974) stands shelved as Part 1 — the series hunt\u2019s head-of-series find',
     r.status === 200 && r.text.includes('Part 1 · 1974'));
   let pirOK = true;
+  const seriesMembers = {};
+  for (const v of liveNow) if (v.series) (seriesMembers[v.series] = seriesMembers[v.series] || []).push(v);
   for (const sd of seed.SERIES) {
     const rr = await req(anon, 'GET', '/series/' + sd.slug);
-    if ((rr.status === 200) !== !!seriesLive[sd.slug]) { pirOK = false; break; }
+    if ((rr.status === 200) !== !!seriesMembers[sd.slug]) { pirOK = false; break; }
   }
-  t('series12: a series page exists exactly where installments stand live — Pirates stands live at .15 on the keeper\u2019s approve-all ruling (both Part 1 prints + the Part 2 excerpt, as their records stand), so its page stands with the rest', pirOK);
+  t('series12: a series page exists exactly where members stand live — numbered by their records, or by name under the .22 ruling (Foot Fetish Fantasies); Pirates stands live at .15 on the keeper\u2019s approve-all ruling (both Part 1 prints + the Part 2 excerpt, as their records stand), so its page stands with the rest', pirOK);
   r = await req(anon, 'GET', '/series/nope');
   t('series12: an unknown series 404s', r.status === 404);
   t('series12: the in-house sequences are record-proven — Taboo\u2019s Part 3 stands in the catalog carrying its series place, shelved live at .15 when the keeper gave his cast judgment (approve all, flags and all)',
@@ -1408,7 +1443,7 @@ async function main() {
     home17.includes('<h2>Browse the Reel</h2>') &&
     home17.includes('<a class="door" href="/models"><span class="dn">Models</span><span class="dc">' + nModels17 + ' models, each with a profile</span></a>') &&
     home17.includes('<a class="door" href="/collections"><span class="dn">Collections</span><span class="dc">' + nCols17 + ' performer collections</span></a>') &&
-    home17.includes('<a class="door" href="/series"><span class="dn">Series</span><span class="dc">' + nSeries17 + ' series, in order</span></a>') &&
+    home17.includes('<a class="door" href="/series"><span class="dn">Series</span><span class="dc">' + nSeries17 + ' series, numbered and by name</span></a>') &&
     home17.includes('<a class="door" href="/#shelves"><span class="dn">Shelves</span><span class="dc">' + actRoster17.length + ' shelves in the tree below</span></a>') &&
     home17.indexOf('<h2>Browse the Reel</h2>') < home17.indexOf('<h2 id="shelves">'));
   /* the collections index behind its door: one card per active

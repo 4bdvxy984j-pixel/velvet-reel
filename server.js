@@ -265,7 +265,13 @@ function modelBySlug(slug) { return allModels().find(x => x.slug === slug || x.n
 /* ---------- series (build 2026.11.29.12) ---------- */
 function seriesDef(slug) { return (seed.SERIES || []).find(s => s.slug === slug) || null; }
 function allSeries() {
-  const live = liveVideos().filter(v => v.series && v.installment);
+  /* Membership is the `series` field on the film's own record.
+     An installment number stands only where the record carries
+     one: numbered members sort first, in their order; members
+     with no number (build .22 — a series standing by the name
+     in its films' own titles) follow in title order, and the
+     house claims no order for them. */
+  const live = liveVideos().filter(v => v.series);
   const bySlug = new Map();
   for (const v of live) {
     if (!bySlug.has(v.series)) bySlug.set(v.series, []);
@@ -274,9 +280,16 @@ function allSeries() {
   const out = [];
   for (const [slug, films] of bySlug) {
     const def = seriesDef(slug) || { slug, name: slug, kind: 'movies' };
-    films.sort((a, b) => a.installment - b.installment || (a.year || 9999) - (b.year || 9999));
+    films.sort((a, b) => {
+      const an = typeof a.installment === 'number', bn = typeof b.installment === 'number';
+      if (an && bn) return a.installment - b.installment || (a.year || 9999) - (b.year || 9999);
+      if (an) return -1;
+      if (bn) return 1;
+      return a.title.localeCompare(b.title);
+    });
     const yrs = films.map(v => v.year).filter(y => typeof y === 'number');
     out.push({ slug, name: def.name, kind: def.kind || 'movies', films, count: films.length,
+      numbered: films.filter(v => typeof v.installment === 'number').length,
       portrait: films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0],
       span: !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs)) });
   }
@@ -721,9 +734,12 @@ function modelCard(x, m, opts) {
     '</div></div></div>';
 }
 function seriesCard(s) {
+  const label = s.numbered === 0 ? s.count + ' film' + (s.count === 1 ? '' : 's')
+    : s.numbered === s.count ? s.count + ' installment' + (s.count === 1 ? '' : 's')
+    : s.count + ' films · ' + s.numbered + ' numbered';
   return '<div class="tile modelcard"><a href="/series/' + s.slug + '"><img loading="lazy" src="' + esc(s.portrait.thumb) + '" alt=""></a>' +
     '<div class="pad"><a class="t" href="/series/' + s.slug + '">' + esc(s.name) + '</a>' +
-    '<div class="meta"><span>' + s.count + ' installment' + (s.count === 1 ? '' : 's') + '</span>' + (s.span ? '<span>' + esc(s.span) + '</span>' : '') + '<span>Series</span></div></div></div>';
+    '<div class="meta"><span>' + label + '</span>' + (s.span ? '<span>' + esc(s.span) + '</span>' : '') + '<span>Series</span></div></div></div>';
 }
 const CLIENT_JS = '<script>' +
   'document.addEventListener("click",function(e){var b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();' +
@@ -869,7 +885,7 @@ function browseHubSection() {
   const doors = [
     ['Models', allModels().length + ' models, each with a profile', '/models'],
     ['Collections', (S().performerHunts || []).filter(h => h.status === 'active' && live.some(v => v.collection === h.collection)).length + ' performer collections', '/collections'],
-    ['Series', allSeries().length + ' series, in order', '/series'],
+    ['Series', allSeries().length + ' series, numbered and by name', '/series'],
     ['Shelves', S().roster.filter(r => r.status === 'active').length + ' shelves in the tree below', '/#shelves']
   ];
   return '<h2>Browse the Reel</h2><p class="lede">Four doors into the house — by the people, by their collections, by series, or by the shelves and everything filed under them.</p>' +
@@ -1106,7 +1122,7 @@ function watchPage(req, id) {
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
-    (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (seriesDef(v.series).kind === 'show' ? 'Episode ' : 'Part ') + v.installment + ' of ' + esc(seriesDef(v.series).name) + '</a></div>' : '') +
+    (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (typeof v.installment === 'number' ? (seriesDef(v.series).kind === 'show' ? 'Episode ' : 'Part ') + v.installment + ' of ' : '') + esc(seriesDef(v.series).name) + '</a></div>' : '') +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -1391,16 +1407,22 @@ function seriesPage(req, slug) {
   const s = seriesBySlug(slug);
   if (!s) return null;
   const m = member(req);
+  let lede;
+  if (s.numbered === s.count) lede = s.count + ' installment' + (s.count === 1 ? '' : 's') + ' on the Reel' + (s.span ? ' · ' + esc(s.span) : '') + ' — in order, first installment first. A series stands here only where each film\u2019s own record carries its place; a missing installment is a gap, never papered over.';
+  else if (s.numbered === 0) lede = s.count + ' film' + (s.count === 1 ? '' : 's') + ' on the Reel — a series by the name in their own titles. No record carries an installment number for them, so the house claims no order; they stand in title order.';
+  else lede = s.count + ' films on the Reel — the numbered installments stand first, in their order; the rest carry the series name in their own titles and no number on their records, so no place is claimed for them; they follow in title order.';
   let body = '<p class="small" style="margin-top:14px"><a href="/series">← All Series</a></p>' +
     '<h1>' + esc(s.name) + '</h1>' +
-    '<p class="lede">' + s.count + ' installment' + (s.count === 1 ? '' : 's') + ' on the Reel' + (s.span ? ' · ' + esc(s.span) : '') + ' — in order, first installment first. A series stands here only where each film\u2019s own record carries its place; a missing installment is a gap, never papered over.</p>';
-  body += s.films.map(v => '<h3 style="margin-top:26px">' + (s.kind === 'show' ? 'Episode ' : 'Part ') + v.installment + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>').join('');
+    '<p class="lede">' + lede + '</p>';
+  body += s.films.map(v => (typeof v.installment === 'number'
+    ? '<h3 style="margin-top:26px">' + (s.kind === 'show' ? 'Episode ' : 'Part ') + v.installment + (v.year ? ' · ' + v.year : '') + '</h3>'
+    : (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '')) + '<div class="grid">' + tile(v, m) + '</div>').join('');
   return layout(req, s.name + ' — Series', body + CLIENT_JS);
 }
 function seriesIndexPage(req) {
   const m = member(req);
   const list = allSeries();
-  const body = '<h1>Series</h1><p class="lede">Movie series and X-rated shows, organized as sequences — first installment first, every installment in its place, from the films\u2019 own records.</p>' +
+  const body = '<h1>Series</h1><p class="lede">Movie series and X-rated shows — numbered installments stand in their places, from the films\u2019 own records; a series carried by the name in its films\u2019 titles alone stands in title order and claims no sequence.</p>' +
     '<p class="lede">' + list.length + ' series stand in the house.</p><div class="grid">' + list.map(s => seriesCard(s)).join('') + '</div>';
   return layout(req, 'Series', body + CLIENT_JS);
 }
