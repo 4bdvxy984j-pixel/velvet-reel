@@ -392,6 +392,62 @@ function sidebarRecs(m, live) {
   }
   return head + '<p class="small" style="margin:0 10px 6px">Picked from your favorites and what you\u2019ve watched — this house\u2019s own shelves only, nothing tracked anywhere else</p>' + recs.map(sbRow).join('');
 }
+/* Next episode (build 2026.11.30.27 — the promise made to the
+   keeper the night the Season-1 lane opened): a member partway
+   through a series finds the next unwatched installment named
+   at the top of this drawer. The math runs ONLY on the member's
+   own vault data — the episodes they have in Continue Watching
+   or Favorites. "Next" is the first held episode past the
+   furthest place they have reached; if they have reached the
+   end of what the house holds but skipped a place on the way,
+   the skipped place is named instead. An episode that landed
+   this week is marked — so a newly landed episode of a series
+   they follow surfaces here the same way. A series they have
+   finished, or never started, earns no entry: nothing is
+   invented, nothing is tracked anywhere else. */
+function nextEpisodeEntries(m, live) {
+  if (!m) return [];
+  const byId = new Map(live.map(v => [v.id, v]));
+  const engagedIds = new Set([...(m.favorites || []), ...(m.continueWatching || []).map(c => c.id)]);
+  if (!engagedIds.size) return [];
+  const bySlug = new Map();
+  for (const v of live) {
+    if (!v.series || typeof v.installment !== 'number') continue;
+    if (!bySlug.has(v.series)) bySlug.set(v.series, []);
+    bySlug.get(v.series).push(v);
+  }
+  const recency = new Map();
+  (m.continueWatching || []).forEach((c, i) => {
+    const v = byId.get(c.id);
+    if (v && v.series && !recency.has(v.series)) recency.set(v.series, i);
+  });
+  const today = store.todayKey();
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const out = [];
+  for (const [slug, films] of bySlug) {
+    const watched = films.filter(v => engagedIds.has(v.id));
+    if (!watched.length) continue;
+    const watchedNums = new Set(watched.map(v => v.installment));
+    const maxW = Math.max(...watchedNums);
+    const sorted = films.slice().sort((a, b) => a.installment - b.installment);
+    const next = sorted.find(v => v.installment > maxW) || sorted.find(v => !watchedNums.has(v.installment));
+    if (!next) continue;
+    const def = seriesDef(slug) || { slug, name: slug, kind: 'movies' };
+    out.push({ slug, def, film: next, fresh: !!(next.landedDate && next.landedDate >= weekAgo && next.landedDate <= today), rec: recency.has(slug) ? recency.get(slug) : 9999 });
+  }
+  out.sort((a, b) => a.rec - b.rec || a.def.name.localeCompare(b.def.name));
+  return out.slice(0, 4);
+}
+function nextEpisodeSection(m, live) {
+  const entries = nextEpisodeEntries(m, live);
+  if (!entries.length) return '';
+  let h = '<h2>Next episode</h2>';
+  for (const e of entries) {
+    const word = e.def.kind === 'show' ? 'Episode ' : 'Part ';
+    h += '<p class="small" style="margin:0 10px 6px">' + esc(e.def.name) + ' — ' + word + e.film.installment + ' is next in your run' + (e.fresh ? ' · ★ landed this week' : '') + '</p>' + sbRow(e.film);
+  }
+  return h;
+}
 function memberSidebar(req, m) {
   let inner = '<div class="sbhead"><span class="sbtitle">' + (m ? 'My Reel' : 'Your Reel') + '</span>' +
     '<button class="btn small" id="sbClose" type="button" aria-label="Close the panel">✕ Close</button></div>';
@@ -416,6 +472,8 @@ function memberSidebar(req, m) {
     '<a class="sblink" href="/profile">Choose your taste</a>' +
     (m.role === 'admin' ? '<a class="sblink" href="/deck">The Keeper\u2019s Deck</a>' : '') +
     '<a class="sblink" href="/signout">Sign out</a></div>';
+  /* next episode — on top of the drawer's own picks (build .27) */
+  inner += nextEpisodeSection(m, live);
   /* the recommended ones — only here */
   inner += sidebarRecs(m, live);
   /* all the nice things they picked out */
@@ -458,6 +516,7 @@ nav.main{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 h1{font-size:40px;font-weight:normal;letter-spacing:.02em;margin:18px 0 6px}
 h2{font-size:24px;font-weight:normal;color:var(--brass2);margin:34px 0 12px;letter-spacing:.03em}
 h3{font-size:18px;font-weight:normal;color:var(--brass2);margin:20px 0 8px}
+h3.gap{color:var(--mut);font-style:italic}
 p.lede{color:var(--mut);font-size:17px;line-height:1.55;max-width:760px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
@@ -1414,6 +1473,30 @@ function seriesPage(req, slug) {
   let body = '<p class="small" style="margin-top:14px"><a href="/series">← All Series</a></p>' +
     '<h1>' + esc(s.name) + '</h1>' +
     '<p class="lede">' + lede + '</p>';
+  if (s.kind === 'show' && s.numbered > 0) {
+    /* Episodic runs (build 2026.11.30.27): the run renders place
+       by place from Episode 1 to the highest episode the house
+       holds, and a place with no verified print stands as an
+       explicit gap marker — "Episode #N — not yet on the Reel" —
+       never skipped silently and never renumbered over. (Movie
+       series keep the standing rendering below: their numbers
+       can run sparse by nature — Russian Feet at #59 is a place,
+       not a promise of 58 predecessors on these shelves.) */
+    const byNum = new Map(s.films.filter(v => typeof v.installment === 'number').map(v => [v.installment, v]));
+    const maxN = Math.max(...byNum.keys());
+    for (let n = 1; n <= maxN; n++) {
+      const v = byNum.get(n);
+      if (v) {
+        body += '<h3 style="margin-top:26px">Episode ' + n + (v.year ? ' · ' + v.year : '') + '</h3><div class="grid">' + tile(v, m) + '</div>';
+      } else {
+        body += '<h3 class="gap" style="margin-top:26px">Episode #' + n + ' — not yet on the Reel</h3>' +
+          '<p class="small" style="margin:0 0 6px">This episode\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
+      }
+    }
+    body += s.films.filter(v => typeof v.installment !== 'number').map(v =>
+      (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '') + '<div class="grid">' + tile(v, m) + '</div>').join('');
+    return layout(req, s.name + ' — Series', body + CLIENT_JS);
+  }
   body += s.films.map(v => (typeof v.installment === 'number'
     ? '<h3 style="margin-top:26px">' + (s.kind === 'show' ? 'Episode ' : 'Part ') + v.installment + (v.year ? ' · ' + v.year : '') + '</h3>'
     : (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '')) + '<div class="grid">' + tile(v, m) + '</div>').join('');

@@ -892,7 +892,9 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:14:44.798Z"
+  "at": "2026-11-29T09:14:44.798Z",
+  "series": "blacked-obsession",
+  "installment": 4
  },
  {
   "id": "v3868d4bd0d2b5f",

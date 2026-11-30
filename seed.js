@@ -35,7 +35,36 @@ const path = require('path');
    ships. Hunt 25 (Karen Black) brought no films and no profile was
    invented for her. Café Flesh was already home (seed-25) — hunt 26
    confirmed it; nothing was duplicated. */
-const BUILD = '2026.11.30.26';
+/* BUILD .27 (2026-11-30) — THE SEASON-1 SERIES LANE + THE
+   NEXT-EPISODE DRAWER. The keeper's order tonight: "You can put
+   all the family pie and others in the series collection too" —
+   the lane was pre-approved for shelving, and hunt-28 ran it on
+   the day's remaining scans (9 gate runs of the 128 left after
+   the 00:35 hunts; the day closes at 381 of 500, the pools —
+   not the budget — exhausted). catalog-seed-44 lands NINE new
+   episodes and three in-house records take their series places,
+   so the episodic runs stand in the series collection in order,
+   gaps showing: My Family Pies Season 1 at E2, E3, E5, E6 (E1
+   and E4 exist on the sources only as 540s/538s prints — under
+   the Ten-Minute Law they were never gated, and their places
+   stand marked missing, never renumbered over); the Carter
+   Cruise BLACKED Obsession chapters complete at 1–4; Kendra
+   Sunderland's Interracial Obsession at Parts 2–4 (Part 1 not
+   found on either source); and her plain "Obsession part 1"
+   standing as its OWN line — the two Obsession lines were
+   separated by their records' own star and title evidence,
+   never merged on inference. MomsTeachSex Season 1 and Bratty
+   Sis Season 1 were hunted across ~450 discovered records on
+   both sources and NOT found in verifiable form — zero records
+   carry an S1 marker; no series was invented for them and the
+   lane carries both to the next reset (hunt-28-provenance.json
+   carries the evidence). THE DRAWER: a member partway through
+   a series now finds a Next Episode entry at the top of My
+   Reel naming the next unwatched installment in order, from
+   their own favorites and continue-watching — the promise made
+   to the keeper this night, kept from the vault's own data,
+   nothing invented. */
+const BUILD = '2026.11.30.27';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -608,7 +637,18 @@ const SERIES = [
   { slug: 'chica-webcam', name: 'Chica Webcam', kind: 'movies' },
   { slug: 'ass-webcam', name: 'Ass Webcam', kind: 'movies' },
   { slug: 'saggy-tits-webcam-girl', name: 'Saggy Tits Webcam Girl', kind: 'movies' },
-  { slug: 'imrealsugar-2026-06-06', name: 'Imrealsugar 2026 06 06', kind: 'movies' }
+  { slug: 'imrealsugar-2026-06-06', name: 'Imrealsugar 2026 06 06', kind: 'movies' },
+  /* build 2026.11.30.27 (hunt 28): the episodic runs the keeper
+     named — Season 1 of the Nubiles shows and the BLACKED
+     Obsession chapters. Membership is Season 1 / the chapter
+     run ONLY, on each record's own marker (S1:Ex in its title,
+     or its chapter/part number); later seasons already on the
+     shelves keep no series place, exactly as they stand. The
+     two Kendra lines stand apart on their titles' evidence. */
+  { slug: 'my-family-pies', name: 'My Family Pies', kind: 'show' },
+  { slug: 'blacked-obsession', name: 'BLACKED — Obsession', kind: 'movies' },
+  { slug: 'blacked-interracial-obsession', name: 'BLACKED — Interracial Obsession', kind: 'movies' },
+  { slug: 'blacked-obsession-kendra-sunderland', name: 'BLACKED — Obsession (Kendra Sunderland)', kind: 'movies' }
 ];
 
 /* Verified career years (build 2026.11.29.12) — ONLY where IAFD or
