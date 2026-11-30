@@ -617,6 +617,7 @@ h2 .favstar{vertical-align:middle;margin-left:8px}
 .door .dn{display:block;font-size:23px;letter-spacing:.05em;color:var(--ink)}
 .door .dc{display:block;color:var(--brass2);font-size:14px;margin-top:3px}
 .famsec{margin:0 0 24px}
+h2.rareh{scroll-margin-top:16px}
 .treerow{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;color:var(--ink)}
 .treerow:hover{text-decoration:none;border-color:var(--brass)}
 .treerow .grow{flex:1;min-width:0}
@@ -1045,6 +1046,48 @@ function homePage(req) {
   return layout(req, 'Shelves', body + CLIENT_JS, { homeSearch: true });
 }
 
+/* build 2026.11.30.29 — the Rare Finds shelf, organized by
+   family (Steven's order, standing on the .28 shelf: "Please
+   organize them also"). Each film stands in exactly ONE section:
+   its home family — the family of the FIRST filing on its own
+   record, walked up the roster's own parent map to its root
+   (the same map the family tree reads; no relationship invented,
+   none dropped). A film filed across several families stands
+   here under its first-listed family only; it keeps every one
+   of its home shelves — this page groups, it never re-files.
+   Sections stand in the order their rarest film stands in
+   RARE_ORDER (the caller passes the films already sorted by it),
+   and inside each section that order runs untouched. */
+function rareFamilyRoot(v) {
+  const bySlug = new Map(S().roster.map(r => [r.slug, r]));
+  for (const t of v.types || []) {
+    if (t === 'rare-finds') continue;
+    let cur = bySlug.get(t);
+    if (!cur) continue;
+    const seen = new Set();
+    while (cur.parent && bySlug.get(cur.parent) && !seen.has(cur.slug)) { seen.add(cur.slug); cur = bySlug.get(cur.parent); }
+    return cur.slug;
+  }
+  return 'rare-finds';
+}
+function rareGroupsHtml(vids, m) {
+  const groups = [];
+  const byKey = new Map();
+  for (const v of vids) {
+    const key = rareFamilyRoot(v);
+    if (!byKey.has(key)) { const g = { slug: key, name: typeName(key), vids: [] }; byKey.set(key, g); groups.push(g); }
+    byKey.get(key).vids.push(v);
+  }
+  let h = '<div class="chips"><span class="small">By family:</span>' +
+    groups.map(g => '<a class="btn small" href="#rare-' + g.slug + '">' + esc(g.name) + ' · ' + g.vids.length + '</a>').join('') + '</div>';
+  for (const g of groups) {
+    h += '<div class="famsec"><h2 class="rareh" id="rare-' + g.slug + '">' + esc(g.name) + ' rarities</h2>' +
+      '<p class="small">' + g.vids.length + ' of the ' + vids.length + ' — rarest first · <a href="/type/' + g.slug + '">the ' + esc(g.name) + ' shelf →</a></p>' +
+      '<div class="grid" style="margin-top:14px">' + g.vids.map(v => tile(v, m)).join('') + '</div></div>';
+  }
+  return h;
+}
+
 function typePage(req, slug) {
   const r = S().roster.find(x => x.slug === slug);
   if (!r) return null;
@@ -1089,6 +1132,10 @@ function typePage(req, slug) {
   else body += '<p class="small"><a href="/join">Join free</a> to favorite this type — its new arrivals will lead your home page, and the Scout will hunt it harder for you.</p>';
   if (!vids.length) {
     body += '<div class="card">Nothing approved on this shelf yet — the Scout is hunting.</div>';
+  } else if (slug === 'rare-finds') {
+    /* build 2026.11.30.29: the one river becomes five family
+       sections under a compact index — see rareGroupsHtml. */
+    body += rareGroupsHtml(vids, m);
   } else {
     const inCollection = new Set();
     for (const h of (S().performerHunts || []).filter(h => h.typeSlug === slug)) {

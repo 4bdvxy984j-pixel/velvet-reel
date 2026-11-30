@@ -1158,7 +1158,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.28', seed.BUILD === '2026.11.30.28');
+  t('profile8: build is 2026.11.30.29', seed.BUILD === '2026.11.30.29');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1842,9 +1842,86 @@ async function main() {
     /<a class="[^"]*treerow root[^"]*" href="\/type\/rare-finds">/.test(r.text) &&
     !/<a class="[^"]*treerow d1[^"]*" href="\/type\/rare-finds">/.test(r.text));
   r = await req(anon, 'GET', '/type/rare-finds');
-  t('fix28: the shelf runs rarest-first on the hunts\u2019 evidence — all 290 tiles stand in seed.RARE_ORDER, the honorees at its head and its last film at its foot',
+  t('fix28: every one of the 290 tiles stands on the shelf page exactly once — the full RARE_ORDER company, no film lost and none doubled (build .29 gathers them into family sections; the fix29 block carries their order)',
     (() => { const links = [...r.text.matchAll(/href="\/watch\/(v[0-9a-f]+)"/g)].map(m => m[1]); const seen = []; for (const id of links) if (!seen.includes(id)) seen.push(id);
-      return seen.length === 290 && seen.slice(0, 5).join(',') === seed.RARE_ORDER.slice(0, 5).join(',') && seen[289] === seed.RARE_ORDER[289]; })());
+      return seen.length === 290 && seed.RARE_ORDER.every(id => seen.includes(id)); })());
+
+  /* fix29 (build 2026.11.30.29): RARE FINDS, ORGANIZED BY FAMILY —
+     the keeper stood on the .28 shelf and ordered "Please
+     organize them also." The one river becomes labeled sections
+     by each film's home family: the family of the first filing
+     on its own record, walked up the roster's parent map. The
+     expected groups are recomputed here from the records
+     themselves, never copied from the page. */
+  const rareGroupsExpected = (() => {
+    const bySlug = new Map(seed.ROSTER.map(x => [x.slug, x]));
+    const rootOf = v => {
+      for (const tslug of v.types || []) {
+        if (tslug === 'rare-finds') continue;
+        let cur = bySlug.get(tslug);
+        if (!cur) continue;
+        const seen = new Set();
+        while (cur.parent && bySlug.get(cur.parent) && !seen.has(cur.slug)) { seen.add(cur.slug); cur = bySlug.get(cur.parent); }
+        return cur.slug;
+      }
+      return 'rare-finds';
+    };
+    const rank = new Map(seed.RARE_ORDER.map((id, i) => [id, i]));
+    const groups = []; const byKey = new Map();
+    for (const id of seed.RARE_ORDER) {
+      const v = store.state.videos[id];
+      if (!v || v.status !== 'live') continue;
+      const key = rootOf(v);
+      if (!byKey.has(key)) { const g = { slug: key, ids: [] }; byKey.set(key, g); groups.push(g); }
+      byKey.get(key).ids.push(id);
+    }
+    return { groups, rank };
+  })();
+  t('fix29: the records themselves divide the 290 into exactly five families — Gothic & Vampire 111, Old Classics 62, Creampie 54, Foot Fetish 44, Trans 19 — and no other section can honestly stand',
+    rareGroupsExpected.groups.length === 5 &&
+    JSON.stringify(Object.fromEntries(rareGroupsExpected.groups.map(g => [g.slug, g.ids.length]))) ===
+    JSON.stringify({ 'gothic-vampire': 111, 'old-classics': 62, 'foot-fetish': 44, 'creampie': 54, 'trans': 19 }) &&
+    rareGroupsExpected.groups.reduce((n, g) => n + g.ids.length, 0) === 290);
+  const rareSections = (() => {
+    const marks = [...r.text.matchAll(/<h2 class="rareh" id="rare-([a-z0-9-]+)">/g)]
+      .map(m => ({ slug: m[1], at: m.index }));
+    return marks.map((mk, i) => {
+      const end = i + 1 < marks.length ? marks[i + 1].at : r.text.length;
+      const seg = r.text.slice(mk.at, end);
+      const ids = []; for (const mm of seg.matchAll(/href="\/watch\/(v[0-9a-f]+)"/g)) if (!ids.includes(mm[1])) ids.push(mm[1]);
+      return { slug: mk.slug, at: mk.at, seg, ids };
+    });
+  })();
+  t('fix29: the page renders exactly the five family sections, in the order their rarest film stands — Gothic & Vampire leads, so Vampirass still heads the shelf',
+    rareSections.map(s => s.slug).join(',') === rareGroupsExpected.groups.map(g => g.slug).join(',') &&
+    rareSections.map(s => s.slug).join(',') === 'gothic-vampire,old-classics,foot-fetish,creampie,trans' &&
+    (rareSections[0] || { ids: [] }).ids[0] === 'v2221de0ec01bd9');
+  t('fix29: every film stands in its own family\u2019s section, exactly once — the sections together are the 290, no film lost, none doubled, none in a stranger\u2019s section',
+    rareSections.length === rareGroupsExpected.groups.length &&
+    rareSections.every((s, i) => JSON.stringify(s.ids) === JSON.stringify(rareGroupsExpected.groups[i].ids)) &&
+    rareSections.reduce((n, s) => n + s.ids.length, 0) === 290);
+  t('fix29: inside each section the standing RARE_ORDER runs untouched — every section\u2019s films stand rarest-first, a true subsequence of the shelf order',
+    rareSections.every(s => s.ids.every((id, i) => i === 0 || rareGroupsExpected.rank.get(s.ids[i - 1]) < rareGroupsExpected.rank.get(id))));
+  t('fix29: each section header names its family and its true count, and links onward to that family\u2019s own shelf',
+    rareSections.every((s, i) => {
+      const g = rareGroupsExpected.groups[i];
+      const nm = (seed.ROSTER.find(x => x.slug === s.slug) || {}).name || s.slug;
+      return s.seg.includes('>' + escHtml(nm) + ' rarities</h2>') &&
+        s.seg.includes(g.ids.length + ' of the 290') &&
+        s.seg.includes('href="/type/' + s.slug + '"');
+    }));
+  t('fix29: the compact index stands at the top of the shelf — one chip per family with its count, every chip resolving to a rendered section below it',
+    (() => {
+      const idxAt = r.text.indexOf('By family:');
+      if (idxAt < 0 || (rareSections[0] && idxAt > rareSections[0].at)) return false;
+      return rareGroupsExpected.groups.every(g => {
+        const nm = (seed.ROSTER.find(x => x.slug === g.slug) || {}).name || g.slug;
+        return r.text.includes('href="#rare-' + g.slug + '">' + escHtml(nm) + ' · ' + g.ids.length + '</a>') &&
+          r.text.includes('id="rare-' + g.slug + '"');
+      });
+    })());
+  t('fix29: the shelf header still tells the whole truth above the sections — 290 approved films, the standing intro, rarest first',
+    r.text.includes('290 approved films') && r.text.includes('proves it rare') && r.text.includes('common room'));
 
   console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

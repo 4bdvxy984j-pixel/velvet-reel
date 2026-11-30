@@ -85,7 +85,28 @@ const path = require('path');
    Ember door, a door in the browse hub, its own row in the
    family tree. The five films of the old .9 surface stand in
    the company still, deep in the order their evidence earns. */
-const BUILD = '2026.11.30.28';
+/* BUILD .29 (2026-11-30) — RARE FINDS, ORGANIZED BY FAMILY. The
+   keeper stood on the consolidated shelf — 290 films in one long
+   rarest-first river — and ordered: "Please organize them also."
+   The shelf now gathers its films into labeled sections by each
+   film's HOME FAMILY: the family of the first filing on its own
+   record, walked up the roster's own parent map (a film filed
+   across several families — 87 of the 290 are — stands here under
+   its first-listed family only; it appears exactly once, and it
+   keeps every one of its home shelves). Five families hold the
+   whole company: Gothic & Vampire 111, Old Classics 62, Creampie
+   54, Foot Fetish 44, Trans 19 — no rare film's record files it
+   under any other family's roof, so no other section stands.
+   Inside each section the standing RARE_ORDER runs untouched
+   (rarest first), and the sections themselves stand in the order
+   their rarest film stands — Gothic & Vampire leads, so 1992
+   Vampirass still heads the page. A compact index of the five
+   sections stands at the top of the shelf, one tap to any of
+   them. Nothing was re-filed, nothing moved: the catalog is
+   byte-for-byte the .28 catalog, the doors from .28 stand
+   exactly as built, and the totals do not move — 1,894 live /
+   0 deck, 88 shelves. */
+const BUILD = '2026.11.30.29';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
