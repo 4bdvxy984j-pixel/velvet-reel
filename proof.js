@@ -358,6 +358,35 @@ async function main() {
   t('fix23: the Vampire Features sub-shelf renders its true count',
     r.status === 200 && r.text.includes('Vampire Features') && r.text.includes('11 approved films'));
 
+  /* build 2026.11.29.24 — PARTNER BACKLINKS PLACED. The keeper
+     was asked the footer-backlink call — TopPornSites demands
+     its link in the main menu, sidebar or footer (a links page
+     expressly refused) before it will take the Reel's
+     submission, and FamousPornSites' first step wants a
+     backlink to its network site — and answered "All of
+     everything." So: the TopPornSites link stands in the
+     shared layout footer, anchor exactly "TopPornSites"; the
+     Links page gains Allover30 Pics at matureframe.com (the
+     FamousPornSites network backlink) and YouPornList in the
+     code form that venue itself supplies. Nothing else moved:
+     the catalog stands at 2,380 live / 0 deck. */
+  r = await req(anon, 'GET', '/');
+  t('fix24: the shared footer carries the TopPornSites partner link on the home page — exact door, exact anchor',
+    r.text.includes('<a href="https://toppornsites.net">TopPornSites</a>'));
+  r = await req(anon, 'GET', '/watch/vb5191d9905fac7');
+  t('fix24: the same footer link stands on a film page — the footer is the shared layout\u2019s, so it stands on every page',
+    r.status === 200 && r.text.includes('<a href="https://toppornsites.net">TopPornSites</a>'));
+  r = await req(anon, 'GET', '/links');
+  t('fix24: the Links page carries the FamousPornSites network backlink — Allover30 Pics at matureframe.com',
+    r.text.includes('href="https://matureframe.com/"') && r.text.includes('>Allover30 Pics</a>'));
+  t('fix24: the Links page carries YouPornList in the venue\u2019s own code form — its door, its title, its name',
+    r.text.includes('href="https://www.youpornlist.com/"') && r.text.includes('title="Best Porn Sites"') && r.text.includes('>YouPornList</a>'));
+  t('fix24: every link on the Links page is dofollow — no anchor on the page carries a nofollow rel (the robots meta in the shared head is the house\u2019s own noindex, not a link rel)',
+    !/rel="[^"]*nofollow/.test(r.text));
+  t('fix24: the catalog stands untouched — 2,380 live / 0 deck; the backlinks moved no film',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 2380 &&
+    Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
+
   /* rare finds (build 2026.11.29.9): Steven's rare foot films hunt.
      A film stands on Rare Finds only when its own source record
      proved it hard to find (here: a full-length foot feature with a
@@ -1050,7 +1079,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.29.23', seed.BUILD === '2026.11.29.23');
+  t('profile8: build is 2026.11.29.24', seed.BUILD === '2026.11.29.24');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));

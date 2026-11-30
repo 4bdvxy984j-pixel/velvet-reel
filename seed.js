@@ -6,7 +6,24 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUILD = '2026.11.29.23';
+const BUILD = '2026.11.29.24';
+
+/* Build 2026.11.29.24 — PARTNER BACKLINKS PLACED (Steven's
+   ruling of 2026-11-29: "All of everything" — the footer-
+   backlink call, approved whole). Two venues waited on a
+   link from this house before they would list it, and the
+   ruling places both. TopPornSites stands in the shared
+   footer on every page — its rule demands the main menu,
+   sidebar or footer and expressly refuses a links page —
+   anchor exactly "TopPornSites," plainly a partner
+   directory. The Links page gains the other two: Allover30
+   Pics at matureframe.com, the network backlink that
+   FamousPornSites' first step requires, and YouPornList in
+   the code form that venue itself supplies — the Reel's
+   pending listing there was filed honestly with no backlink
+   yet, and the venue gives first place to sites that add
+   it. Nothing else moved: no copy, no catalog — 2,380
+   live / 0 deck stands, the RTA label stands. */
 
 /* Build 2026.11.29.23 — THE GOTHIC 30 (Steven's order of
    2026-11-29: "find vampire fetish and gothic style stuff —

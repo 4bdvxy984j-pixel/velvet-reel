@@ -634,7 +634,7 @@ function layout(req, title, body, opts) {
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     (opts.bare ? '' : memberSidebar(req, m)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
     '</div></body></html>';
 }
@@ -1430,18 +1430,28 @@ function seriesIndexPage(req) {
 /* ---------- links page (Steven's approved backlink decision, 2026-11-29) ----------
    Five friendly directories require a backlink from the Reel before
    they will list it. Each URL is taken exactly from the house's
-   venue roster (venue-hunt-1.md) — never guessed. */
+   venue roster (venue-hunt-1.md) — never guessed.
+   Build 2026.11.29.24 (the keeper's ruling: "All of everything"):
+   two more stand here — Allover30 Pics at matureframe.com, the
+   network backlink FamousPornSites' first step requires, and
+   YouPornList in the code form that venue itself supplies (its
+   title carried on the entry). The TopPornSites backlink is NOT
+   here: its rule demands the main menu, sidebar or footer and
+   expressly refuses a links page — it stands in the footer in
+   layout() above. */
 const LINK_VENUES = [
   { name: 'XPornKit', url: 'https://xpornkit.com/ad' },
   { name: 'AdultList', url: 'https://adultlist.net/' },
   { name: 'FamousPornSites', url: 'https://famouspornsites.com/' },
+  { name: 'Allover30 Pics', url: 'https://matureframe.com/' },
   { name: 'PornMegaList', url: 'https://pornmegalist.com/' },
-  { name: 'Only Best Sex', url: 'https://onlybestsex.com/' }
+  { name: 'Only Best Sex', url: 'https://onlybestsex.com/' },
+  { name: 'YouPornList', url: 'https://www.youpornlist.com/', title: 'Best Porn Sites' }
 ];
 function linksPage(req) {
   const body = '<h1>Links</h1>' +
     '<p class="lede">Friendly directories and lists where the Reel keeps good company — grown-up corners of the web that point readers toward houses like this one.</p>' +
-    '<div class="card">' + LINK_VENUES.map(v => '<p style="margin:12px 0;font-size:19px"><a href="' + v.url + '" target="_blank" rel="noopener">' + esc(v.name) + '</a></p>').join('') + '</div>' +
+    '<div class="card">' + LINK_VENUES.map(v => '<p style="margin:12px 0;font-size:19px"><a href="' + v.url + '" target="_blank" rel="noopener"' + (v.title ? ' title="' + esc(v.title) + '"' : '') + '>' + esc(v.name) + '</a></p>').join('') + '</div>' +
     '<p class="small">Independent 18+ directories, run by other people. Listings there are free — and so is everything here.</p>';
   return layout(req, 'Links', body);
 }
