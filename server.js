@@ -132,6 +132,32 @@ function shelfFamilies() {
   const roots = act.filter(r => !r.parent || !bySlug.has(r.parent));
   return { act, bySlug, kidsOf, ownCount, familyCount, roots };
 }
+/* ---------- the female-centered re-aim (build 2026.11.30.34) ----------
+   Steven's ruling (2026-11-30): "Re-aim the Velvet Reel —
+   female-centered from here on." Presentation only: the women
+   lead the house's order — the models, women with women, solo
+   women, her pleasure, her feet, the gothic women — and the
+   rest follow. Nothing is hidden, removed or re-filed: every
+   shelf, series, company and film stands exactly where it
+   stood, reachable the same ways as before. The priority below
+   orders the family tree's ROOTS; within every family the
+   parent map's own order rules, exactly as build .17 left it. */
+const WOMEN_FIRST_ROOTS = ['lesbian', 'solo', 'female-squirting', 'foot-fetish', 'gothic-vampire', 'milf'];
+function womenFirstRoots(roots) {
+  const rank = slug => { const i = WOMEN_FIRST_ROOTS.indexOf(slug); return i < 0 ? WOMEN_FIRST_ROOTS.length : i; };
+  return roots.slice().sort((a, b) => rank(a.slug) - rank(b.slug));
+}
+/* The slugs of a shelf's whole family — itself and every
+   descendant on the roster's own parent map (the same map
+   shelfFamilies reads; no relation invented, none dropped). */
+function familySlugs(slug) {
+  const kids = new Map();
+  for (const r of S().roster) {
+    if (r.parent) { if (!kids.has(r.parent)) kids.set(r.parent, []); kids.get(r.parent).push(r.slug); }
+  }
+  const walk = s => { const out = [s]; for (const c of kids.get(s) || []) out.push(...walk(c)); return out; };
+  return walk(slug);
+}
 /* ---------- favorite types + recommendations (build 2026.11.29.5) ----------
    A member's favorite TYPES are their followed shelves/sub-shelves
    (m.follows) plus their favorite performer collections
@@ -1079,6 +1105,13 @@ function newTodayRail(m, live) {
    hero, above New Today and every rail, and made a full-width
    doorway in Ember's own candlelit-gothic identity. Exactly one
    door, same live URL as always. */
+/* Build 2026.11.30.34: the house line — the female-centered
+   re-aim stated on the home page's face, in the house's own
+   voice. It claims nothing but the house's own ordering,
+   which this build makes true: the women lead every shelf.
+   The same line stands on the contact page, which already
+   carries the house's own copy. */
+const HOUSE_LINE = 'This is a house built around women — her stars, her pleasure, her films lead every shelf.';
 const EMBER_DOOR = '<div class="card emberdoor">' +
   '<div class="small" style="letter-spacing:.16em;color:var(--brass2)">A SISTER HOUSE</div>' +
   '<h3>Ember</h3>' +
@@ -1101,8 +1134,14 @@ function rareDoor() {
 function browseModelsSection(m) {
   const models = allModels();
   if (!models.length) return '';
+  /* build 2026.11.30.34: the home section leads with the women —
+     the roster's own order holds inside each company (count,
+     then name, as allModels has always dealt them); the men
+     follow with their standing order kept. The roster itself,
+     the /models page's groups and the dropdown's are untouched. */
+  const ordered = models.filter(x => x.gender !== 'm').concat(models.filter(x => x.gender === 'm'));
   return '<h2>Browse by Model <a class="small" href="/models">all ' + models.length + ' models →</a></h2><div class="grid">' +
-    models.slice(0, 12).map(x => modelCard(x, m)).join('') + '</div>';
+    ordered.slice(0, 12).map(x => modelCard(x, m)).join('') + '</div>';
 }
 function browseSeriesSection() {
   const list = allSeries();
@@ -1116,18 +1155,21 @@ function browseSeriesSection() {
    models with profiles, performer collections standing with
    films, series, active shelves. The Shelves door steps down to the tree that
    stands directly beneath the doors on this same page.
-   Build 2026.11.30.33 adds the sixth door: Companies. */
+   Build 2026.11.30.33 adds the sixth door: Companies.
+   Build 2026.11.30.34 re-aims the doors women-first: Models
+   and Collections lead, the rest follow in their standing
+   company — every door's name, count and road unchanged. */
 function browseHubSection() {
   const live = liveVideos();
   const doors = [
-    ['Rare Finds', live.filter(v => v.types.includes('rare-finds')).length + ' rare films, rarest first', '/type/rare-finds'],
     ['Models', allModels().length + ' models, each with a profile', '/models'],
     ['Collections', (S().performerHunts || []).filter(h => h.status === 'active' && live.some(v => v.collection === h.collection)).length + ' performer collections', '/collections'],
+    ['Rare Finds', live.filter(v => v.types.includes('rare-finds')).length + ' rare films, rarest first', '/type/rare-finds'],
     ['Companies', allCompanies().length + ' companies, by studio and brand', '/companies'],
     ['Series', allSeries().length + ' series, numbered and by name', '/series'],
     ['Shelves', S().roster.filter(r => r.status === 'active').length + ' shelves in the tree below', '/#shelves']
   ];
-  return '<h2>Browse the Reel</h2><p class="lede">Six doors into the house — the rarest films of all in one room, by the people, by their collections, by the companies behind the films, by series, or by the shelves and everything filed under them.</p>' +
+  return '<h2>Browse the Reel</h2><p class="lede">Six doors into the house — by the women first: their profiles, their collections. Then the rarest films of all in one room, the companies behind the films, the series, and the shelves with everything filed under them.</p>' +
     '<div class="doors">' + doors.map(d => '<a class="door" href="' + d[2] + '"><span class="dn">' + d[0] + '</span><span class="dc">' + d[1] + '</span></a>').join('') + '</div>';
 }
 
@@ -1158,14 +1200,24 @@ function shelfTreeSection(m) {
   };
   let body = '<h2 id="shelves">The shelves, family by family</h2>' +
     '<p class="lede">Every shelf in the house, standing with its family — each big shelf, the sub-shelves under it, and theirs under them, all the way down. One tap opens any of them.</p>';
-  for (const root of F.roots) body += '<div class="famsec">' + row(root, 0) + '</div>';
+  /* build 2026.11.30.34: the roots stand women-first — the
+     families of the women lead the tree, the rest follow in
+     their standing roster order; inside every family the
+     parent map's own order is untouched. */
+  for (const root of womenFirstRoots(F.roots)) body += '<div class="famsec">' + row(root, 0) + '</div>';
   return body;
 }
 
 function homePage(req) {
   const m = member(req);
   const live = visibleLive(m);
-  let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>';
+  let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>' +
+    /* build 2026.11.30.34: the house line, under the intro */
+    '<p class="lede" style="color:var(--brass2)">' + HOUSE_LINE + '</p>';
+  const shelf = (title, vids, href, fav) => {
+    if (!vids.length) return '';
+    return '<h2>' + (fav ? '★ ' : '') + esc(title) + (fav ? FAV_PILL : '') + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
+  };
   body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
@@ -1179,20 +1231,31 @@ function homePage(req) {
      the old per-shelf film rails that scrolled the home page
      shelf after shelf; the rails that remain below are the
      house's living ones (new today, your favorites, new on the
-     Reel), and every shelf is one tap away in the tree. */
+     Reel), and every shelf is one tap away in the tree.
+     Build 2026.11.30.34 re-aims what stands between the doors
+     and the hub: the women lead the page — the models first,
+     then her own rails (women with women, solo women, her
+     pleasure, her feet, the gothic women), each rail the
+     shelf's own films at their most watched. The hub and the
+     tree follow, then New Today and the series, as before. */
+  body += browseModelsSection(m);
+  const byViews = arr => arr.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || a.title.localeCompare(b.title));
+  const SQ34 = familySlugs('female-squirting');
+  body += shelf('Women & Women', byViews(live.filter(v => v.types.includes('lesbian'))), '/type/lesbian');
+  body += shelf('Solo Women', byViews(live.filter(v => v.types.includes('solo'))), '/type/solo');
+  body += shelf('Female Squirting', byViews(live.filter(v => v.types.some(t => SQ34.includes(t)))), '/type/female-squirting');
+  body += shelf('Foot Fetish', byViews(live.filter(v => v.types.includes('foot-fetish'))), '/type/foot-fetish');
+  body += shelf('Gothic & Vampire', byViews(live.filter(v => v.types.includes('gothic-vampire'))), '/type/gothic-vampire');
   body += browseHubSection();
   body += shelfTreeSection(m);
   body += newTodayRail(m, live);
-  body += browseModelsSection(m);
   body += browseSeriesSection();
   if (!live.length) {
     body += '<div class="card"><h3 style="margin-top:0">The first shelves are being stocked</h3><p class="lede">The Scout has run its first round and the keeper\u2019s deck is full of verified finds. Shelves open as he approves the best of them — very soon.</p>' +
       (m ? '' : '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>') + '</div>';
   }
-  const shelf = (title, vids, href, fav) => {
-    if (!vids.length) return '';
-    return '<h2>' + (fav ? '★ ' : '') + esc(title) + (fav ? FAV_PILL : '') + (href ? ' <a class="small" href="' + href + '">see the shelf →</a>' : '') + '</h2><div class="grid">' + vids.slice(0, 12).map(v => tile(v, m)).join('') + '</div>';
-  };
+  /* the shelf rail builder stands at the head of this page
+     since build .34 — the women's rails use it above the hub */
   if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, live);
   /* build 2026.11.29.14: the Recommended for you rail no longer
      stands on the home page — recommendations live only in the
@@ -1891,7 +1954,10 @@ function contactPage(req) {
   const body = '<h1>Contact</h1>' +
     '<p class="lede">The Velvet Reel hosts no video — every film plays in its source\u2019s own player. For takedowns, corrections, and questions, write to the keeper:</p>' +
     '<div class="card"><p style="margin:12px 0;font-size:19px"><a href="mailto:stevenhall18828@gmail.com">stevenhall18828@gmail.com</a></p></div>' +
-    '<p class="small">One inbox, read by the keeper himself. Membership is free — and so is writing.</p>';
+    '<p class="small">One inbox, read by the keeper himself. Membership is free — and so is writing.</p>' +
+    /* build 2026.11.30.34: the house line stands here too —
+       the contact page already carries the house's own copy */
+    '<p class="small">' + HOUSE_LINE + '</p>';
   return layout(req, 'Contact', body);
 }
 

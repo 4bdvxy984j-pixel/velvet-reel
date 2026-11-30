@@ -195,6 +195,32 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .34 (2026-11-30) — THE FEMALE-CENTERED RE-AIM. The
+   keeper's ruling: "Re-aim the Velvet Reel — female-centered
+   from here on." A PRESENTATION build: no record is added,
+   removed or re-filed, and no catalog file is touched — the
+   house stands at 1,976 live / 0 deck, 87 roster shelves, 65
+   models, 40 series, 19 companies, exactly as build .33 left
+   it. What changes is the ORDER a visitor meets: on the home
+   page, under the two standing doors (Ember at the top, Rare
+   Finds directly under it — neither moved), the women lead:
+   the models first (women before men inside the home section;
+   the roster, the /models groups and the dropdown are
+   untouched), then five rails of her own — Women & Women,
+   Solo Women, Female Squirting (the whole family), Foot
+   Fetish, Gothic & Vampire — each the shelf's own films at
+   their most watched. The browse hub's six doors re-aim
+   women-first (Models, Collections, then Rare Finds,
+   Companies, Series, Shelves; names, counts and roads
+   unchanged), and the family tree's roots stand women-first
+   (Lesbian, Solo, Female Squirting, Foot Fetish, Gothic &
+   Vampire, MILF) with every family's inner order exactly as
+   the parent map states it. The house line stands under the
+   home page's intro and on the contact page: "This is a house
+   built around women — her stars, her pleasure, her films
+   lead every shelf." Nothing is hidden: the men's collections,
+   shelves and series stand where they stood, one tap away by
+   browse, search and their own pages, as before. */
 /* BUILD .33 (2026-11-30) — COLLECTIONS BY COMPANY. The keeper,
    standing on a Twistys film playing in the house, ordered:
    "have collection by the company also nice." So the house
@@ -230,7 +256,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.33';
+const BUILD = '2026.11.30.34';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on

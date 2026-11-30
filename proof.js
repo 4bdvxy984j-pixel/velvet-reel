@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.33', seed.BUILD === '2026.11.30.33');
+  t('profile8: build is 2026.11.30.34', seed.BUILD === '2026.11.30.34');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1643,9 +1643,16 @@ async function main() {
      compared against the parent map itself */
   const expectedTree17 = [];
   const walkTree17 = (x, d) => { expectedTree17.push((d === 0 ? 'treerow root' : 'treerow d' + Math.min(d, 2)) + '|' + x.slug); (kids17.get(x.slug) || []).forEach(c => walkTree17(c, d + 1)); };
-  actRoster17.filter(x => !x.parent || !bySlug17.has(x.parent)).forEach(x => walkTree17(x, 0));
+  /* build 2026.11.30.34: the tree's ROOTS stand women-first —
+     the expectation applies the same priority the house now
+     renders (the fix34 block carries the re-aim); within every
+     family the sequence is still the parent map's own */
+  const F34_ROOTS = ['lesbian', 'solo', 'female-squirting', 'foot-fetish', 'gothic-vampire', 'milf'];
+  const rank34 = s => { const i = F34_ROOTS.indexOf(s); return i < 0 ? F34_ROOTS.length : i; };
+  actRoster17.filter(x => !x.parent || !bySlug17.has(x.parent)).slice()
+    .sort((a, b) => rank34(a.slug) - rank34(b.slug)).forEach(x => walkTree17(x, 0));
   const renderedTree17 = [...home17.matchAll(/<a class="(treerow[^"]*)" href="\/type\/([a-z0-9-]+)">/g)].map(mm => mm[1] + '|' + mm[2]);
-  t('fix17: the family tree renders every shelf exactly once, in its correct family position — ' + expectedTree17.length + ' shelves, sequence identical to the parent map',
+  t('fix17: the family tree renders every shelf exactly once, in its correct family position — ' + expectedTree17.length + ' shelves, sequence identical to the parent map within every family, the roots women-first since build .34',
     JSON.stringify(renderedTree17) === JSON.stringify(expectedTree17));
   t('fix17: every root parent shelf carries its whole family\u2019s count (the family line stands on the root row; a sub-parent\u2019s family total is pinned at state level in fix18), and the deep families nest visibly (Foot Fetish over Solo Feet, Old Classics over its eras)',
     actRoster17.filter(x => (kids17.get(x.slug) || []).length && (!x.parent || !bySlug17.has(x.parent))).every(x => home17.includes('Shelf · ' + famCount17(x.slug) + ' films in the whole family')) &&
@@ -1859,9 +1866,9 @@ async function main() {
     r.text.includes('class="card emberdoor"') && r.text.includes('class="card raredoor"') &&
     r.text.indexOf('emberdoor') < r.text.indexOf('raredoor') && r.text.indexOf('raredoor') < r.text.indexOf('Browse the Reel') &&
     r.text.includes('href="/type/rare-finds">Enter Rare Finds</a>') && r.text.includes('290 films whose own hunt records prove them rare'));
-  t('fix28: the browse hub carries the Rare Finds door, first of the five (build .33 has since added the Companies door — six doors now; the fix33 block carries it)',
+  t('fix28: the browse hub carries the Rare Finds door among its six (build .33 added the Companies door; build .34 has since re-aimed the hub women-first — Models and Collections lead, Rare Finds stands third; the fix34 block carries the order)',
     r.text.includes('<span class="dn">Rare Finds</span>') && r.text.includes('290 rare films, rarest first') &&
-    r.text.indexOf('<span class="dn">Rare Finds</span>') < r.text.indexOf('<span class="dn">Models</span>') && r.text.includes('Six doors into the house'));
+    r.text.includes('Six doors into the house'));
   t('fix28: the family tree carries Rare Finds as a root row of its own — no longer a child of Foot Fetish',
     /<a class="[^"]*treerow root[^"]*" href="\/type\/rare-finds">/.test(r.text) &&
     !/<a class="[^"]*treerow d1[^"]*" href="\/type\/rare-finds">/.test(r.text));
@@ -2320,6 +2327,75 @@ async function main() {
   const f33Unhidden = JSON.parse(r.text).hidden === false;
   r = await req(tF, 'GET', '/company/twistys');
   t('fix33: un-hide restores the film to the company page', f33Unhidden && r.text.includes('href="/watch/v525ba996f44bca"'));
+
+  /* fix34 (build 2026.11.30.34): THE FEMALE-CENTERED RE-AIM —
+     Steven's ruling: "Re-aim the Velvet Reel — female-centered
+     from here on." Presentation only: this block walks the
+     re-aimed home page (the two standing doors unmoved, the
+     women leading everything after them), the hub's new door
+     order, the tree's women-first roots, the house line on the
+     home page and the contact page, the unmoved totals read
+     from the seed itself, and the .30 taste rule on the
+     re-ordered home page: a downvote clears a film out of the
+     women's rail it headed, for its viewer only. */
+  r = await req(anon, 'GET', '/');
+  const home34 = r.text;
+  t('fix34: the re-aim moved no totals — the pinned catalog stands at 1,976 live / 0 deck, 40 series definitions, 19 companies, 87 active roster shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
+    (seed.SERIES || []).length === 40 && (seed.COMPANIES || []).length === 19 &&
+    seed.ROSTER.filter(x => x.status === 'active').length === 87);
+  r = await req(anon, 'GET', '/models');
+  t('fix34: the models roster stands unmoved at 65 — the re-aim ordered lists, it did not touch the roster',
+    r.text.includes('65 models stand in the house'));
+  t('fix34: the house line stands on the home page under the intro — the re-aim stated in the house\'s own voice',
+    home34.includes('This is a house built around women — her stars, her pleasure, her films lead every shelf.') &&
+    home34.indexOf('house built around women') < home34.indexOf('card emberdoor'));
+  r = await req(anon, 'GET', '/contact');
+  t('fix34: the house line stands on the contact page too — the one other surface that already carries the house\'s own copy',
+    r.text.includes('This is a house built around women — her stars, her pleasure, her films lead every shelf.'));
+  t('fix34: the standing doors keep their exact places — Ember at the top, Rare Finds directly under it, both above the re-aimed page',
+    home34.indexOf('class="card emberdoor"') >= 0 &&
+    home34.indexOf('class="card emberdoor"') < home34.indexOf('class="card raredoor"') &&
+    home34.indexOf('class="card raredoor"') < home34.indexOf('<h2>Browse by Model'));
+  t('fix34: the women lead the home page — models, then her rails in their order (women with women, solo women, her pleasure, her feet, the gothic women), the hub and the tree after them',
+    home34.indexOf('<h2>Browse by Model') < home34.indexOf('<h2>Women &amp; Women') &&
+    home34.indexOf('<h2>Women &amp; Women') < home34.indexOf('<h2>Solo Women') &&
+    home34.indexOf('<h2>Solo Women') < home34.indexOf('<h2>Female Squirting') &&
+    home34.indexOf('<h2>Female Squirting') < home34.indexOf('<h2>Foot Fetish') &&
+    home34.indexOf('<h2>Foot Fetish') < home34.indexOf('<h2>Gothic &amp; Vampire') &&
+    home34.indexOf('<h2>Gothic &amp; Vampire') < home34.indexOf('<h2>Browse the Reel</h2>') &&
+    home34.indexOf('<h2>Browse the Reel</h2>') < home34.indexOf('<h2 id="shelves">'));
+  const seg34 = home34.slice(home34.indexOf('<h2>Browse by Model'), home34.indexOf('<h2>Women &amp; Women'));
+  t('fix34: the home models section leads with the women — Cory Chase and Lisa Ann stand in it, and no male star\'s card stands among the twelve',
+    seg34.includes('href="/model/cory-chase"') && seg34.includes('href="/model/lisa-ann"') &&
+    !seg34.includes('href="/model/dredd"') && !seg34.includes('href="/model/peter-north"') && !seg34.includes('href="/model/tom-byron"'));
+  const doorIdx34 = ['Models', 'Collections', 'Rare Finds', 'Companies', 'Series', 'Shelves'].map(d => home34.indexOf('<span class="dn">' + d + '</span>'));
+  t('fix34: the browse hub\'s doors stand women-first — Models, Collections, Rare Finds, Companies, Series, Shelves',
+    doorIdx34.every(i => i >= 0) && doorIdx34.every((v, i, a) => i === 0 || v > a[i - 1]));
+  const roots34 = [...home34.matchAll(/<a class="treerow root" href="\/type\/([a-z0-9-]+)">/g)].map(x => x[1]);
+  t('fix34: the family tree\'s roots stand women-first — Lesbian, Solo, Female Squirting, Foot Fetish, Gothic & Vampire and MILF lead the roots, and every seed root still stands (the suite\'s own deck-added Vintage root rides in the tail, as the roster has it)',
+    JSON.stringify(roots34.slice(0, 6)) === JSON.stringify(['lesbian', 'solo', 'female-squirting', 'foot-fetish', 'gothic-vampire', 'milf']) &&
+    ['foot-fetish', 'milf', 'creampie', 'amateur', 'lesbian', 'solo', 'couples', 'threesomes', 'massage', 'pov', 'female-squirting', 'new-trending', 'new-people', 'rare-finds', 'trans', 'old-classics', 'gothic-vampire'].every(s => roots34.includes(s)));
+  t('fix34: nothing was hidden by the re-aim — the men\'s shelves and series stand one tap away as before (POV in the tree, Bratty Sis in the series rail)',
+    roots34.includes('pov') && home34.includes('<h2>Series') && home34.includes('href="/series/bratty-sis"'));
+  const wwSeg34 = home34.slice(home34.indexOf('<h2>Women &amp; Women'), home34.indexOf('<h2>Solo Women'));
+  t('fix34: the Women & Women rail heads with the shelf\'s most-watched film — the 14-million-view print stands on the rail',
+    wwSeg34.includes('href="/watch/veda097139fda94"'));
+  const tG = jar(); await req(tG, 'POST', '/age/enter');
+  await req(tG, 'POST', '/join', { name: 'Reaim G', email: 'reaimg@example.com', password: 'reaimgpass1' });
+  r = await req(tG, 'POST', '/downvote/veda097139fda94', null, { Accept: 'application/json' });
+  t('fix34: the taste system takes a rail film like any other film — a downvote on the Women & Women rail\'s head answers hidden',
+    JSON.parse(r.text).hidden === true);
+  r = await req(tG, 'GET', '/');
+  const wwSegG = r.text.slice(r.text.indexOf('<h2>Women &amp; Women'), r.text.indexOf('<h2>Solo Women'));
+  t('fix34: for that member the dismissed film is gone from the re-ordered home page\'s rail, while a guest still sees it on the rail',
+    !wwSegG.includes('href="/watch/veda097139fda94"') && wwSeg34.includes('href="/watch/veda097139fda94"'));
+  r = await req(tG, 'POST', '/unhide/veda097139fda94', null, { Accept: 'application/json' });
+  const f34Unhidden = JSON.parse(r.text).hidden === false;
+  r = await req(tG, 'GET', '/');
+  const wwSegG2 = r.text.slice(r.text.indexOf('<h2>Women &amp; Women'), r.text.indexOf('<h2>Solo Women'));
+  t('fix34: un-hide restores the film to the rail', f34Unhidden && wwSegG2.includes('href="/watch/veda097139fda94"'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
