@@ -347,10 +347,104 @@ function recommendationsFor(m, live, capN) {
     if (v.types.some(t => favTypes.has(t))) s += 3;
     else if (v.types.some(t => kinTypes.has(t))) s += 2;
     else if (v.types.some(t => sigTypes.has(t))) s += 1;
-    if (s > 0) scored.push({ v, s });
+    /* build .30: the viewer's learned affinity rides the score —
+       liked kinds rise, dismissed kinds sink (and vanish entirely
+       where the caller passes the viewer-visible list, as the
+       drawer does). */
+    if (s > 0) scored.push({ v, s: s + affinityOfVideo(m, v) });
   }
   scored.sort((a, b) => b.s - a.s || (b.v.views || 0) - (a.v.views || 0));
   return scored.slice(0, capN || 12).map(x => x.v);
+}
+/* ---------- taste learning: "Not for me" (build 2026.11.30.30) ----------
+   Steven's order: "add a button on the video to push and they
+   disappear or down vote and it doesn't show other like it — make
+   it learn from the video to know what the person will like."
+   Rules, not magic: no model, no tracking, nothing leaves the
+   viewer's own vault record. Each film carries facets the house
+   already keeps — type:<shelf slug> for every filing on its
+   record (shelves and sub-shelves alike), model:<slug> for its
+   collection and for every credited star (resolved to the model's
+   canonical slug), series:<slug> when its record names one, and
+   source:<name>. The viewer's affinity for a facet is RECOMPUTED
+   from their own shelves whenever a signal changes, and stored on
+   the record:
+     favorite a film          +3 to that film's facets
+     follow a type            +2 to type:<slug>
+     favorite a collection    +2 to model:<slug>
+     favorite a model         +2 to model:<slug>
+     continue watching        +1 to that film's facets
+     downvote ("Not for me")  -4 to that film's facets — and the
+                              film itself goes on the viewer's
+                              hidden list and never renders for
+                              them again until un-hidden.
+   THE SUPPRESSION RULE: a film the viewer has not downvoted is
+   hidden from their view when the sum of their affinity over the
+   film's facets is at or below SUPPRESS_AT (-8) — the weight of
+   TWO shared facets of dislike; a single shared facet alone (-4)
+   never suppresses. EXCEPTIONS — kept always wins: a film the
+   viewer has favorited, is partway through, or reaches through a
+   followed type / favorited collection / favorited model is never
+   suppressed. An explicit downvote always wins over everything.
+   The same affinity re-ranks the drawer's recommendations
+   (highest first), so liked kinds rise and dismissed kinds sink.
+   Guests see none of it: hiding and taste learning are a viewer
+   feature of membership, and the button says so plainly. */
+const SUPPRESS_AT = -8;
+function videoFacets(v) {
+  const out = new Set();
+  for (const t of v.types || []) out.add('type:' + t);
+  if (v.collection) out.add('model:' + v.collection);
+  for (const s of v.stars || []) out.add('model:' + modelSlugForStar(s));
+  if (v.series) out.add('series:' + v.series);
+  if (v.source) out.add('source:' + v.source);
+  return [...out];
+}
+function computeAffinity(m) {
+  const aff = {};
+  const add = (v, w) => { if (!v) return; for (const f of videoFacets(v)) aff[f] = (aff[f] || 0) + w; };
+  for (const id of m.favorites || []) add(S().videos[id], 3);
+  for (const slug of m.follows || []) aff['type:' + slug] = (aff['type:' + slug] || 0) + 2;
+  for (const col of m.favCollections || []) aff['model:' + col] = (aff['model:' + col] || 0) + 2;
+  for (const slug of m.favModels || []) aff['model:' + slug] = (aff['model:' + slug] || 0) + 2;
+  for (const c of m.continueWatching || []) add(S().videos[c.id], 1);
+  for (const id of m.hidden || []) add(S().videos[id], -4);
+  for (const k of Object.keys(aff)) if (!aff[k]) delete aff[k];
+  return aff;
+}
+function refreshAffinity(m) { if (m) m.affinity = computeAffinity(m); }
+function affinityOfVideo(m, v) {
+  if (!m || !m.affinity) return 0;
+  let s = 0;
+  for (const f of videoFacets(v)) s += m.affinity[f] || 0;
+  return s;
+}
+function keptByMember(m, v) {
+  return (m.favorites || []).includes(v.id) ||
+    (m.continueWatching || []).some(c => c.id === v.id) ||
+    (v.types || []).some(t => (m.follows || []).includes(t)) ||
+    (!!v.collection && (m.favCollections || []).includes(v.collection)) ||
+    (!!v.collection && (m.favModels || []).includes(v.collection)) ||
+    (v.stars || []).some(s => (m.favModels || []).includes(modelSlugForStar(s)));
+}
+function isHiddenFor(m, v) { return !!m && (m.hidden || []).includes(v.id); }
+function isSuppressedFor(m, v) {
+  if (!m || isHiddenFor(m, v) || keptByMember(m, v)) return false;
+  return affinityOfVideo(m, v) <= SUPPRESS_AT;
+}
+function memberVisible(m, v) { return !isHiddenFor(m, v) && !isSuppressedFor(m, v); }
+/* the live shelves as THIS viewer may see them (guests: the house) */
+function visibleLive(m) { const live = liveVideos(); return m ? live.filter(v => memberVisible(m, v)) : live; }
+/* the viewer's own picked shelves: only an explicit downvote hides */
+function personalLive(m) { const live = liveVideos(); return m ? live.filter(v => !isHiddenFor(m, v)) : live; }
+function facetName(f) {
+  const i = f.indexOf(':');
+  const kind = f.slice(0, i), key = f.slice(i + 1);
+  if (kind === 'type') return typeName(key);
+  if (kind === 'model') { const h = huntOf(key); if (h) return h.name; const x = modelBySlug(key); return x ? x.name : key; }
+  if (kind === 'series') { const d = seriesDef(key); return d ? d.name : key; }
+  if (kind === 'source') return key === 'redtube' ? 'RedTube' : key === 'eporner' ? 'Eporner' : key;
+  return key;
 }
 function newInFavoritesRail(m, live) {
   const { films, todayCount } = newInFavorites(m, live);
@@ -457,10 +551,10 @@ function memberSidebar(req, m) {
       '<p><a class="btn brass" href="/join">Join free</a> <a class="btn" href="/signin">Sign in</a></p>';
     return '<div class="sbbg" id="sbBg" hidden></div><aside class="sidebar" id="sbPanel" hidden aria-hidden="true" aria-label="Your Reel panel">' + inner + '</aside>';
   }
-  const live = liveVideos();
+  const live = visibleLive(m);
   const byId = id => S().videos[id];
-  const shelfOf = ids => (ids || []).map(byId).filter(v => v && v.status === 'live');
-  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live');
+  const shelfOf = ids => (ids || []).map(byId).filter(v => v && v.status === 'live' && !isHiddenFor(m, v));
+  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live' && !isHiddenFor(m, v));
   const favFilms = shelfOf(m.favorites);
   const laterFilms = shelfOf(m.later);
   const sbList = (vids, capN, total, label) => vids.slice(0, capN).map(sbRow).join('') +
@@ -490,6 +584,7 @@ function memberSidebar(req, m) {
   } else {
     inner += sbEmpty('No favorite types yet — <a href="/profile">pick them on your profile</a>.');
   }
+  inner += '<p class="small" style="margin:8px 10px 0"><a href="/profile#taste">What the Reel has learned — your taste and your hidden films</a></p>';
   return '<div class="sbbg" id="sbBg" hidden></div><aside class="sidebar" id="sbPanel" hidden aria-hidden="true" aria-label="Your Reel panel">' + inner + '</aside>';
 }
 function slugify(name) {
@@ -529,6 +624,9 @@ p.lede{color:var(--mut);font-size:17px;line-height:1.55;max-width:760px}
 .heart.on{color:#ff5c84;border-color:#ff5c84}
 .pill{display:inline-block;font-size:11px;letter-spacing:.06em;padding:2.5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brass2);font-family:Arial,sans-serif;text-transform:uppercase}
 a.pill{text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;min-height:26px;padding-left:10px;padding-right:10px}
+button.pill{background:none;cursor:pointer}
+button.pill:hover{background:rgba(201,163,92,.16)}
+.tile.hiddenone{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;text-align:center;padding:18px}
 a.pill:hover{text-decoration:none;background:rgba(201,163,92,.16)}
 a.pill:active{background:rgba(201,163,92,.34)}
 .pill.red{color:#ff9db1;border-color:#7d2438}.pill.good{color:var(--good);border-color:#2f5b2f}
@@ -775,7 +873,7 @@ function tile(v, m) {
     (isNewToday(v) ? '<span class="newmark">★ NEW</span>' : '') +
     (m ? '<button class="heart' + (fav ? ' on' : '') + '" data-fav="' + v.id + '" title="Favorite" aria-label="Save to favorites">' + (fav ? '♥' : '♡') + '</button>' : '') +
     '<div class="pad"><a class="t" href="/watch/' + v.id + '">' + esc(v.title) + '</a>' +
-    '<div class="meta"><span>' + fmtViews(v.views) + ' views</span>' + badges.join('') + '</div></div></div>';
+    '<div class="meta"><span>' + fmtViews(v.views) + ' views</span>' + badges.join('') + (m ? '<button class="pill" type="button" data-notforme="' + v.id + '" title="Hide this film from your view — and see less like it">Not for me</button>' : '') + '</div></div></div>';
 }
 /* The roster card — Steven's pinned presentation (build .12, his
    words on the Classic Models page: "Make sure all the models are
@@ -807,6 +905,35 @@ const CLIENT_JS = '<script>' +
   'document.addEventListener("click",function(e){var b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();' +
   'fetch("/fav/"+b.dataset.fav,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{b.classList.toggle("on",j.favorite);b.textContent=j.favorite?"♥":"♡";}).catch(()=>{});});' +
   '</script>';
+
+/* "Not for me", in place (build 2026.11.30.30, the .13 fetch-save
+   pattern): a tile tap POSTs the downvote and the tile becomes a
+   slim "Hidden — Undo" card where it stood; Undo un-hides and the
+   page reloads with the film back. The watch page's button stays
+   on the page: it flips to "Hidden — Undo" with the confirmation
+   line beside it, and tapping again un-hides. Un-hide buttons on
+   the profile's hidden list ride the same handler. A failed
+   request changes nothing on screen. */
+const NOTFORME_JS = '<script>' +
+  'document.addEventListener("click",function(e){' +
+  'var u=e.target.closest("[data-unhide]");if(u&&!u.closest("form")){e.preventDefault();fetch("/unhide/"+u.dataset.unhide,{method:"POST",headers:{"Accept":"application/json"}}).then(function(){location.reload();}).catch(function(){});return;}' +
+  'var w=e.target.closest("[data-notforme-watch]");if(w){e.preventDefault();if(w.dataset.busy)return;w.dataset.busy="1";var wasHidden=w.dataset.state==="hidden";' +
+  'fetch((wasHidden?"/unhide/":"/downvote/")+w.dataset.notformeWatch,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(function(j){delete w.dataset.busy;' +
+  'var msg=document.querySelector("[data-nf-msg]");' +
+  'if(j&&j.hidden===true){w.dataset.state="hidden";w.textContent="Hidden — Undo";if(msg)msg.textContent="Hidden. We’ll show you less like this.";}' +
+  'else if(j&&j.hidden===false){w.dataset.state="";w.textContent="Not for me";if(msg)msg.textContent="Back on your shelves.";}' +
+  '}).catch(function(){delete w.dataset.busy;});return;}' +
+  'var b=e.target.closest("[data-notforme]");if(!b)return;e.preventDefault();if(b.dataset.busy)return;b.dataset.busy="1";var id=b.dataset.notforme;' +
+  'fetch("/downvote/"+id,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(function(j){' +
+  'if(!j||j.hidden!==true){delete b.dataset.busy;return;}' +
+  'var t=b.closest(".tile");if(t){var d=document.createElement("div");d.className="tile hiddenone";' +
+  'var p=document.createElement("p");p.className="small";p.style.margin="0 0 8px";p.textContent="Hidden. We’ll show you less like this.";d.appendChild(p);' +
+  'var un=document.createElement("button");un.className="btn small";un.type="button";un.textContent="Undo";' +
+  'un.addEventListener("click",function(ev){ev.preventDefault();fetch("/unhide/"+id,{method:"POST",headers:{"Accept":"application/json"}}).then(function(){location.reload();}).catch(function(){});});' +
+  'd.appendChild(un);t.replaceWith(d);}' +
+  '}).catch(function(){delete b.dataset.busy;});});' +
+  '</script>';
+const MEMBER_JS = CLIENT_JS + NOTFORME_JS;
 
 /* Profile pickers toggle in place (build 2026.11.29.13, Steven's
    order: "Make it stay while you choose your stuff instead of one
@@ -1002,7 +1129,7 @@ function shelfTreeSection(m) {
 
 function homePage(req) {
   const m = member(req);
-  const live = liveVideos();
+  const live = visibleLive(m);
   let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>';
   body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
     '<div class="chips"><span class="small">Popular:</span>' +
@@ -1043,7 +1170,7 @@ function homePage(req) {
   /* build 2026.11.29.17: the per-shelf rails that used to unroll
      here are gone — the family tree above is the shelves' home
      now, each shelf one tap from it. */
-  return layout(req, 'Shelves', body + CLIENT_JS, { homeSearch: true });
+  return layout(req, 'Shelves', body + MEMBER_JS, { homeSearch: true });
 }
 
 /* build 2026.11.30.29 — the Rare Finds shelf, organized by
@@ -1101,6 +1228,11 @@ function typePage(req, slug) {
     const rank = new Map(seed.RARE_ORDER.map((id, i) => [id, i]));
     vids = vids.slice().sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e9) - (rank.has(b.id) ? rank.get(b.id) : 1e9));
   }
+  /* build .30: a viewer's shelf is their own view — hidden and
+     suppressed films do not render, and the count printed above
+     is the count of what they can actually see. Guests see the
+     house as it stands. */
+  if (m) vids = vids.filter(v => memberVisible(m, v));
   const following = m && m.follows.includes(slug);
   const parentRec = r.parent ? S().roster.find(x => x.slug === r.parent) : null;
   const children = S().roster.filter(x => x.parent === slug && x.status === 'active');
@@ -1150,7 +1282,7 @@ function typePage(req, slug) {
     const rest = vids.filter(v => !inCollection.has(v.id));
     if (rest.length) body += (inCollection.size ? '<h2>More on this shelf</h2>' : '') + '<div class="grid" style="margin-top:18px">' + rest.map(v => tile(v, m)).join('') + '</div>';
   }
-  return layout(req, r.name, body + CLIENT_JS);
+  return layout(req, r.name, body + MEMBER_JS);
 }
 
 /* Dedicated collection pages (build 2026.11.29.11) — every
@@ -1171,16 +1303,17 @@ function collectionPage(req, slug) {
     if (!cm) return null;
     const m = member(req);
     const fav = isFavModel(m, slug);
+    const cmFilms = m ? cm.films.filter(v => memberVisible(m, v)) : cm.films;
     let cbody = '<h1>★ The ' + esc(cm.name) + ' Collection' + (fav ? ' ' + FAV_PILL : '') + '</h1>' +
-      '<p class="lede">' + cm.films.length + ' approved film' + (cm.films.length === 1 ? '' : 's') + ' in this collection.</p>' +
+      '<p class="lede">' + cmFilms.length + ' approved film' + (cmFilms.length === 1 ? '' : 's') + ' in this collection.</p>' +
       '<p class="small">The classic films of <a href="/model/' + slug + '">' + esc(cm.name) + '</a> — her full profile stands with the Models, and every film here was deep-scanned through six gates and approved by the keeper.</p>' +
       (m ? '<form class="inline" method="POST" action="/favmodel/' + slug + '"><button class="btn small' + (fav ? ' faved' : ' brass') + '" type="submit">' + (fav ? '★ Favorited — tap to remove' : '★ Favorite this model') + '</button></form>'
         : '<p class="small"><a href="/join">Join free</a> to favorite her — her films will join your favorites.</p>') +
-      '<div class="grid" style="margin-top:18px">' + cm.films.map(v => tile(v, m)).join('') + '</div>';
-    return layout(req, 'The ' + cm.name + ' Collection', cbody + CLIENT_JS);
+      '<div class="grid" style="margin-top:18px">' + cmFilms.map(v => tile(v, m)).join('') + '</div>';
+    return layout(req, 'The ' + cm.name + ' Collection', cbody + MEMBER_JS);
   }
   const m = member(req);
-  const vids = liveVideos().filter(v => v.collection === slug);
+  const vids = visibleLive(m).filter(v => v.collection === slug);
   const colFav = isFavCollection(m, slug);
   let body = '<h1>★ The ' + esc(h.label) + ' Collection' + (colFav ? ' ' + FAV_PILL : '') + '</h1>' +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' in this collection.</p>' +
@@ -1194,7 +1327,7 @@ function collectionPage(req, slug) {
   } else {
     body += '<div class="grid" style="margin-top:18px">' + vids.map(v => tile(v, m)).join('') + '</div>';
   }
-  return layout(req, 'The ' + h.label + ' Collection', body + CLIENT_JS);
+  return layout(req, 'The ' + h.label + ' Collection', body + MEMBER_JS);
 }
 
 /* The collections index (build 2026.11.29.17) — the browse
@@ -1220,7 +1353,7 @@ function collectionsPage(req) {
       '<a class="t" href="/collection/' + h.collection + '">★ The ' + esc(h.label) + ' Collection</a>' +
       '<div class="meta"><span>' + vids.length + ' film' + (vids.length === 1 ? '' : 's') + '</span>' + (fav ? FAV_PILL : '') + '</div></div></div>';
   }).join('') + '</div>';
-  return layout(req, 'Collections', body + CLIENT_JS);
+  return layout(req, 'Collections', body + MEMBER_JS);
 }
 
 function watchPage(req, id) {
@@ -1229,6 +1362,7 @@ function watchPage(req, id) {
   const m = member(req);
   if (m) {
     m.continueWatching = [{ id: v.id, at: store.nowISO() }].concat(m.continueWatching.filter(c => c.id !== v.id)).slice(0, 24);
+    refreshAffinity(m);
     store.save();
   }
   const fav = m && m.favorites.includes(v.id);
@@ -1249,9 +1383,12 @@ function watchPage(req, id) {
     '<button class="btn" id="pipBtn" type="button">Pop-out player</button>' +
     '<button class="btn" id="shareBtn" type="button">Share (AirDrop the link)</button>' +
     (m ? '<button class="btn' + (fav ? ' brass' : '') + '" data-fav="' + v.id + '" type="button">' + (fav ? '♥ In favorites' : '♡ Favorite') + '</button>' +
-          '<form class="inline" method="POST" action="/later/' + v.id + '"><button class="btn" type="submit">' + (later ? 'In Watch Later ✓' : 'Watch Later') + '</button></form>'
-        : '<a class="btn brass" href="/join">Join free to save favorites</a>') +
+          '<form class="inline" method="POST" action="/later/' + v.id + '"><button class="btn" type="submit">' + (later ? 'In Watch Later ✓' : 'Watch Later') + '</button></form>' +
+          '<button class="btn" data-notforme-watch="' + v.id + '" type="button">Not for me</button>'
+        : '<a class="btn brass" href="/join">Join free to save favorites</a><a class="btn" href="/join">Not for me</a>') +
     '</div>' +
+    (m ? '<div class="row" style="margin-top:8px"><span class="small" data-nf-msg></span></div>'
+       : '<p class="small" style="margin-top:8px">Hiding a film — and the Reel learning your taste from what you keep and what you dismiss — is a member feature. <a href="/join">Join free</a> or <a href="/signin">sign in</a>.</p>') +
     '<div class="row" style="margin-top:12px"><span class="small">On the shelves:</span>' +
     v.types.map(t => '<a class="btn small' + (isFavType(m, t) ? ' faved' : '') + '" href="/type/' + t + '">' + (isFavType(m, t) ? '★ ' : '') + esc(typeName(t)) + '</a>').join('') +
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
@@ -1264,9 +1401,9 @@ function watchPage(req, id) {
     'document.getElementById("pipBtn").addEventListener("click",async function(){try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return;}var f=document.getElementById("player");if(f.requestPictureInPicture){await f.requestPictureInPicture();}else if(window.documentPictureInPicture){var win=await documentPictureInPicture.requestWindow({width:640,height:360});win.document.body.style.margin="0";win.document.body.append(f);}else{alert("Pop-out is not supported in this browser.");}}catch(e){alert("Pop-out was refused by the player.");}});' +
     'document.getElementById("shareBtn").addEventListener("click",async function(){var url=location.href;if(navigator.share){try{await navigator.share({title:document.title,url:url});}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Link copied — send it anywhere, including AirDrop from your share sheet.");}});' +
     '</script>';
-  const rel = liveVideos().filter(x => x.id !== v.id && x.types.some(t => v.types.includes(t))).slice(0, 8);
+  const rel = visibleLive(m).filter(x => x.id !== v.id && x.types.some(t => v.types.includes(t))).slice(0, 8);
   if (rel.length) body += '<h2>More like this</h2><div class="grid">' + rel.map(x => tile(x, m)).join('') + '</div>';
-  return layout(req, v.title, body + CLIENT_JS);
+  return layout(req, v.title, body + MEMBER_JS);
 }
 
 /* ---------- search ----------
@@ -1314,8 +1451,9 @@ function parseQuery(q) {
   for (const t of tokens) if (SEARCH_SYNONYMS[t]) SEARCH_SYNONYMS[t].forEach(s => synTypes.add(s));
   return { tokens, phraseTypes, synTypes };
 }
-function runSearch(q) {
-  const live = liveVideos();
+function runSearch(q, m) {
+  const liveAll = liveVideos();
+  const live = m ? liveAll.filter(v => memberVisible(m, v)) : liveAll;
   const { tokens, phraseTypes, synTypes } = parseQuery(q);
   const hunts = (S().performerHunts || []).filter(h => h.status === 'active');
   const huntByCollection = {};
@@ -1389,9 +1527,9 @@ function searchPage(req, q) {
   if (!query) {
     body += '<p class="lede">Type a film title, a performer\u2019s name, or a type — plain words work: try \u201Cfeet\u201D, \u201Cmoms\u201D, or \u201CDanger\u201D.</p>' +
       '<h2>Browse the shelves</h2><div class="chips">' + S().roster.filter(r => r.status === 'active' && !r.parent).map(r => '<a class="btn small' + (isFavType(m, r.slug) ? ' faved' : '') + '" href="/type/' + r.slug + '">' + (isFavType(m, r.slug) ? '★ ' : '') + esc(r.name) + '</a>').join('') + '</div>' + scope;
-    return layout(req, 'Search', body + CLIENT_JS);
+    return layout(req, 'Search', body + MEMBER_JS);
   }
-  const found = runSearch(query);
+  const found = runSearch(query, m);
   const shelves = found.shelves, films = found.films, totalFilms = found.totalFilms, models = found.models || [];
   if (models.length) {
     body += '<h2>Models</h2><div class="grid">' + models.map(({ x }) => modelCard(x, m, { kind: true })).join('') + '</div>';
@@ -1447,7 +1585,7 @@ function searchPage(req, q) {
       '<div class="grid">' + shown.map(v => tile(v, m)).join('') + '</div>';
   }
   if (!shelves.length && !films.length && !models.length) {
-    const live = liveVideos();
+    const live = visibleLive(m);
     const top = S().roster.filter(r => r.status === 'active' && !r.parent)
       .map(r => ({ r, n: live.filter(v => v.types.includes(r.slug)).length })).sort((a, b) => b.n - a.n).slice(0, 6);
     const perfs = (S().performerHunts || []).filter(h => h.status === 'active');
@@ -1459,7 +1597,7 @@ function searchPage(req, q) {
   } else if (!films.length) {
     body += '<p class="lede" style="margin-top:18px">No film titles match those exact words — the shelves above are the closest match.</p>';
   }
-  return layout(req, 'Search', body + scope + CLIENT_JS);
+  return layout(req, 'Search', body + scope + MEMBER_JS);
 }
 
 /* ---------- model profiles (builds .7 classic models, .12 every model) ---------- */
@@ -1476,7 +1614,7 @@ function modelsPage(req) {
     const hits = all.filter(x => x.name.toLowerCase().includes(q.toLowerCase()));
     body += '<h2>' + hits.length + ' model' + (hits.length === 1 ? '' : 's') + ' matching \u201C' + esc(q) + '\u201D</h2>' +
       (hits.length ? '<div class="grid">' + hits.map(x => modelCard(x, m)).join('') + '</div>' : '<p class="lede">No model by that name stands in the house yet — the Scout hunts new faces every day.</p>');
-    return layout(req, 'Models', body + CLIENT_JS);
+    return layout(req, 'Models', body + MEMBER_JS);
   }
   const women = all.filter(x => x.gender !== 'm' && (!x.classic || x.collection));
   const men = all.filter(x => x.gender === 'm');
@@ -1484,7 +1622,7 @@ function modelsPage(req) {
   if (women.length) body += '<h2>Women</h2><div class="grid">' + women.map(x => modelCard(x, m)).join('') + '</div>';
   if (men.length) body += '<h2>Men</h2><div class="grid">' + men.map(x => modelCard(x, m)).join('') + '</div>';
   if (classics.length) body += '<h2>Classic Models</h2><p class="lede">The women of the golden age, organized from the house\u2019s own shelves — ' + classics.length + ' models with two or more films on the <a href="/type/old-classics">Old Classics</a> shelf.</p><div class="grid">' + classics.map(x => modelCard(x, m)).join('') + '</div>';
-  return layout(req, 'Models', body + CLIENT_JS);
+  return layout(req, 'Models', body + MEMBER_JS);
 }
 
 function modelPage(req, slug) {
@@ -1502,6 +1640,8 @@ function modelPage(req, slug) {
      nothing new gets the view with an honest empty line — the
      button is never hidden per model. */
   const newOnly = new URL(req.url, 'http://x').searchParams.get('new') === '1';
+  const films = m ? x.films.filter(v => memberVisible(m, v)) : x.films;
+  const newFilms = m ? x.newFilms.filter(v => memberVisible(m, v)) : x.newFilms;
   let body = '<p class="small" style="margin-top:14px"><a href="/models">← All Models</a>' +
     (x.collection ? ' · <a href="/collection/' + x.collection + '">The ' + esc(x.name) + ' Collection</a>' : '') +
     (x.classic ? ' · <a href="/type/old-classics">Old Classics</a>' : '') + '</p>' +
@@ -1523,17 +1663,17 @@ function modelPage(req, slug) {
     body += '<h2>New additions</h2>' +
       '<p class="row" style="margin:0 0 12px"><a class="btn small brass" href="/model/' + x.slug + '">All films</a>' +
       '<span class="small">Only ' + (his ? 'his' : 'her') + ' ★ New additions — the films that landed on the Reel this week.</span></p>' +
-      (x.newFilms.length
-        ? '<div class="grid">' + x.newFilms.map(v => tile(v, m)).join('') + '</div>'
+      (newFilms.length
+        ? '<div class="grid">' + newFilms.map(v => tile(v, m)).join('') + '</div>'
         : '<p class="lede">No new additions this week — ' + (his ? 'his' : 'her') + ' shelf is quiet right now. Everything the Reel holds stands under All films.</p>');
   } else {
     body += '<h2>' + (his ? 'His' : 'Her') + ' films on the Reel</h2>' +
-      (x.hasNew ? '<p class="row" style="margin:0 0 12px"><a class="btn small" href="/model/' + x.slug + '?new=1">★ New additions</a><span class="small">' + x.newFilms.length + ' landed this week</span></p>' : '') +
-      '<div class="grid">' + x.films.map(v => tile(v, m)).join('') + '</div>';
+      (x.hasNew ? '<p class="row" style="margin:0 0 12px"><a class="btn small" href="/model/' + x.slug + '?new=1">★ New additions</a><span class="small">' + newFilms.length + ' landed this week</span></p>' : '') +
+      '<div class="grid">' + films.map(v => tile(v, m)).join('') + '</div>';
   }
   body += '<p class="small" style="margin-top:16px">This profile is built only from the house\u2019s own records: the sources credit ' + esc(x.name) + ' on each film above, in its title or its tags.' +
     (x.facts ? '' : ' No verified career years are published for ' + (his ? 'him' : 'her') + ', so none are printed — the house never invents them.') + '</p>';
-  return layout(req, x.name, body + CLIENT_JS);
+  return layout(req, x.name, body + MEMBER_JS);
 }
 
 /* ---------- series pages (build 2026.11.29.12) ---------- */
@@ -1541,6 +1681,7 @@ function seriesPage(req, slug) {
   const s = seriesBySlug(slug);
   if (!s) return null;
   const m = member(req);
+  const films = m ? s.films.filter(v => memberVisible(m, v)) : s.films;
   let lede;
   if (s.numbered === s.count) lede = s.count + ' installment' + (s.count === 1 ? '' : 's') + ' on the Reel' + (s.span ? ' · ' + esc(s.span) : '') + ' — in order, first installment first. A series stands here only where each film\u2019s own record carries its place; a missing installment is a gap, never papered over.';
   else if (s.numbered === 0) lede = s.count + ' film' + (s.count === 1 ? '' : 's') + ' on the Reel — a series by the name in their own titles. No record carries an installment number for them, so the house claims no order; they stand in title order.';
@@ -1557,7 +1698,7 @@ function seriesPage(req, slug) {
        series keep the standing rendering below: their numbers
        can run sparse by nature — Russian Feet at #59 is a place,
        not a promise of 58 predecessors on these shelves.) */
-    const byNum = new Map(s.films.filter(v => typeof v.installment === 'number').map(v => [v.installment, v]));
+    const byNum = new Map(films.filter(v => typeof v.installment === 'number').map(v => [v.installment, v]));
     const maxN = Math.max(...byNum.keys());
     for (let n = 1; n <= maxN; n++) {
       const v = byNum.get(n);
@@ -1568,21 +1709,21 @@ function seriesPage(req, slug) {
           '<p class="small" style="margin:0 0 6px">This episode\u2019s place stands open — no print of it has passed the house\u2019s gates yet, so the run shows its gap honestly.</p>';
       }
     }
-    body += s.films.filter(v => typeof v.installment !== 'number').map(v =>
+    body += films.filter(v => typeof v.installment !== 'number').map(v =>
       (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '') + '<div class="grid">' + tile(v, m) + '</div>').join('');
-    return layout(req, s.name + ' — Series', body + CLIENT_JS);
+    return layout(req, s.name + ' — Series', body + MEMBER_JS);
   }
-  body += s.films.map(v => (typeof v.installment === 'number'
+  body += films.map(v => (typeof v.installment === 'number'
     ? '<h3 style="margin-top:26px">' + (s.kind === 'show' ? 'Episode ' : 'Part ') + v.installment + (v.year ? ' · ' + v.year : '') + '</h3>'
     : (v.year ? '<h3 style="margin-top:26px">' + v.year + '</h3>' : '')) + '<div class="grid">' + tile(v, m) + '</div>').join('');
-  return layout(req, s.name + ' — Series', body + CLIENT_JS);
+  return layout(req, s.name + ' — Series', body + MEMBER_JS);
 }
 function seriesIndexPage(req) {
   const m = member(req);
   const list = allSeries();
   const body = '<h1>Series</h1><p class="lede">Movie series and X-rated shows — numbered installments stand in their places, from the films\u2019 own records; a series carried by the name in its films\u2019 titles alone stands in title order and claims no sequence.</p>' +
     '<p class="lede">' + list.length + ' series stand in the house.</p><div class="grid">' + list.map(s => seriesCard(s)).join('') + '</div>';
-  return layout(req, 'Series', body + CLIENT_JS);
+  return layout(req, 'Series', body + MEMBER_JS);
 }
 
 /* ---------- links page (Steven's approved backlink decision, 2026-11-29) ----------
@@ -1663,8 +1804,8 @@ function recoverPage(req, err, ok) {
 function profilePage(req) {
   const m = member(req);
   const byId = id => S().videos[id];
-  const shelfOf = ids => ids.map(byId).filter(v => v && v.status === 'live');
-  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live');
+  const shelfOf = ids => ids.map(byId).filter(v => v && v.status === 'live' && !isHiddenFor(m, v));
+  const cont = (m.continueWatching || []).map(c => byId(c.id)).filter(v => v && v.status === 'live' && !isHiddenFor(m, v));
   const favFilms = shelfOf(m.favorites);
   const laterFilms = shelfOf(m.later);
   const since = esc((m.createdAt || '').slice(0, 10));
@@ -1738,8 +1879,38 @@ function profilePage(req) {
   const classicMods = allModels().filter(x => x.classic && !x.collection);
   if (classicMods.length) body += '<h3>Classic models</h3>' + pickerRow(classicMods);
 
+  /* (e2) What the Reel has learned (build 2026.11.30.30) — the
+     viewer's own taste, shown back to them plainly: the kinds
+     their keeps have taught the Reel they like, the kinds their
+     dismissals have taught it to show less of, the films they
+     have hidden (each with its way back), and the reset. The
+     kinds are their own facet scores, named in plain words —
+     nothing here is a guess about anyone else, and nothing here
+     touches anyone else's view. */
+  const affEntries = Object.entries(m.affinity || {});
+  const likedFacets = affEntries.filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const lessFacets = affEntries.filter(([, s]) => s < 0).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  const hiddenFilms = (m.hidden || []).map(byId).filter(v => v && v.status === 'live');
+  body += '<h2 id="taste">What the Reel has learned</h2>' +
+    '<p class="lede">The Reel learns from what you keep and what you dismiss — your favorites, your follows and the films you are partway through teach it what you like; the films you mark “Not for me” teach it what to show you less of. It only ever applies to your own view: no one else’s shelves change, and the catalog itself is untouched.</p>';
+  if (likedFacets.length) body += '<p class="small" style="margin-bottom:6px">Kinds you like most, from your own keeps:</p><div class="tastechips">' + likedFacets.map(([f]) => '<span class="chip">★ ' + esc(facetName(f)) + '</span>').join('') + '</div>';
+  if (lessFacets.length) body += '<p class="small" style="margin:10px 0 6px">Kinds you have taught it to show less of:</p><div class="tastechips">' + lessFacets.map(([f]) => '<span class="chip">' + esc(facetName(f)) + '</span>').join('') + '</div>';
+  if (!likedFacets.length && !lessFacets.length) body += '<p class="lede">Nothing learned yet — favorite a few films, or mark one “Not for me”, and this page will show you what the Reel made of it.</p>';
+  body += '<h3>Hidden films</h3>' +
+    (hiddenFilms.length
+      ? '<p class="small">You have hidden ' + hiddenFilms.length + ' film' + (hiddenFilms.length === 1 ? '' : 's') + '. A hidden film never shows on your shelves, in your search, or in your recommendations — un-hide one and that film\u2019s own lesson is forgotten.</p>' +
+        '<div class="card" style="margin-top:0">' + hiddenFilms.map(v => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/watch/' + v.id + '">' + esc(v.title) + '</a><form class="inline" method="POST" action="/unhide/' + v.id + '"><button class="btn small" type="submit" data-unhide="' + v.id + '">Un-hide</button></form></div>').join('') + '</div>'
+      : '<p class="lede">You have not hidden any films. The “Not for me” button on any film hides it from your view and teaches the Reel to show you less like it.</p>');
+  /* reset — the house's plain two-step: a link asks, a form confirms */
+  if (new URL(req.url, 'http://x').searchParams.get('taste') === 'reset') {
+    body += '<div class="card"><h3 style="margin-top:0">Reset my taste?</h3><p class="lede" style="margin:0 0 10px">This clears every film you have hidden and everything the Reel has learned from your keeps and dismissals. Your favorites, follows and watch-later lists stay exactly as they are — only the hidden list and the learned scores go.</p>' +
+      '<form class="inline" method="POST" action="/taste/reset"><button class="btn brass" type="submit">Yes — reset my taste</button></form> <a class="btn" href="/profile#taste">Cancel</a></div>';
+  } else {
+    body += '<p style="margin-top:14px"><a class="btn small" href="/profile?taste=reset#taste">Reset my taste</a></p>';
+  }
+
   /* (f) New in Your Favorites, standing on the profile itself */
-  if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, liveVideos());
+  if (hasFavoriteTypes(m)) body += newInFavoritesRail(m, visibleLive(m));
 
   /* (g) unchanged: key card and the three shelves. Build
      2026.11.29.14: the recommendations rail no longer stands on
@@ -1750,7 +1921,7 @@ function profilePage(req) {
   body += section('Continue watching', cont, 'Films you open will wait for you here.');
   body += section('Favorites', favFilms, 'Tap the heart on any film and it lands here.');
   body += section('Watch Later', laterFilms, 'Nothing saved for later yet.');
-  return layout(req, 'My Reel', body + CLIENT_JS + PICK_JS + BULK_JS);
+  return layout(req, 'My Reel', body + MEMBER_JS + PICK_JS + BULK_JS);
 }
 
 /* ---------- deck ---------- */
@@ -1906,7 +2077,7 @@ const server = http.createServer(async (req, res) => {
       const mem = {
         id: 'm' + store.id(5), name: String(b.name || 'Member').slice(0, 60), email,
         pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
-        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: []
+        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: [], hidden: [], affinity: {}
       };
       /* normMember derives the keeper-admin role from the email
          itself (build 2026.11.29.10): joining with the keeper's
@@ -1964,6 +2135,7 @@ const server = http.createServer(async (req, res) => {
       const i = mem[field].indexOf(id);
       let on;
       if (i >= 0) { mem[field].splice(i, 1); on = false; } else { mem[field].unshift(id); on = true; }
+      if (field === 'favorites') refreshAffinity(mem);
       store.save();
       if ((req2.headers.accept || '').includes('json')) return json(200, { [field === 'favorites' ? 'favorite' : field]: on });
       return redirect(req2.headers.referer || '/profile');
@@ -1977,6 +2149,7 @@ const server = http.createServer(async (req, res) => {
       const i = mem.follows.indexOf(m[1]);
       let on;
       if (i >= 0) { mem.follows.splice(i, 1); on = false; } else { mem.follows.push(m[1]); on = true; }
+      refreshAffinity(mem);
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
@@ -1989,6 +2162,7 @@ const server = http.createServer(async (req, res) => {
       const i = mem.favCollections.indexOf(m[1]);
       let on;
       if (i >= 0) { mem.favCollections.splice(i, 1); on = false; } else { mem.favCollections.push(m[1]); on = true; }
+      refreshAffinity(mem);
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
@@ -2003,6 +2177,7 @@ const server = http.createServer(async (req, res) => {
       const i = mem.favModels.indexOf(modelSlug);
       let on;
       if (i >= 0) { mem.favModels.splice(i, 1); on = false; } else { mem.favModels.push(modelSlug); on = true; }
+      refreshAffinity(mem);
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
@@ -2037,9 +2212,53 @@ const server = http.createServer(async (req, res) => {
         mem.favModels = on ? allModels().map(x => x.slug) : [];
         count = mem.favModels.length;
       }
+      refreshAffinity(mem);
       store.save();
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on, bulk: m[1], count });
       return redirect('/profile');
+    }
+
+    /* taste learning (build 2026.11.30.30): "Not for me" and its
+       ways back. A downvote puts the film on the viewer's hidden
+       list — it never renders for them again: shelves, search,
+       Rare Finds, series pages, recommendations — and recomputes
+       their facet affinity, so films like it sink or vanish too
+       (the suppression rule stands with computeAffinity above).
+       Un-hide restores the film everywhere and forgets its
+       lesson. Reset clears the hidden list and the learned
+       scores; favorites, follows and lists are never touched.
+       Saved through the ordinary store save, so the vault backs
+       the new taste up with the rest of the record. Viewers only:
+       a guest is told plainly it is a feature of membership —
+       401 to JSON callers, the sign-in door to plain forms. */
+    if ((m = path.match(/^\/downvote\/([a-z0-9]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in — hiding films is a member feature' }); return redirect('/signin'); }
+      const v = S().videos[m[1]];
+      if (!v) return json(404, { error: 'no such film' });
+      if (!Array.isArray(mem.hidden)) mem.hidden = [];
+      if (!mem.hidden.includes(v.id)) mem.hidden.unshift(v.id);
+      refreshAffinity(mem);
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { hidden: true });
+      return redirect(req.headers.referer || '/');
+    }
+    if ((m = path.match(/^\/unhide\/([a-z0-9]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      if (Array.isArray(mem.hidden)) mem.hidden = mem.hidden.filter(id => id !== m[1]);
+      refreshAffinity(mem);
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { hidden: false });
+      return redirect('/profile#taste');
+    }
+    if (path === '/taste/reset' && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) return redirect('/signin');
+      mem.hidden = [];
+      mem.affinity = {};
+      store.save();
+      return redirect('/profile#taste');
     }
 
     // deck

@@ -106,7 +106,31 @@ const path = require('path');
    byte-for-byte the .28 catalog, the doors from .28 stand
    exactly as built, and the totals do not move — 1,894 live /
    0 deck, 88 shelves. */
-const BUILD = '2026.11.30.29';
+/* BUILD .30 (2026-11-30) — NOT FOR ME + A REEL THAT LEARNS YOUR
+   TASTE (Steven's order: "add a button on the video to push and
+   they disappear or down vote and it doesn't show other like it
+   — make it to learn from the video to know what the person will
+   like"). Every watch page and every tile carries a "Not for me"
+   control. For a signed-in viewer it hides the film at once — in
+   place on tiles, with an Undo — and records the downvote on the
+   viewer's own vault record; a hidden film never renders for
+   that viewer again (shelves, search, Rare Finds, series pages,
+   recommendations) until un-hidden. The learning is rules on the
+   house's own facets (type / model / series / source): favorite
+   +3, follow +2, continue-watching +1, downvote -4 per facet of
+   the film, recomputed from the viewer's own shelves whenever a
+   signal changes. A film is SUPPRESSED for a viewer when the sum
+   of their affinity over the film's facets is at or below -8 —
+   the weight of two shared facets of dislike; one shared facet
+   alone (-4) never suppresses — EXCEPT films the viewer has
+   favorited, follows through, or is partway through: kept always
+   wins. The drawer's recommendations re-rank by the same
+   affinity. The profile's "What the Reel has learned" area shows
+   the strongest liked kinds, the hidden count, the hidden list
+   with Un-hide per film, and Reset my taste. Honest copy
+   throughout: rules, not magic — no smartness is claimed. The
+   catalog does not move: 1,894 live / 0 deck. */
+const BUILD = '2026.11.30.30';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on

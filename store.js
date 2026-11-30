@@ -63,6 +63,13 @@ function normMember(mem) {
     if (!Array.isArray(mem[f])) mem[f] = [];
   }
   if (!Array.isArray(mem.continueWatching)) mem.continueWatching = [];
+  /* taste learning (build 2026.11.30.30): the films a member has
+     hidden with "Not for me" (hidden — video ids, newest first)
+     and the facet affinity the Reel has learned from their own
+     keeps and dismissals (affinity — facet -> score). Both ride
+     the member vault with the rest of the record. */
+  if (!Array.isArray(mem.hidden)) mem.hidden = [];
+  if (!mem.affinity || typeof mem.affinity !== 'object' || Array.isArray(mem.affinity)) mem.affinity = {};
   if (isAdminEmail(mem.email)) mem.role = 'admin';
   else if (mem.role === 'admin') delete mem.role;
   return mem;

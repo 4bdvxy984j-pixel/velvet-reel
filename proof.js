@@ -1158,7 +1158,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.29', seed.BUILD === '2026.11.30.29');
+  t('profile8: build is 2026.11.30.30', seed.BUILD === '2026.11.30.30');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1923,7 +1923,121 @@ async function main() {
   t('fix29: the shelf header still tells the whole truth above the sections — 290 approved films, the standing intro, rarest first',
     r.text.includes('290 approved films') && r.text.includes('proves it rare') && r.text.includes('common room'));
 
-  console.log('\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
+  /* fix30 (build 2026.11.30.30): NOT FOR ME + A REEL THAT LEARNS
+     YOUR TASTE — Steven's order, proven end to end with fixture
+     viewers and fixture films. The documented rule: facets are
+     type:<filing>, model:<collection/star>, series:<slug>,
+     source:<name>; favorite +3, follow +2, continue-watching +1,
+     downvote -4 per facet of the film, recomputed from the
+     viewer's own shelves; a film is SUPPRESSED for a viewer when
+     the sum over its facets is at or below -8 (two shared facets
+     of dislike), except anything favorited, followed through, or
+     partway through — kept always wins; a downvoted film itself
+     is hidden outright, everywhere, until un-hidden. */
+  const tA = jar(); await req(tA, 'POST', '/age/enter');
+  await req(tA, 'POST', '/join', { name: 'Taste A', email: 'tastea@example.com', password: 'tastepass1' });
+  const tB = jar(); await req(tB, 'POST', '/age/enter');
+  await req(tB, 'POST', '/join', { name: 'Taste B', email: 'tasteb@example.com', password: 'tastepass1' });
+  const tC = jar(); await req(tC, 'POST', '/age/enter');
+  await req(tC, 'POST', '/join', { name: 'Taste C', email: 'tastec@example.com', password: 'tastepass1' });
+  const recOf = email => Object.values(store.state.members).find(x => x.email === email);
+  const recA = recOf('tastea@example.com'), recB = recOf('tasteb@example.com'), recC = recOf('tastec@example.com');
+  t('fix30: a fresh record is born carrying the taste fields — an empty hidden list and an empty affinity map',
+    Array.isArray(recA.hidden) && recA.hidden.length === 0 && !!recA.affinity && typeof recA.affinity === 'object' && Object.keys(recA.affinity).length === 0);
+
+  const mkFx = over => { const v = fixtureVideo(Object.assign({ status: 'live' }, over)); store.state.videos[v.id] = v; store.state.videoOrder.push(v.id); return v; };
+  const d1 = mkFx({ title: 'Tasteproof Down One', types: ['trans', 'trans-solo'], source: 'redtube' });
+  const d2 = mkFx({ title: 'Tasteproof Down Two', types: ['trans', 'trans-solo'], source: 'redtube' });
+  const d3 = mkFx({ title: 'Tasteproof Down Three', types: ['trans', 'trans-solo'], source: 'redtube' });
+  const sameFacet = mkFx({ title: 'Tasteproof Same Facet', types: ['trans', 'trans-solo'], source: 'redtube' });
+  const keptFav = mkFx({ title: 'Tasteproof Kept Favorite', types: ['trans', 'trans-solo'], source: 'redtube' });
+  const rareFx = mkFx({ title: 'Tasteproof Rare Find', types: ['rare-finds', 'trans'], source: 'redtube' });
+  const ser1 = mkFx({ title: 'Tasteproof Series One', types: ['couples'], source: 'redtube', series: 'tasteproof-series', installment: 1 });
+  const ser2 = mkFx({ title: 'Tasteproof Series Two', types: ['milf'], source: 'eporner', series: 'tasteproof-series', installment: 2 });
+  const soloDown = mkFx({ title: 'Tasteproof Solo Down', types: ['solo'], source: 'eporner' });
+  const soloOne = mkFx({ title: 'Tasteproof Solo One Shared', types: ['solo'], source: 'redtube' });
+  const soloTwo = mkFx({ title: 'Tasteproof Solo Two Shared', types: ['solo'], source: 'eporner' });
+  store.saveNow();
+
+  r = await req(tB, 'POST', '/fav/' + keptFav.id, null, { Accept: 'application/json' });
+  t('fix30: the kept twin is favorited before the dismissals land', JSON.parse(r.text).favorite === true && recB.favorites.includes(keptFav.id));
+  for (const d of [d1, d2, d3]) r = await req(tB, 'POST', '/downvote/' + d.id, null, { Accept: 'application/json' });
+  t('fix30: a downvote answers hidden and lands on the viewer\u2019s own record', JSON.parse(r.text).hidden === true && [d1, d2, d3].every(d => recB.hidden.includes(d.id)));
+  t('fix30: the affinity math is the documented rule — one favorite at +3 against three dismissals at -4 leaves each shared facet at -9',
+    recB.affinity['type:trans'] === -9 && recB.affinity['type:trans-solo'] === -9 && recB.affinity['source:redtube'] === -9);
+  r = await req(tB, 'GET', '/type/trans');
+  t('fix30: hidden means hidden on the shelf — the downvoted film does not render for its viewer',
+    !r.text.includes('Tasteproof Down One'));
+  t('fix30: a film sharing every facet is suppressed at the documented threshold (its sum is -27, at or below -8)',
+    !r.text.includes('Tasteproof Same Facet'));
+  t('fix30: kept always wins — the favorited twin of the suppressed film still renders (its own sum is -27 too)',
+    r.text.includes('Tasteproof Kept Favorite'));
+  t('fix30: tiles carry the Not for me control for a signed-in viewer', r.text.includes('data-notforme="'));
+  r = await req(tB, 'GET', '/search?q=tasteproof');
+  t('fix30: hidden and suppressed films stay out of the viewer\u2019s search — the kept favorite is found',
+    !r.text.includes('Tasteproof Down One') && !r.text.includes('Tasteproof Same Facet') && r.text.includes('Tasteproof Kept Favorite'));
+  r = await req(tB, 'POST', '/downvote/' + rareFx.id, null, { Accept: 'application/json' });
+  r = await req(tB, 'GET', '/type/rare-finds');
+  t('fix30: a downvoted film leaves the viewer\u2019s Rare Finds', !r.text.includes('Tasteproof Rare Find'));
+  r = await req(anon, 'GET', '/type/rare-finds');
+  t('fix30: the same film stands on Rare Finds for everyone else', r.text.includes('Tasteproof Rare Find'));
+  r = await req(tB, 'POST', '/downvote/' + ser1.id, null, { Accept: 'application/json' });
+  r = await req(tB, 'GET', '/series/tasteproof-series');
+  t('fix30: a downvoted episode leaves its series page for its viewer — its sibling, sharing only the series facet (-4), still stands',
+    !r.text.includes('Tasteproof Series One') && r.text.includes('Tasteproof Series Two'));
+  r = await req(tC, 'GET', '/type/trans');
+  t('fix30: a second viewer sees everything untouched — the downvoted and the suppressed films both render',
+    r.text.includes('Tasteproof Down One') && r.text.includes('Tasteproof Same Facet'));
+  r = await req(tC, 'POST', '/downvote/' + soloDown.id, null, { Accept: 'application/json' });
+  r = await req(tC, 'GET', '/type/solo');
+  t('fix30: the threshold is exact — one shared facet (-4) still shows, two shared facets (-8) suppress, and the downvoted film itself is gone',
+    r.text.includes('Tasteproof Solo One Shared') && !r.text.includes('Tasteproof Solo Two Shared') && !r.text.includes('Tasteproof Solo Down'));
+  r = await req(anon, 'POST', '/downvote/' + d1.id, null, { Accept: 'application/json' });
+  t('fix30: a guest\u2019s tap is refused as a feature of membership (401 to the fetch, nothing recorded)', r.status === 401);
+  r = await req(anon, 'GET', '/watch/' + d1.id);
+  t('fix30: the guest watch page carries the button as an invitation — join free, and the plain word that taste learning belongs to viewers with an account',
+    r.text.includes('Not for me') && r.text.includes('member feature') && r.text.includes('href="/join"'));
+  r = await req(tC, 'GET', '/watch/' + d2.id);
+  t('fix30: the watch page carries the Not for me button beside the heart\u2019s family', r.text.includes('data-notforme-watch="' + d2.id + '"') && r.text.includes('Not for me'));
+  r = await req(tB, 'POST', '/downvote/vzzzzzz', null, { Accept: 'application/json' });
+  t('fix30: a downvote for a film that does not exist is a 404, never a record', r.status === 404);
+  r = await req(tB, 'POST', '/unhide/' + d1.id, null, { Accept: 'application/json' });
+  t('fix30: un-hide answers and lifts the film off the hidden list', JSON.parse(r.text).hidden === false && !recB.hidden.includes(d1.id));
+  t('fix30: the new fields round-trip through the exact record shape the vault carries — a JSON pass through normMember keeps the hidden list and the affinity map whole',
+    (() => { const c = store.normMember(JSON.parse(JSON.stringify(recB))); return Array.isArray(c.hidden) && c.hidden.includes(d2.id) && !!c.affinity && c.affinity['type:trans'] === -9; })());
+  r = await req(tC, 'POST', '/unhide/' + soloDown.id, null, { Accept: 'application/json' });
+  r = await req(tC, 'GET', '/type/solo');
+  t('fix30: un-hidden, the film renders on its shelf again — its lesson forgotten with it (viewer C, whose only dismissal it was)',
+    r.text.includes('Tasteproof Solo Down'));
+  r = await req(tB, 'GET', '/profile');
+  t('fix30: the taste area shows the viewer their own steering — what the Reel has learned, the hidden count, the hidden list with Un-hide, and the reset',
+    r.text.includes('What the Reel has learned') && r.text.includes('You have hidden 4 films') &&
+    r.text.includes('Tasteproof Down Two') && r.text.includes('Un-hide') && r.text.includes('Reset my taste') &&
+    r.text.includes('Kinds you have taught it to show less of'));
+
+  const laneK1 = mkFx({ title: 'Tasteproof Lane Kept One', types: ['solo'], source: 'eporner', series: 'tasteproof-lane' });
+  const laneK2 = mkFx({ title: 'Tasteproof Lane Kept Two', types: ['solo'], source: 'eporner', series: 'tasteproof-lane' });
+  const laneK3 = mkFx({ title: 'Tasteproof Lane Kept Three', types: ['solo'], source: 'eporner', series: 'tasteproof-lane' });
+  const laneLiked = mkFx({ title: 'Tasteproof Lane Liked', types: ['solo'], source: 'eporner', series: 'tasteproof-lane', views: 10 });
+  const laneNeutral = mkFx({ title: 'Tasteproof Lane Neutral', types: ['solo'], source: 'eporner', views: 999999999 });
+  store.saveNow();
+  for (const k of [laneK1, laneK2, laneK3]) await req(tA, 'POST', '/fav/' + k.id, null, { Accept: 'application/json' });
+  r = await req(tA, 'GET', '/');
+  const recSegA = (() => { const a = r.text.indexOf('Recommended for you'); const b = r.text.indexOf('Continue watching', a); return a >= 0 && b > a ? r.text.slice(a, b) : ''; })();
+  t('fix30: the drawer\u2019s recommendations re-rank by the learned affinity — the film sharing every liked facet (affinity 27) stands above the neutral one (affinity 18) despite a hundred-million-view head start',
+    recSegA.includes('Tasteproof Lane Liked') && recSegA.includes('Tasteproof Lane Neutral') &&
+    recSegA.indexOf('Tasteproof Lane Liked') < recSegA.indexOf('Tasteproof Lane Neutral'));
+  r = await req(tA, 'GET', '/profile');
+  t('fix30: the taste area names the strongest liked kinds plainly, from the viewer\u2019s own scores',
+    r.text.includes('Kinds you like most, from your own keeps') && r.text.includes('\u2605 Solo'));
+  r = await req(tB, 'POST', '/taste/reset');
+  t('fix30: reset clears the hidden list and the learned scores — favorites and follows are never touched',
+    recB.hidden.length === 0 && Object.keys(recB.affinity).length === 0 && recB.favorites.includes(keptFav.id));
+  r = await req(tB, 'GET', '/type/trans');
+  t('fix30: after the reset the suppressed film and the still-hidden film both render again',
+    r.text.includes('Tasteproof Same Facet') && r.text.includes('Tasteproof Down Two'));
+
+  console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
   process.exit(fail ? 1 : 0);
 }
