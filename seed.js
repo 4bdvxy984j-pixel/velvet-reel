@@ -195,6 +195,36 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .37 (2026-11-30) — NEW FROM THE STORE. The keeper's
+   order, given over the night's publishing run: "Add all new
+   ones to the reel also" — extended minutes later: "add ALL
+   to the reel". A PRESENTATION build: no film record is
+   added, removed or re-filed, no catalog file is touched —
+   the house stands at 1,976 live / 0 deck, 87 shelves, 65
+   models, 40 series, 19 companies, exactly as build .36
+   left it. What changes is one rail on the home page: the
+   "New from the Store" rail stands directly under the Rare
+   Finds ruby door, above the intro and the catalog rails,
+   presenting the night's new Hallsenterprise audiobook
+   releases as LINK-OUT cards — cover, title, price — each
+   stepping out to its Payhip page. The Reel hosts no audio
+   and sells nothing; the rail is the Ember door's spirit in
+   the ruby register. The rail is data-driven (store-rail.js
+   + store-covers.js): the data file already holds the
+   night's WHOLE set — eighteen releases, the Chain parts
+   and bundle, the two musical finales, the ten November
+   volumes and the two Season 1 box sets — and a card
+   renders ONLY when its Payhip url stands verified live.
+   This build ships with the seven verified cards standing
+   (Chain Parts 1 and 2, the Complete Chain bundle,
+   Starlight E8, Velvet E7 and E8, Horror Volume One); the
+   other eleven stand in the data with url: null — no
+   placeholder, no guessed link — and join by filling in
+   their url as each page verifies through the night. The
+   covers are the keeper's own, downscaled and carried in
+   the tree as data (store-covers.js, served by the
+   /store-covers route behind the age gate), because the
+   house's push route carries text only. */
 /* BUILD .36 (2026-11-30) — THE BROWSE DOORS LEAD THE HOME
    PAGE. The keeper, standing on the browse hub's six doors on
    his phone, ordered: "Move the Browse doors to the top of
@@ -313,7 +343,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.36';
+const BUILD = '2026.11.30.37';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
