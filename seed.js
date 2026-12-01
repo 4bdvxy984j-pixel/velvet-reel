@@ -195,6 +195,31 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .36 (2026-11-30) — THE BROWSE DOORS LEAD THE HOME
+   PAGE. The keeper, standing on the browse hub's six doors on
+   his phone, ordered: "Move the Browse doors to the top of
+   the home page" (confirmed by his tap on the offered choice).
+   A PRESENTATION build: no record is added, removed or
+   re-filed, no catalog file is touched, and no other page
+   changes — the house stands at 1,976 live / 0 deck, 87
+   shelves, 65 models, 40 series, 19 companies, exactly as
+   build .35 left it. What changes is the head of the home
+   page: the "Browse the Reel" six-doors block — the very
+   block the browse hub renders, from the same helper, with
+   its live counts — now stands at the VERY TOP of the home
+   page, above everything else. Directly under it stands the
+   Ember door, exactly as builds .12–.35 left it (same card,
+   same copy, same road) — second now, by the keeper's new
+   order, not displaced in any other way. Directly under the
+   Ember door stands the Rare Finds ruby door, keeping its
+   build .28 place relative to Ember. Then the intro and the
+   house line, the search, and the rest of the home page
+   exactly as build .34/.35 left it: Browse by Model first,
+   the five women-first rails, the family tree, New Today,
+   the series rail — order unchanged. The doors block stands
+   once on the page, at its head; it no longer also stands
+   between the rails and the tree. New home order: Doors →
+   Ember → Rare Finds → the rest, unchanged. */
 /* BUILD .35 (2026-11-30) — FAVORITE COMPANIES. The keeper's
    order: "Make a way to add the company to your favorite list
    also." A MEMBER-FEATURE build: the catalog does not move —
@@ -288,7 +313,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.35';
+const BUILD = '2026.11.30.36';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on

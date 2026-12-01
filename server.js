@@ -1169,7 +1169,10 @@ function browseSeriesSection() {
    Build 2026.11.30.33 adds the sixth door: Companies.
    Build 2026.11.30.34 re-aims the doors women-first: Models
    and Collections lead, the rest follow in their standing
-   company — every door's name, count and road unchanged. */
+   company — every door's name, count and road unchanged.
+   Build 2026.11.30.36 stands this block at the very top of
+   the home page, above everything else — the keeper's order;
+   the block itself, its doors and their order do not change. */
 function browseHubSection() {
   const live = liveVideos();
   const doors = [
@@ -1222,7 +1225,22 @@ function shelfTreeSection(m) {
 function homePage(req) {
   const m = member(req);
   const live = visibleLive(m);
-  let body = '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>' +
+  /* build 2026.11.30.36: the browse doors lead the home page —
+     the keeper's order, standing on the hub's six doors on his
+     phone: "Move the Browse doors to the top of the home page."
+     The doors block (the browse hub's own helper, its live
+     counts) stands at the very top, above everything else;
+     the Ember door stands directly under it, second now, its
+     card and copy untouched; the Rare Finds door directly
+     under Ember, keeping its build .28 place relative to it.
+     Then the intro and the house line, the search, and the
+     rest of the page exactly as build .34/.35 left it. The
+     doors block stands once — it no longer also stands
+     between the rails and the tree below. */
+  let body = browseHubSection();
+  body += EMBER_DOOR;
+  body += rareDoor();
+  body += '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>' +
     /* build 2026.11.30.34: the house line, under the intro */
     '<p class="lede" style="color:var(--brass2)">' + HOUSE_LINE + '</p>';
   const shelf = (title, vids, href, fav) => {
@@ -1232,23 +1250,26 @@ function homePage(req) {
   body += '<form class="searchbar searchhero" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>' +
     '<div class="chips"><span class="small">Popular:</span>' +
     [['Feet', 'feet'], ['MILF', 'milf'], ['Lisa Ann', 'lisa ann'], ['Danger', 'danger'], ['Massage', 'massage'], ['Lesbian', 'lesbian']].map(p => '<a class="btn small" href="/search?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>').join('') + '</div>';
-  body += EMBER_DOOR;
-  body += rareDoor();
-  /* build 2026.11.29.17: the browse hub stands under the Ember
+  /* build 2026.11.29.17: the browse hub stood under the Ember
      door — four doors, then the family tree (build .28: the
-     Rare Finds door stands between the Ember door and the hub,
-     and the hub carries five doors; build .33: six, with the
+     Rare Finds door stood between the Ember door and the hub,
+     and the hub carried five doors; build .33: six, with the
      Companies door). The tree replaces
      the old per-shelf film rails that scrolled the home page
      shelf after shelf; the rails that remain below are the
      house's living ones (new today, your favorites, new on the
      Reel), and every shelf is one tap away in the tree.
-     Build 2026.11.30.34 re-aims what stands between the doors
+     Build 2026.11.30.34 re-aimed what stood between the doors
      and the hub: the women lead the page — the models first,
      then her own rails (women with women, solo women, her
      pleasure, her feet, the gothic women), each rail the
      shelf's own films at their most watched. The hub and the
-     tree follow, then New Today and the series, as before. */
+     tree followed, then New Today and the series, as before.
+     Build 2026.11.30.36 moves the hub itself to the head of
+     the page (see the note at this function's head): what
+     stands here now is the models, her rails, then the tree
+     where the hub used to stand before it, then New Today
+     and the series, as before. */
   body += browseModelsSection(m);
   const byViews = arr => arr.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || a.title.localeCompare(b.title));
   const SQ34 = familySlugs('female-squirting');
@@ -1257,7 +1278,6 @@ function homePage(req) {
   body += shelf('Female Squirting', byViews(live.filter(v => v.types.some(t => SQ34.includes(t)))), '/type/female-squirting');
   body += shelf('Foot Fetish', byViews(live.filter(v => v.types.includes('foot-fetish'))), '/type/foot-fetish');
   body += shelf('Gothic & Vampire', byViews(live.filter(v => v.types.includes('gothic-vampire'))), '/type/gothic-vampire');
-  body += browseHubSection();
   body += shelfTreeSection(m);
   body += newTodayRail(m, live);
   body += browseSeriesSection();

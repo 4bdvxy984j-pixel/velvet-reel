@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.35', seed.BUILD === '2026.11.30.35');
+  t('profile8: build is 2026.11.30.36', seed.BUILD === '2026.11.30.36');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1862,9 +1862,9 @@ async function main() {
      entry in the browse hub, and the shelf's own row in the
      family tree — two taps from anywhere in the house. */
   r = await req(anon, 'GET', '/');
-  t('fix28: the home page carries the Rare Finds door directly under the Ember door — same prominence class, the Ember door undisplaced, the hub below both',
+  t('fix28: the home page carries the Rare Finds door directly under the Ember door — same prominence class, the Ember door undisplaced (amended at build .36: the browse doors now lead the home page, so the hub stands ABOVE both doors — what this pin keeps is Ember directly over Rare Finds, the hub no longer below them)',
     r.text.includes('class="card emberdoor"') && r.text.includes('class="card raredoor"') &&
-    r.text.indexOf('emberdoor') < r.text.indexOf('raredoor') && r.text.indexOf('raredoor') < r.text.indexOf('Browse the Reel') &&
+    r.text.indexOf('emberdoor') < r.text.indexOf('raredoor') && r.text.indexOf('Browse the Reel') < r.text.indexOf('class="card emberdoor"') &&
     r.text.includes('href="/type/rare-finds">Enter Rare Finds</a>') && r.text.includes('290 films whose own hunt records prove them rare'));
   t('fix28: the browse hub carries the Rare Finds door among its six (build .33 added the Companies door; build .34 has since re-aimed the hub women-first — Models and Collections lead, Rare Finds stands third; the fix34 block carries the order)',
     r.text.includes('<span class="dn">Rare Finds</span>') && r.text.includes('290 rare films, rarest first') &&
@@ -2348,24 +2348,25 @@ async function main() {
   r = await req(anon, 'GET', '/models');
   t('fix34: the models roster stands unmoved at 65 — the re-aim ordered lists, it did not touch the roster',
     r.text.includes('65 models stand in the house'));
-  t('fix34: the house line stands on the home page under the intro — the re-aim stated in the house\'s own voice',
+  t('fix34: the house line stands on the home page — the re-aim stated in the house\u2019s own voice (amended at build .36: the line still stands under the intro, but the intro itself now follows the doors trio the keeper moved to the page\u2019s head, so the line stands after the Rare Finds door)',
     home34.includes('This is a house built around women — her stars, her pleasure, her films lead every shelf.') &&
-    home34.indexOf('house built around women') < home34.indexOf('card emberdoor'));
+    home34.indexOf('card raredoor') < home34.indexOf('house built around women') && home34.indexOf('house built around women') < home34.indexOf('<h2>Browse by Model'));
   r = await req(anon, 'GET', '/contact');
   t('fix34: the house line stands on the contact page too — the one other surface that already carries the house\'s own copy',
     r.text.includes('This is a house built around women — her stars, her pleasure, her films lead every shelf.'));
-  t('fix34: the standing doors keep their exact places — Ember at the top, Rare Finds directly under it, both above the re-aimed page',
+  t('fix34: the standing doors keep their relative places — Ember directly over Rare Finds, both above the re-aimed page (amended at build .36: the browse doors block now stands above Ember — the keeper\u2019s new order; Ember is second on the page, Rare Finds third, neither card changed)',
     home34.indexOf('class="card emberdoor"') >= 0 &&
+    home34.indexOf('<h2>Browse the Reel</h2>') < home34.indexOf('class="card emberdoor"') &&
     home34.indexOf('class="card emberdoor"') < home34.indexOf('class="card raredoor"') &&
     home34.indexOf('class="card raredoor"') < home34.indexOf('<h2>Browse by Model'));
-  t('fix34: the women lead the home page — models, then her rails in their order (women with women, solo women, her pleasure, her feet, the gothic women), the hub and the tree after them',
+  t('fix34: the women lead the home page — models, then her rails in their order (women with women, solo women, her pleasure, her feet, the gothic women), the tree after them (amended at build .36: the hub no longer stands between the rails and the tree — it leads the page; the rails\u2019 own order and the tree after them are unchanged)',
     home34.indexOf('<h2>Browse by Model') < home34.indexOf('<h2>Women &amp; Women') &&
     home34.indexOf('<h2>Women &amp; Women') < home34.indexOf('<h2>Solo Women') &&
     home34.indexOf('<h2>Solo Women') < home34.indexOf('<h2>Female Squirting') &&
     home34.indexOf('<h2>Female Squirting') < home34.indexOf('<h2>Foot Fetish') &&
     home34.indexOf('<h2>Foot Fetish') < home34.indexOf('<h2>Gothic &amp; Vampire') &&
-    home34.indexOf('<h2>Gothic &amp; Vampire') < home34.indexOf('<h2>Browse the Reel</h2>') &&
-    home34.indexOf('<h2>Browse the Reel</h2>') < home34.indexOf('<h2 id="shelves">'));
+    home34.indexOf('<h2>Gothic &amp; Vampire') < home34.indexOf('<h2 id="shelves">') &&
+    (home34.match(/<h2>Browse the Reel<\/h2>/g) || []).length === 1);
   const seg34 = home34.slice(home34.indexOf('<h2>Browse by Model'), home34.indexOf('<h2>Women &amp; Women'));
   t('fix34: the home models section leads with the women — Cory Chase and Lisa Ann stand in it, and no male star\'s card stands among the twelve',
     seg34.includes('href="/model/cory-chase"') && seg34.includes('href="/model/lisa-ann"') &&
@@ -2408,7 +2409,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.11.30.35', seed.BUILD === '2026.11.30.35');
+  t('fix35: the build stamp is 2026.11.30.36 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.11.30.36');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2528,6 +2529,52 @@ async function main() {
     seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
     (seed.COMPANIES || []).length === 19);
+
+  /* fix36 (build 2026.11.30.36): THE BROWSE DOORS LEAD THE
+     HOME PAGE — Steven's order, standing on the hub's six
+     doors on his phone: "Move the Browse doors to the top of
+     the home page" (and, minutes later, "Keep ember too" —
+     the Ember door stays, full card and copy, directly under
+     the doors). Presentation only: the doors block — the
+     browse hub's own helper, its six doors with their live
+     counts — stands at the very top of the home page, above
+     everything else; the Ember door directly under it; the
+     Rare Finds ruby door directly under Ember; then the
+     intro and house line, the search, and the rest of the
+     page exactly as build .35 left it. The block stands once
+     on the page; the catalog never moves. */
+  t('fix36: the build stamp is 2026.11.30.36', seed.BUILD === '2026.11.30.36');
+  r = await req(anon, 'GET', '/');
+  const home36 = r.text;
+  const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
+  const emberAt36 = home36.indexOf('class="card emberdoor"');
+  const rareAt36 = home36.indexOf('class="card raredoor"');
+  t('fix36: the home page\u2019s first three sections stand in the keeper\u2019s new order — the browse doors at the very top, the Ember door directly under them, the Rare Finds door directly under Ember',
+    doorsAt36 >= 0 && emberAt36 > doorsAt36 && rareAt36 > emberAt36 &&
+    doorsAt36 < home36.indexOf('<h1>The shelves</h1>') &&
+    rareAt36 < home36.indexOf('house built around women'));
+  t('fix36: the doors block stands exactly once on the home page — moved, not duplicated (its old place between the rails and the tree is gone)',
+    (home36.match(/<h2>Browse the Reel<\/h2>/g) || []).length === 1 &&
+    (home36.match(/<div class="doors">/g) || []).length === 1 &&
+    home36.indexOf('<h2>Gothic &amp; Vampire') < home36.indexOf('<h2 id="shelves">'));
+  t('fix36: the doors at the top are the hub\u2019s own six, in their standing women-first order, each carrying its live count line in the hub\u2019s own words — the same block the hub has always rendered (the counts themselves are cross-checked against their pages in fix17; the suite\u2019s own fixtures move them, so this pin holds the block\u2019s shape and order)',
+    ['Models', 'Collections', 'Rare Finds', 'Companies', 'Series', 'Shelves'].every(d => home36.includes('<span class="dn">' + d + '</span>')) &&
+    /\d+ models, each with a profile/.test(home36) && /\d+ performer collections/.test(home36) &&
+    /\d+ rare films, rarest first/.test(home36) && /\d+ companies, by studio and brand/.test(home36) &&
+    /\d+ series, numbered and by name/.test(home36) && /\d+ shelves in the tree below/.test(home36) &&
+    ['Models', 'Collections', 'Rare Finds', 'Companies', 'Series', 'Shelves'].map(d => home36.indexOf('<span class="dn">' + d + '</span>')).every((v, i, a) => i === 0 || v > a[i - 1]));
+  t('fix36: the Ember door keeps its whole card under the doors — sister-house line, its copy, and its road to Ember\u2019s own door, unchanged ("Keep ember too")',
+    home36.includes('A SISTER HOUSE') && home36.includes('The candlelit dating house — where adults meet, from the same keeper.') &&
+    home36.includes('<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a>'));
+  t('fix36: the rest of the home page stands as build .35 left it — models first after the doors, her five rails in order, the tree, then the series rail (New Today rides between the tree and the series rail, as it did)',
+    home36.indexOf('<h2>Browse by Model') < home36.indexOf('<h2>Women &amp; Women') &&
+    home36.indexOf('<h2>Gothic &amp; Vampire') < home36.indexOf('<h2 id="shelves">') &&
+    home36.indexOf('<h2 id="shelves">') < home36.indexOf('<h2>Series'));
+  t('fix36: the catalog never moved — the pinned seed stands at 1,976 live / 0 deck, 40 series, 19 companies, 87 active shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
+    (seed.SERIES || []).length === 40 && (seed.COMPANIES || []).length === 19 &&
+    seed.ROSTER.filter(x => x.status === 'active').length === 87);
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
