@@ -544,7 +544,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:14:44.798Z"
+  "at": "2026-11-29T09:14:44.798Z",
+  "series": "my-family-pies",
+  "installment": 3,
+  "season": 5,
+  "episode": 3
  },
  {
   "id": "v209e75594d9fcd",
@@ -971,7 +975,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:14:44.798Z"
+  "at": "2026-11-29T09:14:44.798Z",
+  "series": "my-family-pies",
+  "installment": 4,
+  "season": 4,
+  "episode": 4
  },
  {
   "id": "va1d282852a8b64",

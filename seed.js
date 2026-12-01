@@ -384,7 +384,29 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.01.39';
+const BUILD = '2026.12.01.40';
+
+/* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
+   2026-12-01: "Aprove all videos in the reel and update it,"
+   his chosen method on being shown the scale — gate them
+   first, shelve the survivors — and his sizing: "Do a nice
+   run say 500"). The full 500-scan day was spent in the
+   standing queue order: hunt-33's completeness campaign
+   first (its Class A Season 1 prints judged at the Truth
+   gate — none vouched, none shelved on inference), then
+   hunt-31's feet lines, hunt-32's numbered-volume lines,
+   then hunt-34's growth lanes until the cap landed inside
+   its feet shelf lane. 375 films passed all six gates and
+   shelve here, and the twelve in-house-unfiled episodes
+   were filed to their places (one contested print re-filed
+   to the series its own marker names; one place had been
+   filled at the gate an hour earlier, so that print keeps
+   its standalone life). The house stands at 2,351 live /
+   0 deck and 51 series. POV and BLACKED candidates were
+   held out at the desk and at the gate under Steven's
+   standing laws, never shelved; what the cap did not reach
+   carries to Dec 2. The full run record stands in
+   gating-2026-12-01/ beside this house's design files. */
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
@@ -991,15 +1013,15 @@ const PERFORMER_HUNTS = [
    Dallas III and Brazzers House S1E1 were hunted and NOT found in
    verifiable form (evidence: hunt-12/hunt-12-provenance.json). */
 const SERIES = [
-  { slug: 'taboo', name: 'Taboo', kind: 'movies' },
+  { slug: 'taboo', name: 'Taboo', kind: 'movies', note: 'The classic line stands complete as the sources carry it — Volumes 1 through 5, the last two found by hunt-33 and passed through the house\u2019s gates on Dec 1 (build .40).' },
   { slug: 'aunt-peg', name: 'Aunt Peg', kind: 'movies' },
   { slug: 'devil-in-miss-jones', name: 'The Devil in Miss Jones', kind: 'movies' },
   { slug: 'debbie-does-dallas', name: 'Debbie Does Dallas', kind: 'movies' },
   { slug: 'behind-the-green-door', name: 'Behind the Green Door', kind: 'movies' },
   { slug: 'insatiable', name: 'Insatiable', kind: 'movies' },
-  { slug: 'deep-throat', name: 'Deep Throat', kind: 'movies' },
-  { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies' },
-  { slug: 'pirates', name: 'Pirates', kind: 'movies' },
+  { slug: 'deep-throat', name: 'Deep Throat', kind: 'movies', note: 'The second film\u2019s place stands open: the only print the sources surfaced for it (a ten-minute scene print trading on the name) passed the gates as a film on Dec 1 and shelves as a standalone — a marker alone does not make a scene print a feature installment, so it takes no place here.' },
+  { slug: 'emmanuelle', name: 'Emmanuelle', kind: 'movies', note: 'The second film\u2019s place stands open on the same footing as Deep Throat\u2019s: the print the sources surfaced under its name is a scene print, not the feature, and shelves as a standalone.' },
+  { slug: 'pirates', name: 'Pirates', kind: 'movies', note: 'Part 2 — the full feature, 138 minutes — was found by hunt-33 and passed the house\u2019s gates on Dec 1 (build .40); the run stands on Parts 1 and 2.' },
   { slug: 'barefoot-confidential', name: 'Barefoot Confidential', kind: 'movies', note: 'The run stands complete as the sources carry it: Parts 20, 40, 60, 68 and 79 are the only numbered installments of Barefoot Confidential on any of the house\u2019s sources — a dedicated hunt proved no other part was ever carried there, so nothing is missing that the record could fill.' },
   { slug: 'webcam-feet', name: 'Webcam Feet', kind: 'movies' },
   { slug: 'foot-fetish-fantasies', name: 'Foot Fetish Fantasies', kind: 'movies' },
@@ -1012,7 +1034,7 @@ const SERIES = [
   { slug: 'russian-feet', name: 'Russian Feet', kind: 'movies' },
   { slug: 'ballet-feet', name: 'Ballet Feet', kind: 'movies' },
   { slug: 'goddess-feet', name: 'Goddess Feet', kind: 'movies' },
-  { slug: 'chica-webcam', name: 'Chica Webcam', kind: 'movies' },
+  { slug: 'chica-webcam', name: 'Chica Webcam', kind: 'movies', note: 'Volume 1 was found by hunt-33 and passed the house\u2019s gates on Dec 1 (build .40) — the run stands complete at Volumes 1 and 2, as the sources carry it.' },
   { slug: 'ass-webcam', name: 'Ass Webcam', kind: 'movies' },
   { slug: 'saggy-tits-webcam-girl', name: 'Saggy Tits Webcam Girl', kind: 'movies' },
   { slug: 'imrealsugar-2026-06-06', name: 'Imrealsugar 2026 06 06', kind: 'movies' },
@@ -1036,8 +1058,8 @@ const SERIES = [
      Season 1s are four-pass not-founds and their pages say so.
      Step Siblings Caught stands on its one verified Season 1
      episode under the My Family Pies precedent. */
-  { slug: 'bratty-sis', name: 'Bratty Sis', kind: 'show', note: 'The Reel\u2019s run of Bratty Sis begins at Season 3. Seasons 1 and 2 do not exist on the house\u2019s sources in any form a record will vouch for — four hunts have looked, on all three sources — so the run starts where the verifiable record starts, and says so plainly.' },
-  { slug: 'moms-teach-sex', name: 'MomsTeachSex', kind: 'show', note: 'The Reel\u2019s run of MomsTeachSex begins at Season 9, the earliest season the house\u2019s sources carry in verifiable form. Season 1 was hunted the same way, more than once, and does not exist on them in a form a record will vouch for; no season before the ninth stands verified in the run, so the run starts where the record starts.' },
+  { slug: 'bratty-sis', name: 'Bratty Sis', kind: 'show', note: 'The Reel\u2019s run of Bratty Sis begins at Season 2 — a single Season 2 episode (E5) reached the Reel in verifiable form at the Dec 1 gating (build .40), and the run stands from Season 3 in force. Season 1 does not exist on the house\u2019s sources in any form a record will vouch for: the eight Season 1 prints hunt-33 staged were judged at the Truth gate on Dec 1 and every one failed it — the brand unvouched on the record\u2019s own tags, or the print a POV repost under Steven\u2019s standing exclusion — so no Season 1 place is filled, and none is renumbered over.' },
+  { slug: 'moms-teach-sex', name: 'MomsTeachSex', kind: 'show', note: 'The Reel\u2019s run of MomsTeachSex begins at Season 7 — three episodes of Seasons 7 and 8 reached the Reel in verifiable form at the Dec 1 gating (build .40), with four more episodes filed from prints the house already held. Season 1 was hunted the same way, more than once, and does not exist on the house\u2019s sources in a form a record will vouch for: its three staged prints were judged at the Dec 1 Truth gate and failed it the same way Bratty Sis\u2019s did, so the run starts where the verifiable record starts, and says so plainly.' },
   { slug: 'step-siblings-caught', name: 'Step Siblings Caught', kind: 'show', note: 'The run stands on Season 1, Episode 9 — the one episode the sources carry with its place on its own record, verified through the Pornhub fallback. The eight places before it stand marked as gaps, the way My Family Pies stands: a season stands on the episodes that verify.' },
   /* build 2026.11.30.32 (hunt 32): the numbered-volume lines the
      audit found standing in the house's own records — each line's
@@ -1052,16 +1074,31 @@ const SERIES = [
   { slug: 'cream-queens', name: 'Cream Queens', kind: 'movies', gaps: [], note: 'The run stands complete as the sources carry it: Parts 1 and 2 are the whole run the sources hold — a hunt for a third part found nothing, so nothing is missing that the record could fill.' },
   { slug: 'demon-in-pants', name: 'Demon In Pants', kind: 'movies', gaps: [], note: 'The run stands complete as the sources carry it: Volumes 1 and 2 are the whole run the sources hold — a hunt for a third volume found nothing, so nothing is missing that the record could fill.' },
   { slug: 'house-of-ass', name: 'House Of Ass', kind: 'movies', gaps: [2], note: 'Volume 2 was hunted on all three of the house\u2019s sources and not found on any of them; its place stands as a gap, honestly marked, until a print surfaces.' },
-  { slug: 'black-cherry-co-eds', name: 'Black Cherry Co Eds', kind: 'movies', gaps: [1, 2, 4], note: 'Parts 1, 2 and 4 were hunted on all three of the house\u2019s sources and not found on any of them; their places stand as gaps, honestly marked. The run stands on the parts the record vouches for: 3 and 5.' },
-  { slug: 'mmtn-megane-succubus-and-lotion', name: 'MMTN Megane Succubus And Lotion', kind: 'movies', gaps: [1], note: 'Volume 1 was found at the sources and stands in the Dec 1 gating queue; until it passes the house\u2019s gates, its place stands as a gap.' },
-  { slug: 'american-ass', name: 'American Ass', kind: 'movies', gaps: [], note: 'A second volume was found at the sources and stands in the Dec 1 gating queue; the run stands on its beginning until that print passes the house\u2019s gates.' },
-  { slug: 'cunt-gushers', name: 'Cunt Gushers', kind: 'movies', gaps: [], note: 'Volume 1 stands here as two scene records from the disc — both carry the volume\u2019s own marker in their titles, so they share the one place. A second volume was found at the sources and stands in the Dec 1 gating queue.' },
-  { slug: 'kurea-hasumi-lesbian-uncensored', name: 'Kurea Hasumi Lesbian Uncensored', kind: 'movies', gaps: [], note: 'A second volume was found at the sources and stands in the Dec 1 gating queue; the run stands on its beginning until that print passes the house\u2019s gates.' },
+  { slug: 'black-cherry-co-eds', name: 'Black Cherry Co Eds', kind: 'movies', gaps: [1], note: 'Parts 2 and 4 were found at the sources and passed the house\u2019s gates on Dec 1 (build .40), so the run now stands on Parts 2, 3, 4 and 5. Part 1 was hunted on all three sources and not found on any of them; its place stands as a gap, honestly marked.' },
+  { slug: 'mmtn-megane-succubus-and-lotion', name: 'MMTN Megane Succubus And Lotion', kind: 'movies', gaps: [], note: 'Volume 1 was found at the sources and passed the house\u2019s gates on Dec 1 (build .40) — the run stands complete at #1, #2 and #3, as the sources carry it.' },
+  { slug: 'american-ass', name: 'American Ass', kind: 'movies', gaps: [], note: 'The second volume found at the sources passed the house\u2019s gates on Dec 1 (build .40); the run stands on Volumes 1 and 2.' },
+  { slug: 'cunt-gushers', name: 'Cunt Gushers', kind: 'movies', gaps: [], note: 'Volume 1 stands here as two scene records from the disc — both carry the volume\u2019s own marker in their titles, so they share the one place. The second volume passed the house\u2019s gates on Dec 1 (build .40), so the run stands on Volumes 1 and 2.' },
+  { slug: 'kurea-hasumi-lesbian-uncensored', name: 'Kurea Hasumi Lesbian Uncensored', kind: 'movies', gaps: [], note: 'The second volume found at the sources passed the house\u2019s gates on Dec 1 (build .40); the run stands on Volumes 1 and 2.' },
   { slug: 'classic-retro-orgy-best-of', name: 'Classic Retro Orgy Best Of', kind: 'movies', gaps: [] },
   { slug: 'cum-catchers', name: 'Cum Catchers', kind: 'movies', gaps: [] },
   { slug: 'girlfriend-auditions', name: 'Girlfriend Auditions', kind: 'movies', gaps: [] },
   { slug: 'kamikaze-anal-cum-lovers', name: 'Kamikaze Anal Cum Lovers', kind: 'movies', gaps: [] },
-  { slug: 'trailer-park-taboo', name: 'Trailer Park Taboo', kind: 'movies', gaps: [] }
+  { slug: 'trailer-park-taboo', name: 'Trailer Park Taboo', kind: 'movies', gaps: [] },
+  /* Build .40 (the Dec 1 gating): hunt-31's three unnumbered feet lines
+     stood on the records the sources vouch for, and hunt-32's eight
+     beginnings-found volume lines stood on their first volumes. An
+     unnumbered line's films carry no places, so they claim none. */
+  { slug: 'foot-fetish-daily', name: 'Foot Fetish Daily', kind: 'movies', note: 'An unnumbered line — its films carry no volume numbers on their own records, so they stand as members of the line in the order they landed, claiming no places. The line stood at the Dec 1 gating (build .40) on 52 records the sources vouch for.' },
+  { slug: 'love-her-feet', name: 'Love Her Feet', kind: 'movies', note: 'An unnumbered line, on the same footing as Foot Fetish Daily: its films carry no volume numbers on their own records and claim no places. The line stood at the Dec 1 gating (build .40) on 24 records the sources vouch for.' },
+  { slug: 'bratty-foot-girls', name: 'Bratty Foot Girls', kind: 'movies', note: 'An unnumbered line, on the same footing as Foot Fetish Daily: its films carry no volume numbers on their own records and claim no places. The line stood at the Dec 1 gating (build .40) on the two records the sources vouch for.' },
+  { slug: 'abrindo-a-porteira', name: 'Abrindo a Porteira', kind: 'movies', gaps: [3, 4, 8, 12, 14, 16], note: 'A Brazilian numbered line that stood at the Dec 1 gating (build .40) on its first volume, the way every run in this house stands: only where the verifiable record starts. The run stands on the volumes the record vouches for; the missing numbers stand as gaps, honestly marked.' },
+  { slug: 'ass-brand-new', name: 'Ass Brand New', kind: 'movies', gaps: [], note: 'The line stood at the Dec 1 gating (build .40) on its first volume — the only volume the sources surfaced in verifiable form.' },
+  { slug: 'ass-cream-pies', name: 'Ass Cream Pies', kind: 'movies', gaps: [7, 10], note: 'The line stood at the Dec 1 gating (build .40) on its first volume, and the run stands on the volumes the record vouches for; Volumes 7 and 10 stand as gaps, honestly marked.' },
+  { slug: 'internal-cumbustion', name: 'Internal Cumbustion', kind: 'movies', gaps: [6, 11, 12, 14, 16, 17, 18], note: 'The line stood at the Dec 1 gating (build .40) on its first volume, and the run stands on the volumes the record vouches for; the missing numbers stand as gaps, honestly marked.' },
+  { slug: 'lewd-conduct', name: 'Lewd Conduct', kind: 'movies', gaps: [], note: 'The line stood at the Dec 1 gating (build .40) on its first volume — the only volume the sources surfaced in verifiable form.' },
+  { slug: 'lots-of-loads-cumshot-compilation', name: 'Lots of Loads Cumshot Compilation', kind: 'movies', gaps: [], note: 'The line stood at the Dec 1 gating (build .40) on its first volume — the only volume the sources surfaced in verifiable form.' },
+  { slug: 'ex-girlfriends-in-happier-times', name: 'Ex-girlfriends in Happier Times', kind: 'movies', gaps: [], note: 'The line stood at the Dec 1 gating (build .40) on its first volume — the only volume the sources surfaced in verifiable form.' },
+  { slug: 'planet-of-the-gapes', name: 'Planet of the Gapes', kind: 'movies', gaps: [], note: 'The line stood at the Dec 1 gating (build .40) on its first volume — the only volume the sources surfaced in verifiable form.' }
 ];
 
 
@@ -1145,7 +1182,7 @@ const COMPANIES = [
     'v4ebce9ee51914d'
   ] },
   { slug: 'adult-time', name: 'Adult Time', films: [
-    'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6'
+    'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6', 'v37be63c95e8e3d', 'vc15ae5a42b669c', 'vfa4a2d386957d5'
   ] },
   { slug: 'girlsway', name: 'Girlsway', films: [
     'v089a89d1bad663', 'v12621b0e6dfaf7', 'v9aa1403b6fa624', 'v42948bd32ed478', 'vb9500347e49355', 'v78ec1116de3636'

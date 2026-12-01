@@ -1070,7 +1070,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:17:32.870Z"
+  "at": "2026-11-29T09:17:32.870Z",
+  "series": "bratty-sis",
+  "installment": 2,
+  "season": 4,
+  "episode": 2
  },
  {
   "id": "v116bcbd52405e4",
@@ -1232,7 +1236,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:17:32.870Z"
+  "at": "2026-11-29T09:17:32.870Z",
+  "series": "moms-teach-sex",
+  "installment": 4,
+  "season": 9,
+  "episode": 4
  },
  {
   "id": "vfd08e25073ca92",

@@ -546,7 +546,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:22:17.032Z"
+  "at": "2026-11-29T09:22:17.032Z",
+  "series": "my-family-pies",
+  "installment": 4,
+  "season": 5,
+  "episode": 4
  },
  {
   "id": "v206d75eb1916cc",

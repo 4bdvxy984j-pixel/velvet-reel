@@ -1318,7 +1318,11 @@
   ],
   "collection": null,
   "status": "live",
-  "at": "2026-11-29T09:22:17.034Z"
+  "at": "2026-11-29T09:22:17.034Z",
+  "series": "moms-teach-sex",
+  "installment": 6,
+  "season": 9,
+  "episode": 6
  },
  {
   "id": "vfcc4ea09b0b158",
