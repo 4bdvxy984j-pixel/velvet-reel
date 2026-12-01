@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.34', seed.BUILD === '2026.11.30.34');
+  t('profile8: build is 2026.11.30.35', seed.BUILD === '2026.11.30.35');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2396,6 +2396,138 @@ async function main() {
   r = await req(tG, 'GET', '/');
   const wwSegG2 = r.text.slice(r.text.indexOf('<h2>Women &amp; Women'), r.text.indexOf('<h2>Solo Women'));
   t('fix34: un-hide restores the film to the rail', f34Unhidden && wwSegG2.includes('href="/watch/veda097139fda94"'));
+
+  /* fix35 (build 2026.11.30.35): FAVORITE COMPANIES — Steven's
+     order: "Make a way to add the company to your favorite list
+     also." The companies of build .33 join the favorite families
+     as the fourth: the member record carries favCompanies, the
+     /favcompany toggle + bulk routes mirror /favcol exactly,
+     the company page and the /companies index show the state,
+     the profile gains the Companies picker with its chips and
+     remove rows, the drawer lists them, and New in Your
+     Favorites reads them the way it reads favCollections. The
+     catalog does not move: this block adds no film and changes
+     no total. */
+  t('fix35: the build stamp is 2026.11.30.35', seed.BUILD === '2026.11.30.35');
+  t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
+    (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
+      const nm = store.normMember(raw);
+      return Array.isArray(nm.favCompanies) && nm.favCompanies.length === 0 && nm.favorites.includes('vkeep') && nm.follows.includes('milf'); })());
+  t('fix35: the standing member record carries favCompanies as an array', Array.isArray(memberRec.favCompanies));
+
+  const g35 = jar(); await req(g35, 'POST', '/age/enter');
+  r = await req(g35, 'POST', '/favcompany/twistys', null, { Accept: 'application/json' });
+  t('fix35: a guest is refused the company toggle (401 to JSON callers)', r.status === 401);
+  r = await req(g35, 'POST', '/favcompany/twistys');
+  t('fix35: a guest plain form is sent to the sign-in door', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
+  r = await req(g35, 'GET', '/company/twistys');
+  t('fix35: the guest company page offers the standing join line, not a toggle',
+    r.text.includes('Join free') && r.text.includes('to favorite this company') && !r.text.includes('action="/favcompany/'));
+  r = await req(g35, 'GET', '/companies');
+  t('fix35: the guest companies index wears no favorite pill', !r.text.includes('pill favstar'));
+
+  const c35 = jar(); await req(c35, 'POST', '/age/enter');
+  await req(c35, 'POST', '/join', { name: 'Company Fan', email: 'cofan35@example.com', password: 'cofanpass35' });
+  const coRec = Object.values(store.state.members).find(x => x.email === 'cofan35@example.com');
+  t('fix35: a member who joins now is born carrying favCompanies', !!coRec && Array.isArray(coRec.favCompanies) && coRec.favCompanies.length === 0);
+  r = await req(c35, 'POST', '/favcompany/no-such-company', null, { Accept: 'application/json' });
+  t('fix35: an unknown company is refused', r.status === 404 && coRec.favCompanies.length === 0);
+  r = await req(c35, 'POST', '/favcompany/twistys', null, { Accept: 'application/json' });
+  t('fix35: favorite a company toggles on', JSON.parse(r.text).favorite === true && coRec.favCompanies.includes('twistys'));
+  r = await req(c35, 'GET', '/company/twistys');
+  t('fix35: the company page shows the favorited state — gold pill and the remove toggle',
+    r.text.includes('pill favstar') && r.text.includes('Favorited — tap to remove') && r.text.includes('data-pick="/favcompany/twistys"'));
+  r = await req(c35, 'GET', '/companies');
+  t('fix35: the companies index shows the favorited state in gold', r.text.includes('pill favstar') && r.text.includes('★ Your favorite'));
+  r = await req(c35, 'GET', '/profile');
+  t('fix35: the profile renders the Companies picker — its heading, both bulk controls, and a picker button for every standing company',
+    r.text.includes('<h3>Companies</h3>') && r.text.includes('data-bulk="companies"') &&
+    r.text.includes('data-bulk-url="/favcompany-all"') && r.text.includes('data-bulk-url="/favcompany-none"') &&
+    seed.COMPANIES.every(c => r.text.includes('data-pick="/favcompany/' + c.slug + '"')));
+  t('fix35: the profile taste chips and remove rows carry the favorite company',
+    r.text.includes('<a class="chip" href="/company/twistys">★ Twistys</a>') && r.text.includes('action="/favcompany/twistys"') && r.text.includes('Twistys — Company'));
+  r = await req(c35, 'GET', '/');
+  t('fix35: the My Reel drawer lists the favorite company among the member\u2019s favorite things',
+    r.text.includes('<a class="chip" href="/company/twistys">★ Twistys</a>'));
+
+  /* New in Your Favorites through the company door: a fixture
+     filed under Twistys for this block only (its id rides the
+     company's own film list in this process, and comes back off
+     it before the block ends) lands today, and the rail must
+     carry it for the company fan and no one else. */
+  const twEntry = seed.COMPANIES.find(c => c.slug === 'twistys');
+  const vCo35 = fixtureVideo({ status: 'live', title: 'Company Rail Fixture', types: ['solo'], landedDate: todayK, views: 999999999 });
+  store.state.videos[vCo35.id] = vCo35; store.state.videoOrder.push(vCo35.id); twEntry.films.push(vCo35.id); store.saveNow();
+  r = await req(c35, 'GET', '/');
+  const railAt35 = r.text.indexOf('New in your favorites');
+  const railSeg35 = railAt35 >= 0 ? r.text.slice(railAt35, r.text.indexOf('<h2', railAt35 + 10)) : '';
+  t('fix35: a film filed under a favorite company surfaces in New in Your Favorites', railSeg35.includes('Company Rail Fixture'));
+  const recAt35 = r.text.indexOf('Recommended for you');
+  const recSeg35 = recAt35 >= 0 ? r.text.slice(recAt35, r.text.indexOf('<h2', recAt35 + 10)) : '';
+  t('fix35: the drawer recommendations pick the favorite company\u2019s film up', recSeg35.includes('Company Rail Fixture'));
+  r = await req(g35, 'GET', '/');
+  t('fix35: a guest\u2019s home carries no favorites rail at all', !r.text.includes('New in your favorites'));
+  twEntry.films = twEntry.films.filter(id => id !== vCo35.id);
+  delete store.state.videos[vCo35.id]; store.state.videoOrder = store.state.videoOrder.filter(id => id !== vCo35.id); store.saveNow();
+
+  r = await req(c35, 'POST', '/favcompany/twistys', null, { Accept: 'application/json' });
+  t('fix35: toggling the company back off persists', JSON.parse(r.text).favorite === false && !coRec.favCompanies.includes('twistys'));
+  r = await req(c35, 'POST', '/favcompany-all', null, { Accept: 'application/json' });
+  const all35 = JSON.parse(r.text);
+  t('fix35: Select all sets exactly the house\u2019s own company roster — all 19, no more, no fewer',
+    all35.favorite === true && all35.count === 19 && coRec.favCompanies.length === 19 &&
+    seed.COMPANIES.every(c => coRec.favCompanies.includes(c.slug)));
+  r = await req(c35, 'GET', '/profile');
+  t('fix35: after Select all the profile picker shows the whole roster wearing gold',
+    seed.COMPANIES.every(c => r.text.includes('data-pick="/favcompany/' + c.slug + '"')) &&
+    r.text.includes('<a class="chip" href="/company/blacked">★ BLACKED</a>'));
+  r = await req(c35, 'POST', '/favcompany-none', null, { Accept: 'application/json' });
+  t('fix35: Clear all empties the company list and nothing else on the record',
+    JSON.parse(r.text).favorite === false && coRec.favCompanies.length === 0 && coRec.name === 'Company Fan');
+  r = await req(c35, 'POST', '/favcompany/girlsway', null, { Accept: 'application/json' });
+  const favGirl35 = JSON.parse(r.text).favorite === true;
+  r = await req(c35, 'GET', '/profile');
+  t('fix35: a company favorite survives a fresh page load — the round-trip is saved, not staged',
+    favGirl35 && coRec.favCompanies.includes('girlsway') &&
+    r.text.includes('<a class="chip" href="/company/girlsway">★ Girlsway</a>'));
+
+  /* the vault round-trip: a record carrying favCompanies is
+     backed up whole and restored whole, and a legacy record
+     with no such field is restored gaining it empty. */
+  const savedMembers35 = store.state.members, savedByEmail35 = store.state.memberByEmail;
+  const vaultPuts35 = [];
+  process.env.REEL_STATE_REPO = '4bdvxy984j-pixel/velvet-reel-state';
+  process.env.REEL_STATE_TOKEN = 'proof-token';
+  process.env.REEL_STATE_DEBOUNCE_MS = '0';
+  vault._reset();
+  vault.setFetcher(async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    if (method === 'PUT') {
+      vaultPuts35.push(JSON.parse(Buffer.from(JSON.parse(opts.body).content, 'base64').toString('utf8')));
+      return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha-35' } }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ sha: 'sha-35', content: Buffer.from(JSON.stringify([
+      { id: 'mv35a', name: 'Vault Co', email: 'vaultco35@example.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_35a', createdAt: '2026-11-29T00:00:00.000Z', favorites: [], later: [], follows: [], favCollections: [], favModels: [], favCompanies: ['twistys', 'girlsway'], continueWatching: [] },
+      { id: 'mv35b', name: 'Vault Legacy', email: 'vaultlegacy35@example.com', pass: { salt: 's', hash: 'h' }, memberKey: 'vrk_35b', createdAt: '2026-11-29T00:00:00.000Z', favorites: [], later: [], follows: [], favCollections: [], continueWatching: [] }
+    ]), 'utf8').toString('base64') }) };
+  });
+  store.state.members = {}; store.state.memberByEmail = {};
+  const vr35 = await vault.restore();
+  t('fix35: the vault restores favCompanies whole — and a legacy record gains the field empty',
+    vr35.state === 'restored' &&
+    JSON.stringify((store.state.members.mv35a || {}).favCompanies) === JSON.stringify(['twistys', 'girlsway']) &&
+    Array.isArray((store.state.members.mv35b || {}).favCompanies) && store.state.members.mv35b.favCompanies.length === 0);
+  store.state.members.mv35a.favCompanies.push('blacked');
+  await vault.pollOnce(Date.now());
+  const vp35 = await vault.pollOnce(Date.now() + 1000);
+  t('fix35: a favCompanies change is backed up to the private vault with the rest of the record',
+    vp35.state === 'backed-up' && vaultPuts35.some(roll => roll.some(x => x.id === 'mv35a' && Array.isArray(x.favCompanies) && x.favCompanies.includes('blacked'))));
+  store.state.members = savedMembers35; store.state.memberByEmail = savedByEmail35; store.saveNow();
+
+  t('fix35: the catalog never moved — the pinned seed stands at 1,976 live / 0 deck, 19 companies standing',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
+    (seed.COMPANIES || []).length === 19);
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

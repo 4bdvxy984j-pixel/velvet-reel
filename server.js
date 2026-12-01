@@ -161,16 +161,22 @@ function familySlugs(slug) {
 /* ---------- favorite types + recommendations (build 2026.11.29.5) ----------
    A member's favorite TYPES are their followed shelves/sub-shelves
    (m.follows) plus their favorite performer collections
-   (m.favCollections). Everything below derives from the house's own
+   (m.favCollections). Build 2026.11.30.35 adds the fourth family —
+   favorite COMPANIES (m.favCompanies, seed.COMPANIES slugs) —
+   riding the same derivations: New in Your Favorites, the
+   recommendations score, kept-always, the drawer and profile
+   chips. Everything below derives from the house's own
    records — the member's lists and their Continue Watching shelf —
    never from anywhere else. */
 function favTypeSlugs(m) { return m ? (m.follows || []) : []; }
 function favCollectionSlugs(m) { return m ? (m.favCollections || []) : []; }
 function favModelSlugs(m) { return m ? (m.favModels || []) : []; }
+function favCompanySlugs(m) { return m ? (m.favCompanies || []) : []; }
 function isFavType(m, slug) { return !!m && favTypeSlugs(m).includes(slug); }
 function isFavCollection(m, collection) { return !!m && !!collection && favCollectionSlugs(m).includes(collection); }
 function isFavModel(m, slug) { return !!m && !!slug && favModelSlugs(m).includes(slug); }
-function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0 || favModelSlugs(m).length > 0); }
+function isFavCompany(m, slug) { return !!m && !!slug && favCompanySlugs(m).includes(slug); }
+function hasFavoriteTypes(m) { return !!m && (favTypeSlugs(m).length > 0 || favCollectionSlugs(m).length > 0 || favModelSlugs(m).length > 0 || favCompanySlugs(m).length > 0); }
 function huntOf(collection) { return (S().performerHunts || []).find(h => h.collection === collection) || null; }
 const FAV_PILL = '<span class="pill favstar">★ Your favorite</span>';
 /* A star credit resolves to the model's canonical slug: her/his
@@ -185,7 +191,8 @@ function modelSlugForStar(name) {
 function filmInFavorites(m, v) {
   return v.types.some(t => isFavType(m, t)) || isFavCollection(m, v.collection) ||
     (v.collection && isFavModel(m, v.collection)) ||
-    (v.stars || []).some(s => isFavModel(m, modelSlugForStar(s)));
+    (v.stars || []).some(s => isFavModel(m, modelSlugForStar(s))) ||
+    companiesOf(v).some(c => isFavCompany(m, c.slug));
 }
 /* ---------- classic models (build 2026.11.29.7) ----------
    Steven's order: "get the old taboo movies and organized by model
@@ -379,7 +386,8 @@ function recommendationsFor(m, live, capN) {
   const favTypes = new Set(favTypeSlugs(m));
   const favCols = new Set(favCollectionSlugs(m));
   const favModels = new Set(favModelSlugs(m));
-  if (!favTypes.size && !favCols.size && !favModels.size && !watched.size && !hearted.size) return [];
+  const favCompanies = new Set(favCompanySlugs(m));
+  if (!favTypes.size && !favCols.size && !favModels.size && !favCompanies.size && !watched.size && !hearted.size) return [];
   const kinTypes = new Set();
   for (const slug of favTypes) {
     const r = S().roster.find(x => x.slug === slug);
@@ -401,6 +409,7 @@ function recommendationsFor(m, live, capN) {
     let s = 0;
     if (v.collection && favCols.has(v.collection)) s += 4;
     else if (v.collection && sigCols.has(v.collection)) s += 3;
+    if (companiesOf(v).some(c => favCompanies.has(c.slug))) s += 4;
     if (v.collection && favModels.has(v.collection)) s += 4;
     if ((v.stars || []).some(n => favModels.has(modelSlugForStar(n)))) s += 4;
     else if ((v.stars || []).some(n => sigModels.has(slugify(n)))) s += 3;
@@ -484,6 +493,7 @@ function keptByMember(m, v) {
     (m.continueWatching || []).some(c => c.id === v.id) ||
     (v.types || []).some(t => (m.follows || []).includes(t)) ||
     (!!v.collection && (m.favCollections || []).includes(v.collection)) ||
+    companiesOf(v).some(c => (m.favCompanies || []).includes(c.slug)) ||
     (!!v.collection && (m.favModels || []).includes(v.collection)) ||
     (v.stars || []).some(s => (m.favModels || []).includes(modelSlugForStar(s)));
 }
@@ -639,6 +649,7 @@ function memberSidebar(req, m) {
       favTypeSlugs(m).map(slug => '<a class="chip" href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
+      favCompanySlugs(m).map(slug => { const c = companyDef(slug); return c ? '<a class="chip" href="/company/' + slug + '">★ ' + esc(c.name) + '</a>' : ''; }).join('') +
       '</div>';
   } else {
     inner += sbEmpty('No favorite types yet — <a href="/profile">pick them on your profile</a>.');
@@ -1021,7 +1032,7 @@ const PICK_JS = '<script>' +
   'var tx=x.textContent;x.textContent=on?(tx.indexOf("★")===0?tx:"★ "+tx):tx.replace(/^★ /,"");});' +
   'if(!on){var rb=document.querySelector("[data-pick=\\""+url+"\\"][data-pick-remove]");' +
   'if(rb){var row=rb.closest("div.row");if(row)row.remove();}' +
-  'var seg=url.split("/");var href=(seg[1]==="follow"?"/type/":seg[1]==="favcol"?"/collection/":"/model/")+seg[2];' +
+  'var seg=url.split("/");var href=(seg[1]==="follow"?"/type/":seg[1]==="favcol"?"/collection/":seg[1]==="favcompany"?"/company/":"/model/")+seg[2];' +
   'var chip=document.querySelector(".tastechips a[href=\\""+href+"\\"]");if(chip)chip.remove();}' +
   '}).catch(function(){delete b.dataset.busy;});});' +
   '</script>';
@@ -1045,8 +1056,8 @@ const PICK_JS = '<script>' +
 const BULK_JS = '<script>' +
   'document.addEventListener("click",function(e){var b=e.target.closest("[data-bulk]");if(!b)return;e.preventDefault();' +
   'if(b.dataset.busy)return;b.dataset.busy="1";var url=b.dataset.bulkUrl;' +
-  'var pre={shelves:"/follow/",collections:"/favcol/",models:"/favmodel/"}[b.dataset.bulk];' +
-  'var hre={shelves:"/type/",collections:"/collection/",models:"/model/"}[b.dataset.bulk];' +
+  'var pre={shelves:"/follow/",collections:"/favcol/",models:"/favmodel/",companies:"/favcompany/"}[b.dataset.bulk];' +
+  'var hre={shelves:"/type/",collections:"/collection/",models:"/model/",companies:"/company/"}[b.dataset.bulk];' +
   'fetch(url,{method:"POST",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(j=>{' +
   'delete b.dataset.busy;if(!j||typeof j.favorite!=="boolean"||!pre)return;var on=j.favorite;' +
   'document.querySelectorAll("[data-pick]").forEach(function(x){var u=x.getAttribute("data-pick");' +
@@ -1466,11 +1477,12 @@ function companiesPage(req) {
   let body = '<h1>Companies</h1>' +
     '<p class="lede">The studios and brands behind the films. A film stands in a company\u2019s collection only where its own record carries the company\u2019s name \u2014 at the head of its title, or as its closing credit \u2014 never on a guess, and every film keeps its shelves, its series and its performer collection besides.</p>' +
     '<p class="lede">' + list.length + ' companies stand in the house.</p>';
-  body += '<div class="grid">' + list.map(c =>
-    '<div class="tile"><a href="/company/' + c.slug + '"><img src="' + esc(c.films[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
+  body += '<div class="grid">' + list.map(c => {
+    const fav = isFavCompany(m, c.slug);
+    return '<div class="tile"><a href="/company/' + c.slug + '"><img src="' + esc(c.films[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
     '<a class="t" href="/company/' + c.slug + '">' + esc(c.name) + '</a>' +
-    '<div class="meta"><span>' + c.films.length + ' film' + (c.films.length === 1 ? '' : 's') + '</span></div></div></div>'
-  ).join('') + '</div>';
+    '<div class="meta"><span>' + c.films.length + ' film' + (c.films.length === 1 ? '' : 's') + '</span>' + (fav ? FAV_PILL : '') + '</div></div></div>';
+  }).join('') + '</div>';
   return layout(req, 'Companies', body + MEMBER_JS);
 }
 
@@ -1482,15 +1494,25 @@ function companyPage(req, slug) {
   if (!c) return null;
   const m = member(req);
   const vids = visibleLive(m).filter(v => (c.films || []).includes(v.id));
-  let body = '<h1>' + esc(c.name) + '</h1>' +
+  const coFav = isFavCompany(m, slug);
+  let body = '<h1>' + esc(c.name) + (coFav ? ' ' + FAV_PILL : '') + '</h1>' +
     '<p class="lede">' + vids.length + ' approved film' + (vids.length === 1 ? '' : 's') + ' from ' + esc(c.name) + ' in this collection.</p>' +
-    '<p class="small">Every film here carries the ' + esc(c.name) + ' name on its own record \u2014 the brand at the head of its title, or as its closing credit, exactly as its source filed it. Each film keeps its shelves, its series and its performer collection too; this is one more way through the house, not a move. Every film was found by the Scout, deep-scanned through six gates, and approved by the keeper.</p>';
+    '<p class="small">Every film here carries the ' + esc(c.name) + ' name on its own record \u2014 the brand at the head of its title, or as its closing credit, exactly as its source filed it. Each film keeps its shelves, its series and its performer collection too; this is one more way through the house, not a move. Every film was found by the Scout, deep-scanned through six gates, and approved by the keeper.</p>' +
+    /* favorite companies (build 2026.11.30.35): the company
+       joins the favorite families — the collection page's own
+       button, saving in place through the .13 pick round-trip
+       (PICK_JS rides this page for it), the plain form POST
+       standing as the no-JS fallback. Guests get the standing
+       join line, same as the collections. */
+    (m ? '<form class="inline" method="POST" action="/favcompany/' + slug + '"><button class="btn small' + (coFav ? ' faved' : ' brass') + '" type="submit" data-pick="/favcompany/' + slug + '">' + (coFav ? '★ Favorited — tap to remove' : '★ Favorite this company') + '</button></form>' +
+      (coFav ? '<p class="small">One of your favorite companies: its new arrivals surface in your favorites rail.</p>' : '<p class="small">Favorite a company and its new arrivals surface in your favorites rail on your home page.</p>')
+      : '<p class="small"><a href="/join">Join free</a> to favorite this company — its new arrivals will surface in your favorites rail.</p>');
   if (!vids.length) {
     body += '<div class="card">Nothing from this company is showing for you right now.</div>';
   } else {
     body += '<div class="grid" style="margin-top:18px">' + vids.map(v => tile(v, m)).join('') + '</div>';
   }
-  return layout(req, c.name + ' \u2014 Company Collection', body + MEMBER_JS);
+  return layout(req, c.name + ' \u2014 Company Collection', body + MEMBER_JS + PICK_JS);
 }
 
 function watchPage(req, id) {
@@ -1531,7 +1553,7 @@ function watchPage(req, id) {
     (v.collection && huntOf(v.collection) ? '<a class="btn small' + (isFavCollection(m, v.collection) ? ' faved' : '') + '" href="/collection/' + v.collection + '">' + (isFavCollection(m, v.collection) ? '★ ' : '') + 'The ' + esc(huntOf(v.collection).label) + ' Collection</a>' : '') +
     '</div>' +
     (v.series && seriesDef(v.series) ? '<div class="row" style="margin-top:10px"><span class="small">Series:</span><a class="btn small" href="/series/' + v.series + '">' + (typeof v.installment === 'number' ? placeText(v, seriesDef(v.series)) + ' of ' : '') + esc(seriesDef(v.series).name) + '</a></div>' : '') +
-    (companiesOf(v).length ? '<div class="row" style="margin-top:10px"><span class="small">Company:</span>' + companiesOf(v).map(c => '<a class="btn small" href="/company/' + c.slug + '">' + esc(c.name) + '</a>').join('') + '</div>' : '') +
+    (companiesOf(v).length ? '<div class="row" style="margin-top:10px"><span class="small">Company:</span>' + companiesOf(v).map(c => '<a class="btn small' + (isFavCompany(m, c.slug) ? ' faved' : '') + '" href="/company/' + c.slug + '">' + (isFavCompany(m, c.slug) ? '★ ' : '') + esc(c.name) + '</a>').join('') + '</div>' : '') +
     ((v.stars || []).length ? '<div class="row" style="margin-top:10px"><span class="small">Starring:</span>' + v.stars.map(s => { const mm = modelBySlug(slugify(s)); return mm ? '<a class="btn small' + (isFavModel(m, mm.slug) ? ' faved' : '') + '" href="/model/' + mm.slug + '">' + (isFavModel(m, mm.slug) ? '★ ' : '') + esc(s) + '</a>' : '<span class="pill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
     '<p class="small" style="margin-top:14px">Plays in the source\u2019s own player — the Reel hosts nothing. AirPlay: start playback, then use your device\u2019s AirPlay control where the source player offers it; the Reel never badges what it cannot verify. Found via the Scout\u2019s deep scan · score ' + v.score + '/100.</p>' +
     '<script>' +
@@ -2039,11 +2061,13 @@ function profilePage(req) {
       favTypeSlugs(m).map(slug => '<a class="chip" href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<a class="chip" href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<a class="chip" href="/model/' + slug + '">★ ' + esc(x.name) + '</a>' : ''; }).join('') +
+      favCompanySlugs(m).map(slug => { const c = companyDef(slug); return c ? '<a class="chip" href="/company/' + slug + '">★ ' + esc(c.name) + '</a>' : ''; }).join('') +
       '</div>' +
       '<div class="card" style="margin-top:0">' +
       favTypeSlugs(m).map(slug => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/type/' + slug + '">★ ' + esc(typeName(slug)) + '</a><form class="inline" method="POST" action="/follow/' + slug + '"><button class="btn small" type="submit" data-pick="/follow/' + slug + '" data-pick-remove="1">Remove</button></form></div>').join('') +
       favCollectionSlugs(m).map(col => { const h = huntOf(col); return h ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/collection/' + col + '">★ The ' + esc(h.label) + ' Collection</a><form class="inline" method="POST" action="/favcol/' + col + '"><button class="btn small" type="submit" data-pick="/favcol/' + col + '" data-pick-remove="1">Remove</button></form></div>' : ''; }).join('') +
       favModelSlugs(m).map(slug => { const x = modelBySlug(slug); return x ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/model/' + x.slug + '">★ ' + esc(x.name) + (x.classic && !x.collection ? ' — Classic Model' : ' — Model') + '</a><form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn small" type="submit" data-pick="/favmodel/' + x.slug + '" data-pick-remove="1">Remove</button></form></div>' : ''; }).join('') +
+      favCompanySlugs(m).map(slug => { const c = companyDef(slug); return c ? '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><a href="/company/' + c.slug + '">★ ' + esc(c.name) + ' — Company</a><form class="inline" method="POST" action="/favcompany/' + c.slug + '"><button class="btn small" type="submit" data-pick="/favcompany/' + c.slug + '" data-pick-remove="1">Remove</button></form></div>' : ''; }).join('') +
       '</div>';
   } else {
     body += '<p class="lede">No favorite types yet — pick from the shelves and collections below.</p>';
@@ -2068,6 +2092,15 @@ function profilePage(req) {
   if (rosterMods.length) body += '<h3>Models</h3>' + bulkRow('models', '/favmodel-all', '/favmodel-none') + pickerRow(rosterMods);
   const classicMods = allModels().filter(x => x.classic && !x.collection);
   if (classicMods.length) body += '<h3>Classic models</h3>' + pickerRow(classicMods);
+  /* favorite companies (build 2026.11.30.35): the fourth picker
+     group — every company standing in the house, the server's
+     own roster (allCompanies, the same list the bulk route
+     sets), toggled in place like the other three groups. */
+  const companies35 = allCompanies();
+  if (companies35.length) {
+    body += '<h3>Companies</h3>' + bulkRow('companies', '/favcompany-all', '/favcompany-none') + '<div class="row">' +
+      companies35.map(c => '<form class="inline" method="POST" action="/favcompany/' + c.slug + '"><button class="btn small' + (isFavCompany(m, c.slug) ? ' faved' : '') + '" type="submit" data-pick="/favcompany/' + c.slug + '">' + (isFavCompany(m, c.slug) ? '★ ' : '') + esc(c.name) + '</button></form>').join('') + '</div>';
+  }
 
   /* (e2) What the Reel has learned (build 2026.11.30.30) — the
      viewer's own taste, shown back to them plainly: the kinds
@@ -2272,7 +2305,7 @@ const server = http.createServer(async (req, res) => {
       const mem = {
         id: 'm' + store.id(5), name: String(b.name || 'Member').slice(0, 60), email,
         pass: store.hashPassword(b.password), memberKey: 'vrk_' + store.id(10),
-        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], continueWatching: [], hidden: [], affinity: {}
+        createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], favCompanies: [], continueWatching: [], hidden: [], affinity: {}
       };
       /* normMember derives the keeper-admin role from the email
          itself (build 2026.11.29.10): joining with the keeper's
@@ -2377,6 +2410,26 @@ const server = http.createServer(async (req, res) => {
       if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
       return redirect(req.headers.referer || '/profile');
     }
+    /* favorite companies (build 2026.11.30.35, Steven's order:
+       "Make a way to add the company to your favorite list
+       also") — the fourth favorite family, the favcol route's
+       own shape: members only, the slug must be a company the
+       house itself stands (companyDef over seed.COMPANIES),
+       saved through the ordinary store save so the member
+       vault backs it up with the rest of the record. */
+    if ((m = path.match(/^\/favcompany\/([a-z0-9-]+)$/)) && req.method === 'POST') {
+      const mem = member(req);
+      if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
+      if (!companyDef(m[1])) return send(404, layout(req, 'Not found', '<h1>No such company</h1>'));
+      if (!Array.isArray(mem.favCompanies)) mem.favCompanies = [];
+      const i = mem.favCompanies.indexOf(m[1]);
+      let on;
+      if (i >= 0) { mem.favCompanies.splice(i, 1); on = false; } else { mem.favCompanies.push(m[1]); on = true; }
+      refreshAffinity(mem);
+      store.save();
+      if ((req.headers.accept || '').includes('json')) return json(200, { favorite: on });
+      return redirect(req.headers.referer || '/profile');
+    }
     /* bulk taste (build 2026.11.29.16, Steven's order: "select
        all of everything you like and save it"): Select all /
        Clear all for one whole picker group at a time. SET
@@ -2392,7 +2445,7 @@ const server = http.createServer(async (req, res) => {
        group and how many it now holds; plain forms land back on
        the profile. One group per call: the other two are never
        touched. */
-    if ((m = path.match(/^\/(follow|favcol|favmodel)-(all|none)$/)) && req.method === 'POST') {
+    if ((m = path.match(/^\/(follow|favcol|favmodel|favcompany)-(all|none)$/)) && req.method === 'POST') {
       const mem = member(req);
       if (!mem) { if ((req.headers.accept || '').includes('json')) return json(401, { error: 'sign in' }); return redirect('/signin'); }
       const on = m[2] === 'all';
@@ -2403,6 +2456,12 @@ const server = http.createServer(async (req, res) => {
       } else if (m[1] === 'favcol') {
         mem.favCollections = on ? (S().performerHunts || []).filter(h => h.status === 'active').map(h => h.collection) : [];
         count = mem.favCollections.length;
+      } else if (m[1] === 'favcompany') {
+        /* build 2026.11.30.35: the companies group sets exactly
+           the house's own company roster — the same allCompanies
+           list the profile picker renders, server-side. */
+        mem.favCompanies = on ? allCompanies().map(c => c.slug) : [];
+        count = mem.favCompanies.length;
       } else {
         mem.favModels = on ? allModels().map(x => x.slug) : [];
         count = mem.favModels.length;

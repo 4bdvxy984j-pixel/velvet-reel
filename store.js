@@ -54,12 +54,13 @@ function isAdminEmail(email) {
 /* Member records always carry their shelves as arrays — favorite
    films, watch-later, favorite TYPES (follows), favorite performer
    COLLECTIONS (favCollections, build 2026.11.29.5), favorite classic
-   MODELS (favModels, build 2026.11.29.7), continue-watching.
+   MODELS (favModels, build 2026.11.29.7), favorite COMPANIES
+   (favCompanies, build 2026.11.30.35), continue-watching.
    Older records (and pinned member seeds) are normalized through here
    so no page or Scout pass ever meets a missing list. */
 function normMember(mem) {
   if (!mem || typeof mem !== 'object') return mem;
-  for (const f of ['favorites', 'later', 'follows', 'favCollections', 'favModels']) {
+  for (const f of ['favorites', 'later', 'follows', 'favCollections', 'favModels', 'favCompanies']) {
     if (!Array.isArray(mem[f])) mem[f] = [];
   }
   if (!Array.isArray(mem.continueWatching)) mem.continueWatching = [];

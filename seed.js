@@ -195,6 +195,38 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .35 (2026-11-30) — FAVORITE COMPANIES. The keeper's
+   order: "Make a way to add the company to your favorite list
+   also." A MEMBER-FEATURE build: the catalog does not move —
+   no film is added, removed or re-filed, and no catalog file
+   is touched; the house stands at 1,976 live / 0 deck, 87
+   roster shelves, 65 models, 40 series, 19 companies, exactly
+   as build .34 left it. What changes is that the companies of
+   build .33 join the house's favorite families as the fourth:
+   a member record carries favCompanies (normMember grows it
+   onto every existing record, empty, losing nothing, and it
+   rides the member vault like the other lists); POST
+   /favcompany/<slug> toggles one (members only, the slug must
+   be a company the house itself stands), /favcompany-all and
+   /favcompany-none set or clear exactly the house's own
+   company roster, server-side. Every company page carries
+   the ★ toggle in the collections' own language, saving in
+   place through the .13 pick round-trip; the /companies index
+   shows the gold ★ on a member's favorites; the profile
+   gains the Companies picker (Select all / Clear all at its
+   head, like the other groups) plus the chips and remove
+   rows, and the My Reel drawer lists favorite companies with
+   the other favorite things. New in Your Favorites, the
+   recommendations score and kept-always read favCompanies
+   the way they already read favCollections — a film filed
+   under a member's favorite company counts as in their
+   favorites. Two paths deliberately NOT wired, named here so
+   the record is honest: the taste-learning affinity carries
+   no company facet (videoFacets resolves types, models,
+   series and source only), so a favorite company adds no
+   facet weight; and the Scout's favorite-demand steering has
+   no company lanes to weight — its shares are counted over
+   types and performer collections only. */
 /* BUILD .34 (2026-11-30) — THE FEMALE-CENTERED RE-AIM. The
    keeper's ruling: "Re-aim the Velvet Reel — female-centered
    from here on." A PRESENTATION build: no record is added,
@@ -256,7 +288,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.34';
+const BUILD = '2026.11.30.35';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
