@@ -10,14 +10,11 @@ const store = require('./store');
 const scout = require('./scout');
 const seed = require('./seed');
 const vault = require('./vault');
-const storeRail = require('./store-rail');
-const storeCovers = require('./store-covers');
-
-/* Build 2026.11.30.37: the store covers, decoded once at boot.
-   The map's keys are the only names the /store-covers route
-   will ever serve — a name outside the data file is a 404. */
-const STORE_COVER_BUFS = {};
-for (const k of Object.keys(storeCovers)) STORE_COVER_BUFS[k] = Buffer.from(storeCovers[k], 'base64');
+/* Build 2026.12.01.39: the New from the Store rail is GONE —
+   the keeper's order ("Take my audiobook off the reel"):
+   store-rail.js and store-covers.js are out of the tree, and
+   the /store-covers route with them. His audiobooks live at
+   his store and in Ember's Listening Room, not on the Reel. */
 
 store.load();
 const S = () => store.state;
@@ -816,23 +813,6 @@ h2.rareh{scroll-margin-top:16px}
 .emberdoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
 .raredoor{text-align:center;border-color:#8e2434;padding:36px 24px;background:radial-gradient(720px 320px at 50% -70px,rgba(214,69,96,.30),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .raredoor h3{font-size:36px;margin:6px 0 8px;letter-spacing:.06em}
-/* build 2026.11.30.37 — the New from the Store rail: square
-   audiobook covers in a tighter grid than the film tiles, the
-   card in the house's panel dress with a ruby edge (the Rare
-   Finds door's register, one step quieter), the price in a
-   brass pill. */
-.storegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
-.storecard{border-color:#5c1f2a}
-.storecard:hover{border-color:#8e2434}
-.storecard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#000}
-.storecard a.t:hover{color:#e88ca0}
-/* build 2026.11.30.38 — a volume card's member strip: every
-   single inside the volume, in book order, small and whole
-   (square covers, never cropped away). */
-.storecovers{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
-.storecovers .scn{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif;margin-bottom:6px}
-.storecovers .scrow{display:flex;flex-wrap:wrap;gap:5px}
-.storecovers img{width:45px;height:45px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:#000}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
 /* the member sidebar (build 2026.11.29.14) — a slide-in drawer
    that carries the member's picks, the house's recommendations
@@ -1167,40 +1147,13 @@ function rareDoor() {
     '<p class="lede" style="margin:0 auto 16px;max-width:560px">' + n + ' films whose own hunt records prove them rare — vintage prints, near-vanished titles, the lowest circulations in the house — gathered from every shelf into one place, rarest first.</p>' +
     '<a class="btn brass" href="/type/rare-finds">Enter Rare Finds</a></div>';
 }
-/* Build 2026.11.30.37: the New from the Store rail — Steven's
-   order ("Add all new ones to the reel also", extended the
-   same night: "add ALL to the reel"). It stands directly
-   under the Rare Finds ruby door, above the catalog rails:
-   tonight's new Hallsenterprise audiobook releases as
-   LINK-OUT cards — cover, title, price — each stepping out
-   to its Payhip page. The Reel hosts no audio and sells
-   nothing; this is the Ember door's spirit in a rail, in the
-   ruby register. The cards are data-driven (store-rail.js):
-   an entry renders ONLY when its Payhip url stands verified
-   live — the data file already holds the night's whole set,
-   and the unverified stand silent here until their pages
-   verify. The rail renders nothing at all when no card
-   stands verified. */
-function storeRailSection() {
-  const cards = storeRail.STORE_RAIL.filter(c => c.url);
-  if (!cards.length) return '';
-  /* build 2026.11.30.38: a VOLUME card also shows the covers
-     of ALL the singles inside it — a strip under the card, in
-     book order, every member, none missing (Steven's order;
-     the same law The Mint carries). Singles and box sets stay
-     single-cover. */
-  const strip = c => (c.members && c.members.length)
-    ? '<div class="storecovers"><span class="scn">All ' + c.members.length + ' singles inside</span><span class="scrow">' +
-      c.members.map(k => '<img loading="lazy" src="/store-covers/' + esc(k) + '" alt="">').join('') + '</span></div>'
-    : '';
-  return '<h2>New from the Store <span class="small">Steven E. Hall audiobooks — tonight\u2019s new releases</span></h2>' +
-    '<p class="lede">The Reel hosts no audio — these are the keeper\u2019s own audiobooks, fresh from his store. Each card steps out to its Payhip page.</p>' +
-    '<div class="storegrid">' + cards.map(c =>
-      '<div class="tile storecard"><a href="' + esc(c.url) + '"><img loading="lazy" src="/store-covers/' + esc(c.cover) + '" alt=""></a>' +
-      '<div class="pad"><a class="t" href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
-      '<div class="meta"><span>' + esc(c.kind) + '</span><span class="pill">' + esc(c.price) + ' on Payhip</span></div>' + strip(c) + '</div></div>'
-    ).join('') + '</div>';
-}
+/* Build 2026.12.01.39: the New from the Store rail stood
+   here (builds .37–.38) — storeRailSection, its link-out
+   cards and its volume strips. The keeper ordered his
+   audiobooks off the Reel; the rail, its data files and its
+   cover route are removed whole. The home page keeps its
+   build .36 order: Browse doors → Ember door → Rare
+   Finds door → the intro and the rest. */
 function browseModelsSection(m) {
   const models = allModels();
   if (!models.length) return '';
@@ -1296,18 +1249,13 @@ function homePage(req) {
      rest of the page exactly as build .34/.35 left it. The
      doors block stands once — it no longer also stands
      between the rails and the tree below.
-     Build 2026.11.30.37 stands the New from the Store rail
-     directly under the Rare Finds door (see storeRailSection
-     and the note at the insertion below); the rest of the
+     Build 2026.12.01.39 takes the New from the Store rail
+     (builds .37–.38) back off the page whole — the
+     keeper's audiobooks come off the Reel; the rest of the
      order is unchanged. */
   let body = browseHubSection();
   body += EMBER_DOOR;
   body += rareDoor();
-  /* build 2026.11.30.37: the New from the Store rail stands
-     directly under the Rare Finds door, above the intro and
-     the catalog rails — the keeper's audiobooks, link-out
-     cards to Payhip (see storeRailSection). */
-  body += storeRailSection();
   body += '<h1>The shelves</h1><p class="lede">Every film here was found by the Scout, deep-scanned through six gates, and approved by the keeper. Nothing is hosted here — each plays in its source\u2019s own player.</p>' +
     /* build 2026.11.30.34: the house line, under the intro */
     '<p class="lede" style="color:var(--brass2)">' + HOUSE_LINE + '</p>';
@@ -2349,16 +2297,6 @@ const server = http.createServer(async (req, res) => {
 
     if (path === '/' && req.method === 'GET') return send(200, homePage(req));
     let m;
-    /* build 2026.11.30.37: the store covers — the only names
-       served are the keys of store-covers.js (the rail's own
-       data); anything else is a plain 404. Behind the age
-       gate like the rest of the house. */
-    if ((m = path.match(/^\/store-covers\/([a-z0-9-]+)$/)) && req.method === 'GET') {
-      const buf = STORE_COVER_BUFS[m[1]];
-      if (!buf) return send(404, layout(req, 'Not found', '<h1>No such cover</h1>'));
-      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
-      return res.end(buf);
-    }
     if ((m = path.match(/^\/type\/([a-z0-9-]+)$/)) && req.method === 'GET') {
       const p = typePage(req, m[1]);
       return p ? send(200, p) : send(404, layout(req, 'Not found', '<h1>No such shelf</h1>'));

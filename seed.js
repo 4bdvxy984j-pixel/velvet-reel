@@ -195,6 +195,25 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .39 (2026-12-01) — THE STORE RAIL COMES OFF. The
+   keeper's order, the same night the rail went up: "Take my
+   audiobook off the reel" — and on the offered choice he
+   confirmed: remove the store rail only, keep the Ember
+   door. A REMOVAL build: the "New from the Store" rail
+   (builds .37–.38) comes off the home page whole —
+   storeRailSection, its link-out cards and volume strips,
+   its CSS, the /store-covers route, and the two data files
+   (store-rail.js, store-covers.js) are out of the tree; no
+   audiobook cover is served by the Reel anymore. Nothing
+   else moves: no film record is added, removed or
+   re-filed, no catalog file is touched — the house stands
+   at 1,976 live / 0 deck, 87 shelves, 65 models, 40 series,
+   19 companies, exactly as .38 left it. The home page keeps
+   its build .36 order: Browse doors → Ember door (card,
+   copy and road untouched, standing second) → Rare Finds
+   ruby door → the intro, the house line, the search and
+   the rest. His audiobooks live at his Payhip store and in
+   Ember's Listening Room, not on the Reel. */
 /* BUILD .38 (2026-11-30) — EVERY VOLUME SHOWS ITS SINGLES.
    The keeper's addition to the .37 order, minutes after it:
    "Be sure that they have all their volume covers also all
@@ -365,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.38';
+const BUILD = '2026.12.01.39';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
