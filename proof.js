@@ -1162,7 +1162,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.11.30.37', seed.BUILD === '2026.11.30.37');
+  t('profile8: build is 2026.11.30.38', seed.BUILD === '2026.11.30.38');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2409,7 +2409,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.11.30.37 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.11.30.37');
+  t('fix35: the build stamp is 2026.11.30.38 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.11.30.38');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2543,7 +2543,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.11.30.37 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.11.30.37');
+  t('fix36: the build stamp is 2026.11.30.38 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.11.30.38');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2591,7 +2591,7 @@ async function main() {
      data with url null and render nothing. No placeholder,
      no guessed link. The catalog never moves. */
   const storeRail37 = require('./store-rail');
-  t('fix37: the build stamp is 2026.11.30.37', seed.BUILD === '2026.11.30.37');
+  t('fix37: the build stamp is 2026.11.30.38 (this block landed at .37; the stamp pin moves with each build)', seed.BUILD === '2026.11.30.38');
   t('fix37: the rail\u2019s data holds the night\u2019s whole set — eighteen releases in release order, every one with its title, kind, price and cover key',
     storeRail37.STORE_RAIL.length === 18 &&
     storeRail37.STORE_RAIL.every(c => c.title && c.kind && c.price && c.cover));
@@ -2626,6 +2626,47 @@ async function main() {
   t('fix37: a cover name outside the rail\u2019s data is a plain 404 — the route serves the data file\u2019s names and no others',
     r.status === 404);
   t('fix37: the catalog never moved — the pinned seed stands at 1,976 live / 0 deck, 40 series, 19 companies, 87 active shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
+    (seed.SERIES || []).length === 40 && (seed.COMPANIES || []).length === 19 &&
+    seed.ROSTER.filter(x => x.status === 'active').length === 87);
+
+  /* fix38 (build 2026.11.30.38): EVERY VOLUME SHOWS ITS
+     SINGLES — Steven's addition to the .37 order: "Be sure
+     that they have all their volume covers also all their
+     single in their too". Each volume card on the New from
+     the Store rail carries a strip of ALL its singles'
+     covers, in book order — The Mint's law, carried here.
+     Singles and box sets stay single-cover. The data carries
+     all ten volumes' member sets tonight (45 covers); the
+     strip renders with its card, so only Horror Volume One's
+     strip stands on the page until the other volumes verify. */
+  const storeCovers38 = require('./store-covers');
+  t('fix38: the build stamp is 2026.11.30.38', seed.BUILD === '2026.11.30.38');
+  const vols38 = storeRail37.STORE_RAIL.filter(c => c.members);
+  t('fix38: exactly the ten volume entries carry members — five each in Horror and Kanawa Volumes One to Four, two in Horror Volume Five, three in Kanawa Volume Five; 45 member covers in all, in book order',
+    vols38.length === 10 &&
+    vols38.map(c => c.members.length).join(',') === '5,5,5,5,2,5,5,5,5,3' &&
+    vols38.reduce((a, c) => a + c.members.length, 0) === 45 &&
+    vols38.every(c => c.members.every((k, i) => k === c.cover + '-m' + String(i + 1).padStart(2, '0'))));
+  t('fix38: the six singles and two box sets carry no members — they stay single-cover, as ordered',
+    storeRail37.STORE_RAIL.filter(c => !c.members).length === 8);
+  t('fix38: every member key resolves in the covers map — no strip can render a broken cover',
+    vols38.every(c => c.members.every(k => typeof storeCovers38[k] === 'string' && storeCovers38[k].length > 1000)) &&
+    Object.keys(storeCovers38).length === 63);
+  r = await req(anon, 'GET', '/');
+  const home38 = r.text;
+  t('fix38: the one standing volume card (Horror Volume One) shows its whole strip — the label counts its five singles and all five member covers render in book order',
+    home38.includes('All 5 singles inside') &&
+    storeRail37.STORE_RAIL.find(c => c.cover === 'daily-horror-nov-vol-1').members.every(k => home38.includes('src="/store-covers/' + k + '"')) &&
+    (home38.match(/class="storecovers"/g) || []).length === 1);
+  t('fix38: no single or box-set card carries a strip, and no waiting volume\u2019s member covers leak onto the page',
+    !home38.includes('daily-horror-nov-vol-2-m01') && !home38.includes('kanawa-nov-vol-1-m01') &&
+    !home38.includes('starlight-season-1-box-m') && !home38.includes('silence-filed-part-1-m'));
+  r = await req(anon, 'GET', '/store-covers/daily-horror-nov-vol-1-m03');
+  t('fix38: the cover route serves a member cover as a JPEG, from inside the house',
+    r.status === 200 && (r.headers.get('content-type') || '').includes('image/jpeg') && r.text.length > 5000);
+  t('fix38: the catalog never moved — the pinned seed stands at 1,976 live / 0 deck, 40 series, 19 companies, 87 active shelves',
     seed.CATALOG.filter(v => v.status === 'live').length === 1976 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
     (seed.SERIES || []).length === 40 && (seed.COMPANIES || []).length === 19 &&

@@ -195,6 +195,28 @@ const path = require('path');
    the 8 beginnings-found lines, which stand after Dec 1
    gating in a later build. Totals: 1,976 live / 0 deck;
    series 26 → 40. */
+/* BUILD .38 (2026-11-30) — EVERY VOLUME SHOWS ITS SINGLES.
+   The keeper's addition to the .37 order, minutes after it:
+   "Be sure that they have all their volume covers also all
+   their single in their too". A PRESENTATION build, riding
+   on .37's rail: no film record moves, no catalog file is
+   touched — 1,976 live / 0 deck, 87 shelves, 65 models, 40
+   series, 19 companies, exactly as .37 left them. What
+   changes: each VOLUME card on the New from the Store rail
+   now also shows the covers of ALL the singles inside that
+   volume — a strip under the card, in book order, every
+   member, none missing — the same law The Mint carries.
+   The ten volume entries in store-rail.js carry members:
+   the member cover keys (45 covers in all — five each in
+   Horror Volumes One–Four and Kanawa Volumes One–Four, two
+   in Horror Volume Five, three in Kanawa Volume Five),
+   matched title-for-title against each volume's own staging
+   record, and store-covers.js carries their art (256px).
+   Singles and box-set cards stay single-cover, as ordered.
+   The strip renders with its card: tonight only Horror
+   Volume One stands verified, so only its strip stands on
+   the page; the other nine volumes' strips stand in the
+   data and appear the night each volume's card does. */
 /* BUILD .37 (2026-11-30) — NEW FROM THE STORE. The keeper's
    order, given over the night's publishing run: "Add all new
    ones to the reel also" — extended minutes later: "add ALL
@@ -343,7 +365,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.11.30.37';
+const BUILD = '2026.11.30.38';
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on

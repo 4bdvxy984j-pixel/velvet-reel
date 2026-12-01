@@ -826,6 +826,13 @@ h2.rareh{scroll-margin-top:16px}
 .storecard:hover{border-color:#8e2434}
 .storecard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#000}
 .storecard a.t:hover{color:#e88ca0}
+/* build 2026.11.30.38 — a volume card's member strip: every
+   single inside the volume, in book order, small and whole
+   (square covers, never cropped away). */
+.storecovers{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.storecovers .scn{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-family:Arial,sans-serif;margin-bottom:6px}
+.storecovers .scrow{display:flex;flex-wrap:wrap;gap:5px}
+.storecovers img{width:45px;height:45px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:#000}
 .chip:hover{border-color:var(--brass2);text-decoration:none}
 /* the member sidebar (build 2026.11.29.14) — a slide-in drawer
    that carries the member's picks, the house's recommendations
@@ -1177,12 +1184,21 @@ function rareDoor() {
 function storeRailSection() {
   const cards = storeRail.STORE_RAIL.filter(c => c.url);
   if (!cards.length) return '';
+  /* build 2026.11.30.38: a VOLUME card also shows the covers
+     of ALL the singles inside it — a strip under the card, in
+     book order, every member, none missing (Steven's order;
+     the same law The Mint carries). Singles and box sets stay
+     single-cover. */
+  const strip = c => (c.members && c.members.length)
+    ? '<div class="storecovers"><span class="scn">All ' + c.members.length + ' singles inside</span><span class="scrow">' +
+      c.members.map(k => '<img loading="lazy" src="/store-covers/' + esc(k) + '" alt="">').join('') + '</span></div>'
+    : '';
   return '<h2>New from the Store <span class="small">Steven E. Hall audiobooks — tonight\u2019s new releases</span></h2>' +
     '<p class="lede">The Reel hosts no audio — these are the keeper\u2019s own audiobooks, fresh from his store. Each card steps out to its Payhip page.</p>' +
     '<div class="storegrid">' + cards.map(c =>
       '<div class="tile storecard"><a href="' + esc(c.url) + '"><img loading="lazy" src="/store-covers/' + esc(c.cover) + '" alt=""></a>' +
       '<div class="pad"><a class="t" href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
-      '<div class="meta"><span>' + esc(c.kind) + '</span><span class="pill">' + esc(c.price) + ' on Payhip</span></div></div></div>'
+      '<div class="meta"><span>' + esc(c.kind) + '</span><span class="pill">' + esc(c.price) + ' on Payhip</span></div>' + strip(c) + '</div></div>'
     ).join('') + '</div>';
 }
 function browseModelsSection(m) {
