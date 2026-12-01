@@ -10,6 +10,10 @@ const path = require('path');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-proof-'));
 process.env.REEL_OWNER_KEY = 'proof-owner-key';
 process.env.PORT = '0';
+/* build 2026.12.01.41: the One Membership bridge runs against the
+   fix41 block's mock hub — a fixture secret, never a real one. */
+process.env.GK_MEMBERSHIP_SECRET = 'proof-hub-secret';
+process.env.GK_HUB_URL = 'http://127.0.0.1:3463';
 
 const store = require('./store');
 const scout = require('./scout');
@@ -1164,7 +1168,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.01.40', seed.BUILD === '2026.12.01.40');
+  t('profile8: build is 2026.12.01.41', seed.BUILD === '2026.12.01.41');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2413,7 +2417,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.01.40 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.01.40');
+  t('fix35: the build stamp is 2026.12.01.41 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.01.41');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2547,7 +2551,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.01.40 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.01.40');
+  t('fix36: the build stamp is 2026.12.01.41 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.01.41');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2594,7 +2598,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.01.40', seed.BUILD === '2026.12.01.40');
+  t('fix39: the build stamp is 2026.12.01.41', seed.BUILD === '2026.12.01.41');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -2675,6 +2679,82 @@ async function main() {
   r = await req(anon, 'GET', '/series/foot-fetish-daily');
   t('fix40: a new feet line renders — Foot Fetish Daily cards its 52 films and claims no places for them',
     r.status === 200 && r.text.includes('52 films on the Reel') && r.text.includes('claiming no places'));
+
+  /* fix41 (build 2026.12.01.41): THE ONE MEMBERSHIP ARRIVES —
+     Steven's orders of 2026-12-01 (one membership across all
+     houses, held at the Gatekeeper; Stage 2 house-by-house
+     adoption). The Reel's half of the hub contract, proven
+     against a mock hub on the fixture secret set at the top of
+     this file: the gate door (a signed x-gk-sso pass lands the
+     hub member signed in), the member key door (the hub's
+     signed verify answer lands the same member on the same
+     Reel membership), and the standing (rank + multiplier read
+     from the hub onto the record and shown on the profile).
+     Forged and stale passes land nobody; a key the hub does
+     not know opens nothing. */
+  const crypto41 = require('crypto');
+  const http41 = require('http');
+  const ss41 = (x) => {
+    if (x === null || typeof x !== 'object') return JSON.stringify(x);
+    if (Array.isArray(x)) return '[' + x.map(ss41).join(',') + ']';
+    return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + ss41(x[k])).join(',') + '}';
+  };
+  const GK_SECRET_41 = 'proof-hub-secret';
+  const sign41 = (p) => crypto41.createHmac('sha256', GK_SECRET_41).update(ss41(p)).digest('hex');
+  const sso41 = (claims, secret) => {
+    const d = Buffer.from(JSON.stringify(claims)).toString('base64url');
+    return d + '.' + crypto41.createHmac('sha256', secret || GK_SECRET_41).update('gk-sso.' + d).digest('hex');
+  };
+  const TERMS41 = { version: 7, updatedAt: '2026-12-01T05:20:00.000Z', multipliers: { FREE: 1, PAID: 10, HOST: 10, ADMIN: null } };
+  const hub41 = http41.createServer((rq, rs) => {
+    const sendJ = (code, obj) => { rs.writeHead(code, { 'content-type': 'application/json' }); rs.end(JSON.stringify(obj)); };
+    if (rq.headers['x-gk-house-secret'] !== GK_SECRET_41) return sendJ(401, { ok: false, error: 'house secret required' });
+    if (rq.url === '/__gk/api/membership/verify' && rq.method === 'POST') {
+      let b = ''; rq.on('data', c => { b += c; });
+      rq.on('end', () => {
+        let key = ''; try { key = String(JSON.parse(b || '{}').key || ''); } catch (e) { /* malformed — no member */ }
+        if (key !== 'REEL-TEST-KEY-PAID') return sendJ(200, { ok: false, error: 'no member matches' });
+        const p = { ok: true, member: { id: 'hubmem41', email: 'gkpaid@reel.test', rank: 'PAID', paidMultiplier: 10, badges: [], keyId: 'keypaid41', status: 'ACTIVE' }, terms: TERMS41, issuedAt: new Date().toISOString() };
+        p.sig = sign41(p);
+        return sendJ(200, p);
+      });
+      return;
+    }
+    return sendJ(404, { ok: false, error: 'not here' });
+  });
+  await new Promise(r => hub41.listen(3463, '127.0.0.1', r));
+
+  const paidClaims41 = { mid: 'hubmem41', email: 'gkpaid@reel.test', rank: 'PAID', mult: 10, badges: [], iat: Date.now() };
+  const gkJar = jar();
+  await req(gkJar, 'POST', '/age/enter');
+  r = await req(gkJar, 'GET', '/', null, { 'x-gk-sso': sso41(paidClaims41) });
+  t('fix41: a hub member arriving through the gate is landed — the signed pass mints a Reel session',
+    r.status === 200 && !!gkJar.cookies.vr_session);
+  r = await req(gkJar, 'GET', '/profile');
+  t('fix41: the landed member stands on their profile with the hub standing shown',
+    r.status === 200 && r.text.includes('Gatekeeper standing') && r.text.includes('PAID'));
+  const gkMem41 = store.state.memberByEmail['gkpaid@reel.test'] ? store.state.members[store.state.memberByEmail['gkpaid@reel.test']] : null;
+  t('fix41: the landing wrote the hub standing onto the member record — hub id, rank and multiplier read from the hub, never hard-coded here',
+    !!gkMem41 && gkMem41.gkMemberId === 'hubmem41' && gkMem41.gkRank === 'PAID' && gkMem41.gkMultiplier === 10);
+  const forgedJar = jar();
+  await req(forgedJar, 'POST', '/age/enter');
+  r = await req(forgedJar, 'GET', '/profile', null, { 'x-gk-sso': sso41(paidClaims41, 'not-the-secret') });
+  t('fix41: a pass signed with the wrong secret lands nobody', r.status === 302 && !forgedJar.cookies.vr_session);
+  const staleJar = jar();
+  await req(staleJar, 'POST', '/age/enter');
+  r = await req(staleJar, 'GET', '/profile', null, { 'x-gk-sso': sso41(Object.assign({}, paidClaims41, { iat: Date.now() - 10 * 60 * 1000 })) });
+  t('fix41: a stale pass lands nobody', r.status === 302 && !staleJar.cookies.vr_session);
+  const keyJar = jar();
+  await req(keyJar, 'POST', '/age/enter');
+  r = await req(keyJar, 'POST', '/signin/gk-key', { key: 'REEL-TEST-KEY-PAID' });
+  t('fix41: the Gatekeeper member key door lands the same hub member on the same Reel membership',
+    r.status === 302 && !!keyJar.cookies.vr_session && store.state.sessions[keyJar.cookies.vr_session] === (gkMem41 && gkMem41.id));
+  const badKeyJar = jar();
+  await req(badKeyJar, 'POST', '/age/enter');
+  r = await req(badKeyJar, 'POST', '/signin/gk-key', { key: 'REEL-TEST-KEY-NOPE' });
+  t('fix41: a key the hub does not know opens nothing',
+    r.status === 200 && r.text.includes('did not open the Reel') && !badKeyJar.cookies.vr_session);
+  hub41.close();
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

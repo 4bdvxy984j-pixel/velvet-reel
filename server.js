@@ -91,6 +91,145 @@ function isOwner(req) {
   const m = member(req);
   return !!m && m.role === 'admin';
 }
+
+/* ---------- the One Membership bridge (build 2026.12.01.41) ----------
+   Steven's order (2026-12-01): ONE MEMBERSHIP ACROSS ALL HOUSES, and
+   the memberships live in the Gatekeeper. This is the Reel's half of
+   the hub's contract (~/workspace/gatekeeper/MEMBERSHIP.md):
+   — THE GATE DOOR. A member signed in at the hub arrives through the
+     Reel's gate (/s/47c651c41129/) carrying the gate's signed pass
+     (the x-gk-sso header); the Reel verifies the signature itself
+     and lands the member signed in — no second login. The landing
+     maps hub member → Reel member by hub id, then by email (linking
+     the standing membership), then opens a free membership on first
+     sight.
+   — THE MEMBER KEY DOOR. The sign-in page's key form accepts the
+     GATEKEEPER member key: the hub's verify door answers, its answer
+     is HMAC-signed, and only a trusted answer lands anyone.
+   — THE STANDING. Rank and paidMultiplier are read from the hub on
+     every arrival and kept on the member's record (gkMemberId,
+     gkRank, gkMultiplier) — read live from the hub, never hard-coded
+     here. The Reel is a FREE house: no metered allowance, no paid
+     shelf, so the standing is carried and shown on the member's
+     profile, ready for the day a meter exists.
+   The whole bridge is inert until the keeper sets
+   GK_MEMBERSHIP_SECRET on this service to the same value the hub
+   holds: with no secret configured, no pass is trusted, no key is
+   carried to the hub, and the house behaves exactly as before.
+   Keys and passes are never stored, logged, or echoed. */
+const GK_HUB_URL = String(process.env.GK_HUB_URL || 'https://gatekeeper-gd3n.onrender.com').replace(/\/+$/, '');
+const GK_MEMBERSHIP_SECRET = String(process.env.GK_MEMBERSHIP_SECRET || '');
+function gkHubEnabled() { return GK_MEMBERSHIP_SECRET.length > 0; }
+function gkStableStringify(x) {
+  if (x === null || typeof x !== 'object') return JSON.stringify(x);
+  if (Array.isArray(x)) return '[' + x.map(gkStableStringify).join(',') + ']';
+  return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + gkStableStringify(x[k])).join(',') + '}';
+}
+function gkAnswerTrusted(payload) {
+  if (!payload || typeof payload !== 'object' || typeof payload.sig !== 'string') return false;
+  const { sig, ...rest } = payload;
+  const expected = crypto.createHmac('sha256', GK_MEMBERSHIP_SECRET).update(gkStableStringify(rest)).digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(String(sig), 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+const gkVerifyCache = new Map(); // key sha256 -> { member, at } — five minutes, the hub's own cache rhythm
+async function gkVerifyKey(key) {
+  const value = String(key || '').trim();
+  if (!gkHubEnabled() || !value) return null;
+  const cacheKey = crypto.createHash('sha256').update(value).digest('hex');
+  const hit = gkVerifyCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.member;
+  try {
+    const res = await fetch(GK_HUB_URL + '/__gk/api/membership/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-gk-house-secret': GK_MEMBERSHIP_SECRET },
+      body: JSON.stringify({ key: value }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || data.ok !== true || !gkAnswerTrusted(data) || !data.member) return null;
+    gkVerifyCache.set(cacheKey, { member: data.member, at: Date.now() });
+    return data.member;
+  } catch { return null; }
+}
+const GK_SSO_MAX_AGE_MS = 5 * 60 * 1000;
+function gkSsoClaims(req) {
+  if (!gkHubEnabled()) return null;
+  const token = String((req.headers && req.headers['x-gk-sso']) || '');
+  const dot = token.indexOf('.');
+  if (dot < 1) return null;
+  const data = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  const expected = crypto.createHmac('sha256', GK_MEMBERSHIP_SECRET).update('gk-sso.' + data).digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(sig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  let claims;
+  try { claims = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')); } catch { return null; }
+  if (!claims || typeof claims !== 'object') return null;
+  if (!claims.mid || !claims.email || !claims.rank) return null;
+  const iat = Number(claims.iat || 0);
+  if (!iat || Date.now() - iat > GK_SSO_MAX_AGE_MS || iat - Date.now() > 60 * 1000) return null;
+  return {
+    mid: String(claims.mid), email: String(claims.email), rank: String(claims.rank),
+    mult: claims.mult === null || claims.mult === undefined ? null : Number(claims.mult),
+    badges: Array.isArray(claims.badges) ? claims.badges.map(String) : [],
+  };
+}
+/* Land a hub member on their Reel membership: by hub id, then by
+   email, then a birth in the join route's own record shape — and
+   write the hub standing onto the record on every landing, so a
+   change at the hub is this house's truth from the next arrival.
+   A hub-born membership carries an unusable password record (empty
+   salt and hash can never verify): their doors are the gate and
+   the member key — the hub is their credential — and the Reel's
+   own member key on their profile still serves the house's
+   recovery route, as for any member. normMember derives the
+   keeper-admin role from the email itself, as at a manual join. */
+function landHubMember(claims) {
+  const email = String(claims.email).toLowerCase();
+  let mem = Object.values(S().members).find(x => x.gkMemberId && x.gkMemberId === claims.mid) || null;
+  if (!mem) mem = S().members[S().memberByEmail[email] || ''] || null;
+  if (!mem) {
+    const name = email.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Member';
+    mem = {
+      id: 'm' + store.id(5), name, email,
+      pass: { salt: '', hash: '' }, memberKey: 'vrk_' + store.id(10),
+      createdAt: store.nowISO(), favorites: [], later: [], follows: [], favCollections: [], favModels: [], favCompanies: [], continueWatching: [], hidden: [], affinity: {}
+    };
+    store.normMember(mem);
+    S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
+  }
+  const before = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier)].join('|');
+  mem.gkMemberId = claims.mid;
+  mem.gkRank = claims.rank;
+  mem.gkMultiplier = claims.mult;
+  const after = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier)].join('|');
+  if (before !== after) store.saveNow();
+  return mem;
+}
+/* The gate door, run on every request past the age gate: a valid
+   pass lands the member and lends the request their session, so
+   every route below simply sees a signed-in member. Any failure
+   leaves a guest a guest. */
+async function gkLanding(req, res) {
+  try {
+    if (!gkHubEnabled()) return;
+    const claims = gkSsoClaims(req);
+    if (!claims) return;
+    const mem = landHubMember(claims);
+    if (!mem) return;
+    const cur = member(req);
+    if (cur && cur.id === mem.id) return; // already landed; standing refreshed above
+    const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
+    const cookie = 'vr_session=' + tok;
+    req.headers.cookie = req.headers.cookie ? req.headers.cookie + '; ' + cookie : cookie;
+    res.setHeader('Set-Cookie', cookie + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax');
+  } catch (e) {
+    console.error('[gk] landing failed, visitor left as guest:', e && e.message);
+  }
+}
+
 function liveVideos() {
   return S().videoOrder.map(id => S().videos[id]).filter(v => v && v.status === 'live');
 }
@@ -2030,6 +2169,14 @@ function authPage(req, mode, err) {
     '<label>Password</label><input name="password" type="password" required autocomplete="' + (isJoin ? 'new-password' : 'current-password') + '">' +
     '<button class="btn primary" type="submit" style="width:100%">' + (isJoin ? 'Join free' : 'Sign in') + '</button></form>' +
     (isJoin ? '<p class="small">Already a member? <a href="/signin">Sign in</a></p>' : '<p class="small">New here? <a href="/join">Join free</a> · Lost your password? <a href="/recover">Recover with your member key</a></p>') + '</div>';
+  /* The Gatekeeper member key door (build 2026.12.01.41): one
+     membership across every house — the hub's key opens the Reel
+     too, and arriving through the Gatekeeper's gate signs a member
+     in with no form at all. */
+  if (!isJoin) body += '<div class="card"><form method="POST" action="/signin/gk-key">' +
+    '<label>Gatekeeper Member Key</label><input name="key" type="password" autocomplete="off">' +
+    '<button class="btn brass" type="submit" style="width:100%">Sign in with my Member Key</button></form>' +
+    '<p class="small">One membership across every house: your Gatekeeper member key opens the Reel too — and arriving through the Gatekeeper\u2019s gate signs you in with no form at all.</p></div>';
   return layout(req, isJoin ? 'Join free' : 'Sign in', body);
 }
 
@@ -2073,6 +2220,11 @@ function profilePage(req) {
     (m.role === 'admin' ? ' <span class="pill favstar">★ Keeper — Admin</span>' : '') +
     '</div></div>' +
     (m.role === 'admin' ? '<p class="small" style="margin:12px 0 0">You hold the keeper\u2019s standing on this house: your signed-in session opens <a href="/deck">the Keeper\u2019s Deck</a> directly — no key needed. The owner key still works as the recovery route.</p>' : '') +
+    /* The One Membership standing (build 2026.12.01.41): shown to a
+       hub-linked member on their own header — the rank the
+       Gatekeeper holds for them, read live from the hub at their
+       last arrival and carried on their record. */
+    (m.gkRank ? '<p class="small" style="margin:12px 0 0">Gatekeeper standing: <b>' + esc(m.gkRank) + '</b> — one membership across all the houses, held at the Gatekeeper and read live from it.</p>' : '') +
     /* (b) display-name form */
     '<form method="POST" action="/profile/name" style="margin-top:18px"><label>Your display name</label>' +
     '<div class="row"><input name="name" value="' + esc(m.name) + '" maxlength="40" required style="flex:1;min-width:200px;margin:0">' +
@@ -2295,6 +2447,11 @@ const server = http.createServer(async (req, res) => {
       return send(200, layout(req, 'Adults only', gatePage(), { bare: true }));
     }
 
+    // The Gatekeeper gate door (build 2026.12.01.41): a hub member's
+    // signed pass lands them signed in — see the bridge above. The
+    // age gate above still stands first, for members as for guests.
+    await gkLanding(req, res);
+
     if (path === '/' && req.method === 'GET') return send(200, homePage(req));
     let m;
     if ((m = path.match(/^\/type\/([a-z0-9-]+)$/)) && req.method === 'GET') {
@@ -2357,6 +2514,21 @@ const server = http.createServer(async (req, res) => {
       const email = String(b.email || '').toLowerCase().trim();
       const mem = S().members[S().memberByEmail[email] || ''];
       if (!mem || !store.checkPassword(b.password || '', mem.pass)) return send(200, authPage(req, 'signin', 'Email or password not recognised.'));
+      const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
+      return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });
+    }
+    /* The Gatekeeper member key door (build 2026.12.01.41): the
+       hub's signed verify answer lands the member on the same
+       membership the gate door lands — one member, every door. */
+    if (path === '/signin/gk-key' && req.method === 'POST') {
+      const b = await readBody(req);
+      const hubMember = await gkVerifyKey(b.key || '');
+      if (!hubMember) return send(200, authPage(req, 'signin', 'That Gatekeeper member key did not open the Reel. Check it and try again.'));
+      const mem = landHubMember({
+        mid: String(hubMember.id), email: String(hubMember.email), rank: String(hubMember.rank),
+        mult: hubMember.paidMultiplier === undefined ? null : hubMember.paidMultiplier,
+        badges: Array.isArray(hubMember.badges) ? hubMember.badges.map(String) : [],
+      });
       const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
       return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });
     }

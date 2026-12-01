@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.01.40';
+const BUILD = '2026.12.01.41';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -407,6 +407,27 @@ const BUILD = '2026.12.01.40';
    standing laws, never shelved; what the cap did not reach
    carries to Dec 2. The full run record stands in
    gating-2026-12-01/ beside this house's design files. */
+
+/* Build 2026.12.01.41 — THE ONE MEMBERSHIP ARRIVES (Steven's
+   orders of 2026-12-01: ONE MEMBERSHIP ACROSS ALL HOUSES, the
+   memberships held at the Gatekeeper, and Stage 2's house-by-
+   house adoption, Ember first and the Reel in its turn). The
+   Reel's gate at the hub (/s/47c651c41129/, enrolled in hub
+   build .42) now means something on this side of the door: a
+   member signed in once at the Gatekeeper arrives carrying
+   the gate's signed pass and is landed signed in here — no
+   second login — and the sign-in page's key form accepts the
+   Gatekeeper member key against the hub's signed verify
+   answer. The hub standing (rank + paidMultiplier) is read
+   live from the hub on every arrival and carried on the
+   member's record; the Reel is a FREE house with no metered
+   allowance and no paid shelf, so the standing is carried and
+   shown on the profile, exactly as the Academy and the Arena
+   carry theirs. The catalog does not move at this build: the
+   house stands at 2,351 live / 0 deck, 51 series, 19
+   companies, 87 shelves. No member record was touched by the
+   build itself; the vault's three records ride through the
+   redeploy as they always do. */
 
 /* Build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT
    PAGE (Steven's orders of 2026-11-29: "add contact me on
