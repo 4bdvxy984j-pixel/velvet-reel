@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.01.42';
+const BUILD = '2026.12.02.43';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -407,6 +407,36 @@ const BUILD = '2026.12.01.42';
    standing laws, never shelved; what the cap did not reach
    carries to Dec 2. The full run record stands in
    gating-2026-12-01/ beside this house's design files. */
+
+/* Build 2026.12.02.43 — THE DEC 2 GATING (Steven's orders of
+   2026-12-01: the Dec 1 run's carry-over gated on the Dec 2
+   reset — a fresh 500 scans, the standing queue resumed where
+   the cap landed). The 500 scans were spent inside hunt-34's
+   growth lanes, in file order: the group-b feet tail the Dec 1
+   cap stopped inside. 350 films passed all six gates; one of
+   them — a BLACKEDRAW print — is a BLACKED-brand film the desk
+   hold-out's /^blacked\b/ pattern could not see (no word
+   boundary inside "BLACKEDRAW"), so it was held out at
+   assembly under Steven's BLACKED pause, never shelved, and
+   349 films shelve here in catalog-seed-53..58. The house
+   stands at 2,700 live / 0 deck and 51 series. Thirty-one of
+   the new films carry company names on their own titles, and
+   their filings followed the build-.33 derivation, as they
+   must: Massage Rooms 19 → 33, Brazzers 17 → 23, Footsie
+   Babes 12 → 16, TUSHY 14 → 16, PureMature 12 → 13, VIXEN
+   8 → 9, Reality Kings 7 → 8, LetsDoeIt 6 → 7, 21 Sextury
+   5 → 6 (281 filings over 278 distinct films). The run's
+   first pass lost 339 gate runs to this VM's node-fetch
+   transport (UND_ERR_SOCKET, ~45% of first attempts; curl
+   unaffected) — those runs were recorded UNKNOWN, never as
+   kills, and re-gated through a retrying fetcher inside the
+   same 500-scan budget; the final ledger is 500 completed
+   gate runs, zero transport verdicts. What the cap did not
+   reach — hunt-34's femdom and women-and-women lanes and
+   hunts 35, 36 and 37 whole, 5,205 units — carries to Dec 3.
+   The device-pass / SSO bridge code of builds .41/.42 rides
+   untouched. The full run record stands in
+   gating-2026-12-02/ beside this house's design files. */
 
 /* Build 2026.12.01.41 — THE ONE MEMBERSHIP ARRIVES (Steven's
    orders of 2026-12-01: ONE MEMBERSHIP ACROSS ALL HOUSES, the
@@ -1170,25 +1200,25 @@ const COMPANIES = [
     'vf43a59a35fe662', 'v4e0477385d5744', 'v12283e4e66e055', 'v4d35ebff349ae0', 'vfdb4142f8e5998', 'vcdb8d13375ec9a',
     'vd785360edeb5ea', 'v72b4a94c383a66', 'v065ebc3ea0d185', 'v513a7a0fe42b0d', 'v803e0f51f8ab91', 'v59889f7109a4e1',
     'v702b95cf294f3d', 'v763ad0c28c1041', 'v94736fd77eafdf', 'v3865f107c11ac7', 'v2fbfc848e7edf8', 'v6de6a93d3c6236',
-    'v48d12002a55654'
+    'v48d12002a55654', 'v0541ca261203de', 'v0ee78d2bc70995', 'v253deee2e8a952', 'v81ca9453140eec', 'v8718ceef52b04f', 'v8c737db31ac864', 'v8cf600d04495f7', 'v947c740dcaf2ff', 'v9da9a446cbadf7', 'va8ca3b4490d0c9', 'vaec7a1f1679c46', 'vc3b29ae275e0b3', 'veb6e25dc36452e', 'vf28f6c34f62942'
   ] },
   { slug: 'brazzers', name: 'Brazzers', films: [
     'vbde19fe3a0e46c', 'v3eb3d0e33cfab9', 'v8f5fa4dae1dc8d', 'v7b597b8f550d32', 've032aafcca4b32', 'v127e5cd4f62d47',
     'v492884d617f6ca', 'v153af9af140eee', 'v6f6f5e064c989d', 'v1a1dc7050551e4', 'v9e18cfc849ff50', 'v4d6f0b4dbe2535',
-    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d'
+    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d', 'v23d163d5127c81', 'v4d8a278fc4863c', 'v90fdd0868a5da9', 'v9e5aa3de90d312', 'vb7580f42da4abc', 've4aa5f72e3a110'
   ] },
   { slug: 'tushy', name: 'TUSHY', films: [
     'v1d6c5ea64543d8', 'vdec952db7f7ed3', 'vc9146f8eb1012f', 'v6f736977772919', 'v1a2194d7cf73ba', 'v43c0e8bad6c50c',
     'v7952a017333469', 'v6ad477dd966be0', 'vc3d834ab9be88f', 'v083234f7180cf1', 'v107f9c190ab32f', 'vae1a696f89aad8',
-    'v017186032c625f', 'v308739c5a74c5c'
+    'v017186032c625f', 'v308739c5a74c5c', 'v4e22133c3ad7e9', 've000050297b453'
   ] },
   { slug: 'footsie-babes', name: 'Footsie Babes', films: [
     'v6488c4309af288', 'v03e551b6d1c342', 'v9753c41d9b35c4', 'v82a5ac1146e981', 'v6f5203739200b9', 'v333c104171beb0',
-    'v965ef254d81fae', 'v838bb42fe807e9', 'vc8357d979f1b58', 'vb22d9e34993bec', 'v2d6230216864cc', 'v5d3c5e868bab65'
+    'v965ef254d81fae', 'v838bb42fe807e9', 'vc8357d979f1b58', 'vb22d9e34993bec', 'v2d6230216864cc', 'v5d3c5e868bab65', 'v0aed7db9ce17b5', 'v8a261315f4ccd8', 'v9426d360759dd4', 'vd573e3b50c436f'
   ] },
   { slug: 'pure-mature', name: 'PureMature', films: [
     'v1d43bdfea65c80', 'vd5097ed1adb4d8', 'v3f34e298273a21', 'v08aa958b7c4d1e', 'vf5fa7d63ee3659', 'v2f98752aa2563a',
-    'v5aa07189b10f03', 'v37245467f578f4', 'vf3a0ae65339540', 'v9d41aaebad717f', 'v2b420f776b0efc', 'v8e23479195cdf5'
+    'v5aa07189b10f03', 'v37245467f578f4', 'vf3a0ae65339540', 'v9d41aaebad717f', 'v2b420f776b0efc', 'v8e23479195cdf5', 'vcf6cdeeef67d73'
   ] },
   { slug: 'property-sex', name: 'PropertySex', films: [
     'v60483321957e8f', 'v6b991134dfb579', 'vb3d6571d0e7e2e', 'v6238dd0c708d0b', 'v4ca72bfc542f31', 'vdc8a1431cf5539',
@@ -1196,11 +1226,11 @@ const COMPANIES = [
   ] },
   { slug: 'vixen', name: 'VIXEN', films: [
     'vb83903ed7c452b', 'v2288931fc24e08', 'v0eded736342845', 'v0f89a2fa1ec3e7', 'vb1d80c6903273c', 'v5f9dad81f1e5eb',
-    'v19e3bf52902c29', 'v3868d4bd0d2b5f'
+    'v19e3bf52902c29', 'v3868d4bd0d2b5f', 'vd7fae0abad755b'
   ] },
   { slug: 'reality-kings', name: 'Reality Kings', films: [
     'ved64eb38931a01', 'v4f6249810139a5', 've42a2fc00dfcf1', 'v7c8f66a820ee87', 'vac91d6177c50a2', 'v696e285e84c63c',
-    'v4ebce9ee51914d'
+    'v4ebce9ee51914d', 'v09e67ccbc048d9'
   ] },
   { slug: 'adult-time', name: 'Adult Time', films: [
     'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6', 'v37be63c95e8e3d', 'vc15ae5a42b669c', 'vfa4a2d386957d5'
@@ -1209,10 +1239,10 @@ const COMPANIES = [
     'v089a89d1bad663', 'v12621b0e6dfaf7', 'v9aa1403b6fa624', 'v42948bd32ed478', 'vb9500347e49355', 'v78ec1116de3636'
   ] },
   { slug: 'letsdoeit', name: 'LetsDoeIt', films: [
-    'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318'
+    'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318', 'v7218438cf0929d'
   ] },
   { slug: '21-sextury', name: '21 Sextury', films: [
-    'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993'
+    'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993', 'v44b47426cd0558'
   ] },
   { slug: 'moms-bang-teens', name: 'Moms Bang Teens', films: [
     'v304ad27e1fceb2', 'vff7aed17d32ec0', 'v35525d546dd527', 'v5b98e2180fe094', 'vee73ab26c00f5b'
