@@ -1169,7 +1169,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.02.43', seed.BUILD === '2026.12.02.43');
+  t('profile8: build is 2026.12.02.44', seed.BUILD === '2026.12.02.44');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2418,7 +2418,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.02.43 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.02.43');
+  t('fix35: the build stamp is 2026.12.02.44 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.02.44');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2552,7 +2552,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.02.43 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.02.43');
+  t('fix36: the build stamp is 2026.12.02.44 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.02.44');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2599,7 +2599,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.02.43', seed.BUILD === '2026.12.02.43');
+  t('fix39: the build stamp is 2026.12.02.44', seed.BUILD === '2026.12.02.44');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -2825,6 +2825,42 @@ async function main() {
   r = await req(keyJar, 'GET', '/signin');
   t('fix42: disarmed (this mock hub carries no deviceCookie feature) the sign-in page grows no passkey door — pure .41',
     r.status === 200 && !r.text.includes('sso/begin'));
+
+  /* fix44 (build 2026.12.02.44): THE NO-KEY PASS — Steven's
+     no-key standard, the finisher's prepared Reel pass shipped
+     once the Dec 2 gating build .43 landed. The Member Key
+     card is removed whole from /signin (the /signin/gk-key
+     POST handler stands server-side, proven by fix41 above);
+     the hub door stands first in authPage under Steven's
+     named label "Sign in with Face ID" (rendered first on the
+     armed live house; this suite's mock hub is disarmed, so
+     the order is pinned here on the authPage source and the
+     no-key state on the rendered page); email + password is
+     the second door; /recover renders formless honest copy
+     (the /recover POST handler stands, proven by the recovery
+     walk near the top of this suite). The catalog does not
+     move: 2,700 live / 0 deck, 51 series (fix43 pins it). */
+  t('fix44: the build stamp is 2026.12.02.44', seed.BUILD === '2026.12.02.44');
+  const src44 = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
+  const auth44 = src44.slice(src44.indexOf('function authPage'), src44.indexOf('function recoverPage'));
+  t('fix44: in authPage the hub door — labeled exactly "Sign in with Face ID" — is built before the email+password form, and no member-key form is built at all',
+    auth44.includes('Sign in with Face ID') && auth44.indexOf('Sign in with Face ID') < auth44.indexOf('<form method=') &&
+    !auth44.includes('action="/signin/gk-key"') && !auth44.includes('Sign in with my Member Key'));
+  const rec44 = src44.slice(src44.indexOf('function recoverPage'), src44.indexOf('function profilePage'));
+  t('fix44: recoverPage builds no form and no key field — formless honest copy only',
+    !rec44.includes('<form') && !rec44.includes('memberKey') && rec44.includes('no member-key form'));
+  const j44 = jar();
+  await req(j44, 'POST', '/age/enter');
+  r = await req(j44, 'GET', '/signin');
+  t('fix44: the rendered sign-in page carries no member-key form anywhere — no gk-key action, no key input, no Member Key card',
+    r.status === 200 && !r.text.includes('/signin/gk-key') && !r.text.includes('Sign in with my Member Key') &&
+    !r.text.includes('Gatekeeper Member Key') && !r.text.includes('name="key"') && !r.text.includes('Recover with your member key'));
+  t('fix44: the rendered sign-in page keeps the email+password door — its form stands with email and password fields',
+    r.text.includes('action="/signin"') && r.text.includes('name="email"') && r.text.includes('name="password"'));
+  r = await req(j44, 'GET', '/recover');
+  t('fix44: the rendered recover page is formless honest copy — no recover form, no key field, the keeper road named plainly',
+    r.status === 200 && !r.text.includes('action="/recover"') && !r.text.includes('name="memberKey"') &&
+    r.text.includes('no member-key form') && r.text.includes('keeper restores access'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();

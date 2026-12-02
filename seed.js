@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.02.43';
+const BUILD = '2026.12.02.44';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -437,6 +437,24 @@ const BUILD = '2026.12.02.43';
    The device-pass / SSO bridge code of builds .41/.42 rides
    untouched. The full run record stands in
    gating-2026-12-02/ beside this house's design files. */
+
+/* Build 2026.12.02.44 — THE NO-KEY PASS (Steven's no-key
+   standard of 2026-12-01, the finisher's prepared Reel pass,
+   shipped the moment the Dec 2 gating build .43 landed). The
+   sign-in page is reordered and cleaned: the Gatekeeper hub
+   door stands FIRST, labeled with Steven's named words
+   "Sign in with Face ID"; email + password is the second
+   door; the Gatekeeper Member Key card — the last member-key
+   form on any house — is removed whole. /recover is reframed
+   to formless honest copy: no key-typed form, no reset email
+   promised (this house sends none); lost access runs through
+   the keeper, who verifies the member from the Member Key
+   standing on their account as its recovery identifier. The
+   /signin/gk-key and /recover POST handlers stand server-side
+   per the hub precedent; the gk standing door, the gate
+   landing, device-pass consumption and the age gate's first
+   place are untouched. The catalog does not move: the house
+   stands at 2,700 live / 0 deck and 51 series. */
 
 /* Build 2026.12.01.41 — THE ONE MEMBERSHIP ARRIVES (Steven's
    orders of 2026-12-01: ONE MEMBERSHIP ACROSS ALL HOUSES, the

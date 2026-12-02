@@ -2477,41 +2477,50 @@ function authPage(req, mode, err) {
   let body = '<h1>' + (isJoin ? 'Join the Reel — free' : 'Sign in') + '</h1>' +
     '<p class="lede">' + (isJoin ? 'Free to join, free forever. No card, no tiers — every member feature is free for every member.' : 'Welcome back to your shelves.') + '</p>';
   if (err) body += '<div class="err">' + esc(err) + '</div>';
+  /* The hub door FIRST (build 2026.12.02.44, the no-key pass;
+     design §2c of build 2026.12.01.42): the Face ID ceremony
+     belongs to the hub's own origin, so here it is a door, not
+     a form — the hub signs the member in and returns them to
+     their profile with a mint pass. Shown only while the
+     device-cookie pass stands armed; the door itself lives
+     behind the age gate like every sign-in road in this house.
+     It carries Steven's named label, exactly: Sign in with
+     Face ID. */
+  if (!isJoin && gkArmed()) {
+    const begin = GK_HUB_URL + '/__gk/sso/begin?house=reel&return=' + encodeURIComponent(gkHouseOrigin(req) + '/profile');
+    body += '<div class="card"><p class="small" style="margin-top:0">Fastest way in: your passkey lives at the Gatekeeper — sign in there with Face ID and you are signed in here too, and this device\u2019s cookie is planted for every house.</p>' +
+      '<a class="btn brass" href="' + esc(begin) + '" style="width:100%">Sign in with Face ID</a></div>';
+  }
   body += '<div class="card"><form method="POST" action="/' + mode + '">' +
     (isJoin ? '<label>Your name</label><input name="name" required autocomplete="name">' : '') +
     '<label>Email</label><input name="email" type="email" required autocomplete="email">' +
     '<label>Password</label><input name="password" type="password" required autocomplete="' + (isJoin ? 'new-password' : 'current-password') + '">' +
     '<button class="btn primary" type="submit" style="width:100%">' + (isJoin ? 'Join free' : 'Sign in') + '</button></form>' +
-    (isJoin ? '<p class="small">Already a member? <a href="/signin">Sign in</a></p>' : '<p class="small">New here? <a href="/join">Join free</a> · Lost your password? <a href="/recover">Recover with your member key</a></p>') + '</div>';
-  /* The Gatekeeper member key door (build 2026.12.01.41): one
-     membership across every house — the hub's key opens the Reel
-     too, and arriving through the Gatekeeper's gate signs a member
-     in with no form at all. */
-  if (!isJoin) body += '<div class="card"><form method="POST" action="/signin/gk-key">' +
-    '<label>Gatekeeper Member Key</label><input name="key" type="password" autocomplete="off">' +
-    '<button class="btn brass" type="submit" style="width:100%">Sign in with my Member Key</button></form>' +
-    '<p class="small">One membership across every house: your Gatekeeper member key opens the Reel too — and arriving through the Gatekeeper\u2019s gate signs you in with no form at all.</p></div>';
-  /* Passkey and Google (build 2026.12.01.42, design §2c): those
-     ceremonies belong to the hub's own origin, so here they are
-     a door, not a form — the hub signs the member in and returns
-     them to their profile with a mint pass. Shown only while the
-     device-cookie pass stands armed; the door itself lives
-     behind the age gate like every sign-in road in this house. */
-  if (!isJoin && gkArmed()) {
-    const begin = GK_HUB_URL + '/__gk/sso/begin?house=reel&return=' + encodeURIComponent(gkHouseOrigin(req) + '/profile');
-    body += '<div class="card"><p class="small" style="margin-top:0">Passkeys and Google live at the Gatekeeper — your face or your Google account there signs you in here too, and plants this device\u2019s cookie for every house.</p>' +
-      '<a class="btn" href="' + esc(begin) + '" style="width:100%">Sign in with a passkey or Google</a></div>';
-  }
+    (isJoin ? '<p class="small">Already a member? <a href="/signin">Sign in</a></p>' : '<p class="small">New here? <a href="/join">Join free</a> · Lost your password? <a href="/recover">Recover your account</a></p>') + '</div>';
+  /* Build 2026.12.02.44: the Gatekeeper Member Key card that
+     stood here (build 2026.12.01.41) is removed whole, per
+     Steven's no-key standard — no member-key form stands on
+     any sign-in surface. The /signin/gk-key POST handler
+     stands server-side per the hub precedent, and arriving
+     through the Gatekeeper's gate still signs a member in
+     with no form at all. */
   return layout(req, isJoin ? 'Join free' : 'Sign in', body);
 }
 
 function recoverPage(req, err, ok) {
-  let body = '<h1>Recover your account</h1><p class="lede">Your member key is your recovery key — it is on your profile page.</p>';
+  /* Build 2026.12.02.44 (the no-key pass): this page is now
+     formless honest copy — there is no member-key form here
+     and no key field to type into. The /recover POST handler
+     stands server-side per the hub precedent; this rendering
+     simply no longer offers a key-typed road, and promises no
+     reset email this house does not send. */
+  let body = '<h1>Recover your account</h1><p class="lede">There is no member-key form — nobody types a key to come home.</p>';
   if (err) body += '<div class="err">' + esc(err) + '</div>';
   if (ok) body += '<div class="ok">Password reset. <a href="/signin">Sign in</a> with the new one.</div>';
-  body += '<div class="card"><form method="POST" action="/recover"><label>Email</label><input name="email" type="email" required>' +
-    '<label>Member key</label><input name="memberKey" required><label>New password</label><input name="password" type="password" required>' +
-    '<button class="btn primary" type="submit" style="width:100%">Reset password</button></form></div>';
+  body += '<div class="card"><p style="margin-top:0">Locked out, or forgotten your password? The keeper restores access by hand:</p>' +
+    '<p class="small">Write to the keeper from the email on your account through the <a href="/contact">Contact page</a> and say you are locked out of the Reel. Your Member Key stands on your account as your recovery identifier — its Key ID shows on your profile when you are signed in — and locked out of everything, the keeper verifies it is you from that key and restores you.</p>' +
+    '<p class="small">This house sends no password-reset emails, so there is no reset form to fill in here and no email to wait for — the keeper\u2019s reply is the road back in.</p>' +
+    '<p style="margin-bottom:0"><a class="btn" href="/signin">Back to sign in</a></p></div>';
   return layout(req, 'Recover', body);
 }
 
