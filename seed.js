@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.01.41';
+const BUILD = '2026.12.01.42';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"

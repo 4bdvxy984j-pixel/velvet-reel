@@ -200,11 +200,16 @@ function landHubMember(claims) {
     store.normMember(mem);
     S().members[mem.id] = mem; S().memberByEmail[email] = mem.id;
   }
-  const before = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier)].join('|');
+  const before = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier), mem.gkDeviceId || ''].join('|');
   mem.gkMemberId = claims.mid;
   mem.gkRank = claims.rank;
   mem.gkMultiplier = claims.mult;
-  const after = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier)].join('|');
+  /* build 2026.12.01.42: a landing that carries a hub device (a
+     mint pass, §3 of the device-cookie design) stamps it on the
+     record too — the session itself carries it for the §5
+     re-check (see gkStartSession below). */
+  if (claims.device) mem.gkDeviceId = String(claims.device);
+  const after = [mem.gkMemberId || '', mem.gkRank || '', String(mem.gkMultiplier), mem.gkDeviceId || ''].join('|');
   if (before !== after) store.saveNow();
   return mem;
 }
@@ -228,6 +233,315 @@ async function gkLanding(req, res) {
   } catch (e) {
     console.error('[gk] landing failed, visitor left as guest:', e && e.message);
   }
+}
+
+/* ---------- the device-cookie pass (build 2026.12.01.42) ----------
+   The device-cookie + master-hub design
+   (~/workspace/goals/one-membership-across-all-houses/files/
+   device-cookie-master-hub-design.md, §2–§5) — the Reel's half.
+   Steven's decision 2 stands over all of it: THE AGE GATE STANDS
+   FIRST for everyone, hub members included. Every piece below
+   runs only past the age gate in the request handler — a request
+   that has not confirmed 18+ gets the age gate, never a bounce,
+   never a landing, and a mint pass in its hand is not even read.
+
+   — ARM CHECK (§5's secret law, sharpened): the new behaviors
+     arm ONLY when (a) GK_MEMBERSHIP_SECRET stands in the env AND
+     (b) a signed hub terms answer carries features.deviceCookie
+     (cached five minutes on a trusted answer, thirty seconds on
+     a failure). Not armed → the house behaves EXACTLY as build
+     .41: the Stage 2 gate door and key door above keep their
+     .41 shape, native sign-in/join is the only sign-in, and no
+     bounce is ever offered.
+   — AUTH RELAY (§2a/b): the sign-in's email+password and the
+     member-key door relay server-to-server to the hub's auth
+     door; a signed ok + one-time ticket sends the browser once
+     through the hub's landing, which plants the device cookie
+     and returns with a mint pass. Passkey/Google (§2c) are a
+     door to the hub's own sign-in, never a form here.
+   — DIRECT-VISIT BOUNCE (§3): an age-confirmed guest on a
+     member-aware page (GK_BOUNCE_* below) is sent once per
+     fifteen minutes to the hub's check; a mint pass lands them,
+     a guest marker serves them as a guest, and two returns with
+     neither answer pause checks for that browser for 24 hours.
+   — STANDING DOOR (§4): GET /__gk/standing answers the hub's
+     profile aggregation, signed, behind the house secret alone
+     (server-to-server; the age gate does not apply to it).
+   — DEVICE RE-CHECK (§5): hub-born sessions carry the hub
+     deviceId in a parallel meta map (S().gkSessionMeta — the
+     sessions map itself keeps its .41 token → memberId shape);
+     past the session's half-life the device is re-verified at
+     the hub, and a signed alive:false ends the session. The
+     half-life defaults to fifteen days (half the session
+     cookie's thirty) and is settable for tests via
+     GK_DEVICE_HALF_LIFE_MS. Hub unreachable → fail open + log. */
+const GK_HOUSE_ID = 'reel';
+const GK_DEVICE_HALF_LIFE_MS = Math.max(250, Number(process.env.GK_DEVICE_HALF_LIFE_MS || 15 * 24 * 3600 * 1000) || 15 * 24 * 3600 * 1000);
+const gkArm = { at: 0, ok: false, armed: false };
+async function gkFetchJson(urlPath, opts) {
+  opts = opts || {};
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 2500);
+  try {
+    const res = await fetch(GK_HUB_URL + urlPath, {
+      method: opts.method || 'GET',
+      headers: { 'content-type': 'application/json', 'x-gk-house-secret': GK_MEMBERSHIP_SECRET },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      signal: ctl.signal,
+    });
+    const data = await res.json().catch(() => null);
+    return { status: res.status, data };
+  } catch (e) {
+    return null;
+  } finally { clearTimeout(timer); }
+}
+async function gkRefreshArm() {
+  if (!gkHubEnabled()) { gkArm.armed = false; gkArm.ok = false; gkArm.at = Date.now(); return false; }
+  const ttl = gkArm.ok ? 5 * 60 * 1000 : 30 * 1000;
+  if (gkArm.at && Date.now() - gkArm.at < ttl) return gkArm.armed;
+  gkArm.at = Date.now();
+  const r = await gkFetchJson('/__gk/api/membership/terms');
+  if (r && r.data && r.data.ok === true && gkAnswerTrusted(r.data)) {
+    gkArm.ok = true;
+    gkArm.armed = !!(r.data.features && r.data.features.deviceCookie);
+    if (!gkArm.armed) console.error('[gk] hub terms carry no deviceCookie feature — device-cookie pass stays disarmed (.41 behavior)');
+  } else {
+    gkArm.ok = false;
+    gkArm.armed = false;
+    console.error('[gk] hub terms unread — device-cookie pass disarmed, house behaves as build .41');
+  }
+  return gkArm.armed;
+}
+function gkArmed() { return gkArm.armed; }
+/* §2a/b: relay one credential to the hub's auth door. Returns the
+   signed answer, or null when the hub is unreachable or its
+   answer cannot be trusted (the caller then fails open to the
+   house's own doors, exactly as .41). Credentials transit this
+   server once, over the fetch above; they are never stored,
+   logged, or cached here. */
+async function gkAuthRelay(method, fields) {
+  const r = await gkFetchJson('/__gk/api/membership/auth', { method: 'POST', body: Object.assign({ house: GK_HOUSE_ID, method }, fields) });
+  if (!r || !r.data || typeof r.data !== 'object' || !gkAnswerTrusted(r.data)) {
+    if (r) console.error('[gk] hub auth answer untrusted — relay declined, house doors decide');
+    return null;
+  }
+  return r.data;
+}
+function gkHubLandUrl(ticket) {
+  return GK_HUB_URL + '/__gk/sso/land?ticket=' + encodeURIComponent(String(ticket));
+}
+function gkHouseOrigin(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() || 'http';
+  return proto + '://' + String(req.headers.host || 'localhost');
+}
+/* Signed one-purpose passes (§3): base64url(payload) + "." +
+   HMAC-SHA256(secret, "<prefix>" + data) — the gate pass's own
+   shape, a different prefix per purpose so no pass can be spent
+   at the wrong door. */
+function gkParseSignedPass(token, prefix) {
+  const t = String(token || '');
+  const dot = t.indexOf('.');
+  if (dot < 1) return null;
+  const data = t.slice(0, dot);
+  const sig = t.slice(dot + 1);
+  const expected = crypto.createHmac('sha256', GK_MEMBERSHIP_SECRET).update(prefix + data).digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(sig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const c = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    return c && typeof c === 'object' ? c : null;
+  } catch { return null; }
+}
+const gkSeenJti = new Map(); // jti -> expiry — a mint pass is single-use inside its window
+function gkVerifyMint(token) {
+  const c = gkParseSignedPass(token, 'gk-mint.');
+  if (!c) return null;
+  if (c.house !== GK_HOUSE_ID || !c.mid || !c.email) return null;
+  const iat = Number(c.iat || 0);
+  if (!iat || Date.now() - iat > 60 * 1000 || iat - Date.now() > 60 * 1000) return null;
+  if (!c.jti) return null;
+  const now = Date.now();
+  for (const [k, exp] of gkSeenJti) if (exp < now) gkSeenJti.delete(k);
+  if (gkSeenJti.has(String(c.jti))) return null;
+  gkSeenJti.set(String(c.jti), now + 60 * 1000);
+  return {
+    mid: String(c.mid), email: String(c.email), rank: String(c.rank || 'FREE'),
+    mult: c.mult === null || c.mult === undefined ? null : Number(c.mult),
+    badges: Array.isArray(c.badges) ? c.badges.map(String) : [],
+    device: c.device ? String(c.device) : null,
+  };
+}
+function gkVerifyGuest(token) {
+  const c = gkParseSignedPass(token, 'gk-guest.');
+  if (!c || c.house !== GK_HOUSE_ID) return false;
+  const iat = Number(c.iat || 0);
+  return !!iat && Date.now() - iat <= 5 * 60 * 1000 && iat - Date.now() <= 60 * 1000;
+}
+/* Session helpers: the sessions map keeps its .41 shape; hub-born
+   sessions additionally stand in the meta map with their device. */
+function gkSessionMeta() {
+  const s = S();
+  if (!s.gkSessionMeta || typeof s.gkSessionMeta !== 'object' || Array.isArray(s.gkSessionMeta)) s.gkSessionMeta = {};
+  return s.gkSessionMeta;
+}
+function queueCookie(res, str) {
+  const prev = res.getHeader('Set-Cookie');
+  if (!prev) res.setHeader('Set-Cookie', str);
+  else if (Array.isArray(prev)) res.setHeader('Set-Cookie', prev.concat(str));
+  else res.setHeader('Set-Cookie', [prev, str]);
+}
+function gkStartSession(req, res, mem, deviceId) {
+  const tok = store.id(18);
+  S().sessions[tok] = mem.id;
+  if (deviceId) gkSessionMeta()[tok] = { deviceId: String(deviceId), born: Date.now(), checkedAt: Date.now() };
+  store.saveNow();
+  const cookie = 'vr_session=' + tok;
+  req.headers.cookie = req.headers.cookie ? req.headers.cookie + '; ' + cookie : cookie;
+  queueCookie(res, cookie + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax');
+  return tok;
+}
+/* §3 steps 4–5: a returning bounce carries ?gk_mint= or ?gk_guest=.
+   Either way the pass is consumed here and the browser is sent to
+   the same URL clean — a pass never lingers in an address bar, a
+   history entry, or a second load. A pass that fails verification
+   lands nobody and still ends the bounce (gk_checked stands), so
+   a forged pass cannot start a bounce loop. */
+function gkMintGuestStep(req, res, url) {
+  if (req.method !== 'GET') return false;
+  const mint = url.searchParams.get('gk_mint');
+  const guest = url.searchParams.get('gk_guest');
+  if (!mint && !guest) return false;
+  if (!gkArmed()) return false; // not armed: these parameters are not ours to honor (.41 behavior)
+  const clean = new URL(url.toString());
+  clean.searchParams.delete('gk_mint');
+  clean.searchParams.delete('gk_guest');
+  const target = clean.pathname + clean.search;
+  queueCookie(res, 'gk_bpending=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+  if (mint) {
+    const claims = gkVerifyMint(mint);
+    if (claims) {
+      const mem = landHubMember(claims);
+      if (mem) gkStartSession(req, res, mem, claims.device);
+    } else {
+      queueCookie(res, 'gk_checked=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
+      console.error('[gk] a mint pass failed verification — nobody landed');
+    }
+  } else if (!gkVerifyGuest(guest)) {
+    console.error('[gk] a guest marker failed verification — treated as no answer');
+  } else {
+    queueCookie(res, 'gk_checked=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
+  }
+  res.writeHead(302, { Location: target });
+  res.end();
+  return true;
+}
+/* §5: the device re-check. A hub-born session past its half-life
+   asks the hub whether its device still stands; a signed
+   alive:false (or a signed ok:false — the device is a stranger)
+   ends the session on the spot. Anything else — hub down,
+   unsigned, slow — fails open and says so in the log. */
+async function gkDeviceRecheck(req, res) {
+  try {
+    const tok = parseCookies(req).vr_session;
+    if (!tok) return;
+    const meta = gkSessionMeta()[tok];
+    if (!meta || !meta.deviceId) return;
+    if (Date.now() - Number(meta.checkedAt || 0) < GK_DEVICE_HALF_LIFE_MS) return;
+    meta.checkedAt = Date.now();
+    store.save();
+    const r = await gkFetchJson('/__gk/api/membership/verify', { method: 'POST', body: { device: meta.deviceId } });
+    if (!r || !r.data || !gkAnswerTrusted(r.data)) {
+      console.error('[gk] device re-check unanswered or untrusted — failing open');
+      return;
+    }
+    if (r.data.alive === false || r.data.ok === false) {
+      delete S().sessions[tok];
+      delete gkSessionMeta()[tok];
+      store.saveNow();
+      queueCookie(res, 'vr_session=; Path=/; Max-Age=0');
+      console.error('[gk] the hub reports this device signed out — the Reel session ends with it');
+    }
+  } catch (e) {
+    console.error('[gk] device re-check failed — failing open:', e && e.message);
+  }
+}
+/* §3 steps 1–2: the bounce. The route list is the bridge config:
+   the member-aware pages a guest can also be served — the home
+   shelves and everything a member reads. NEVER bounced: /api/*,
+   /__gk/*, the deck, media/asset paths (a file extension), the
+   age-gate road itself, and the whole auth road (/signin, /join,
+   /recover, /signout) — those stand behind the age gate on their
+   own terms, and a guest must always be able to reach them. */
+const GK_BOUNCE_EXACT = new Set(['/', '/profile', '/collections', '/series', '/models', '/search', '/links', '/contact']);
+const GK_BOUNCE_PREFIX = ['/type/', '/collection/', '/company/', '/watch/', '/model/', '/series/'];
+function gkBounceEligible(req, path) {
+  if (req.method !== 'GET') return false;
+  if (path.startsWith('/api/') || path.startsWith('/__gk/') || path.startsWith('/deck')) return false;
+  if (path === '/signin' || path === '/join' || path === '/recover' || path === '/signout' || path === '/age/enter') return false;
+  if (/\.[a-z0-9]{2,5}$/i.test(path)) return false;
+  const dest = String(req.headers['sec-fetch-dest'] || '');
+  if (dest) { if (dest !== 'document') return false; }
+  else if (!String(req.headers.accept || '').includes('text/html')) return false;
+  return GK_BOUNCE_EXACT.has(path) || GK_BOUNCE_PREFIX.some(p => path.startsWith(p));
+}
+function gkBounceStep(req, res, url, cookies) {
+  if (!gkArmed()) return false;
+  const path = url.pathname;
+  /* a bounce that came back with neither a pass nor a marker:
+     the hub was asked and did not answer properly. Strike it;
+     the second strike pauses hub checks for this browser for
+     24 hours and the house stands on its own feet (.41). */
+  if (cookies.gk_bpending && !url.searchParams.get('gk_mint') && !url.searchParams.get('gk_guest')) {
+    queueCookie(res, 'gk_bpending=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+    if (gkBounceEligible(req, path)) {
+      const strikes = Number(cookies.gk_strikes || 0) + 1;
+      if (strikes >= 2) {
+        queueCookie(res, 'gk_checked=1; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax');
+        queueCookie(res, 'gk_strikes=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+        console.error('[gk] two bounce returns with no hub answer — hub checks paused for this browser for 24 hours');
+      } else {
+        queueCookie(res, 'gk_strikes=' + strikes + '; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax');
+        console.error('[gk] a bounce returned with no hub answer — strike ' + strikes);
+      }
+    }
+    return false;
+  }
+  if (member(req)) return false;
+  if (cookies.gk_checked) return false;
+  if (!gkBounceEligible(req, path)) return false;
+  const ret = gkHouseOrigin(req) + url.pathname + url.search;
+  queueCookie(res, 'gk_checked=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
+  queueCookie(res, 'gk_bpending=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
+  res.writeHead(302, { Location: GK_HUB_URL + '/__gk/sso/check?house=' + GK_HOUSE_ID + '&return=' + encodeURIComponent(ret) });
+  res.end();
+  return true;
+}
+/* §4: the standing door. Server-to-server — the house secret is
+   the credential, so the age gate does not apply (the handler
+   answers this road before it). The answer is signed in the
+   contract's own scheme so the hub can prove it came from here.
+   The Reel is free and unmetered, and its tile says so in the
+   house's own words. */
+function gkStandingAnswer(req, url) {
+  const given = String((req.headers && req.headers['x-gk-house-secret']) || '');
+  if (!gkHubEnabled() || given.length !== GK_MEMBERSHIP_SECRET.length ||
+      !crypto.timingSafeEqual(Buffer.from(given, 'utf8'), Buffer.from(GK_MEMBERSHIP_SECRET, 'utf8'))) return null;
+  const mid = String(url.searchParams.get('member') || '');
+  const mem = mid ? (Object.values(S().members).find(x => x.gkMemberId && x.gkMemberId === mid) || null) : null;
+  const payload = {
+    ok: true, house: GK_HOUSE_ID,
+    member: mem ? { linked: true, localName: mem.name } : { linked: false, localName: null },
+    rankSeen: mem ? (mem.gkRank || null) : null,
+    multiplierApplied: mem ? (mem.gkMultiplier === undefined ? null : mem.gkMultiplier) : null,
+    numbers: mem ? [
+      { label: 'Member since', value: String(mem.createdAt || '').slice(0, 10) },
+      { label: 'Standing', value: String(mem.gkRank || 'FREE') + ' — the Reel is free and unmetered' },
+    ] : [],
+    updatedAt: store.nowISO(),
+  };
+  payload.sig = crypto.createHmac('sha256', GK_MEMBERSHIP_SECRET).update(gkStableStringify(payload)).digest('hex');
+  return payload;
 }
 
 function liveVideos() {
@@ -2177,6 +2491,17 @@ function authPage(req, mode, err) {
     '<label>Gatekeeper Member Key</label><input name="key" type="password" autocomplete="off">' +
     '<button class="btn brass" type="submit" style="width:100%">Sign in with my Member Key</button></form>' +
     '<p class="small">One membership across every house: your Gatekeeper member key opens the Reel too — and arriving through the Gatekeeper\u2019s gate signs you in with no form at all.</p></div>';
+  /* Passkey and Google (build 2026.12.01.42, design §2c): those
+     ceremonies belong to the hub's own origin, so here they are
+     a door, not a form — the hub signs the member in and returns
+     them to their profile with a mint pass. Shown only while the
+     device-cookie pass stands armed; the door itself lives
+     behind the age gate like every sign-in road in this house. */
+  if (!isJoin && gkArmed()) {
+    const begin = GK_HUB_URL + '/__gk/sso/begin?house=reel&return=' + encodeURIComponent(gkHouseOrigin(req) + '/profile');
+    body += '<div class="card"><p class="small" style="margin-top:0">Passkeys and Google live at the Gatekeeper — your face or your Google account there signs you in here too, and plants this device\u2019s cookie for every house.</p>' +
+      '<a class="btn" href="' + esc(begin) + '" style="width:100%">Sign in with a passkey or Google</a></div>';
+  }
   return layout(req, isJoin ? 'Join free' : 'Sign in', body);
 }
 
@@ -2328,6 +2653,11 @@ function profilePage(req) {
      the profile either — recommendations live only in the member
      sidebar now (see memberSidebar). */
   body += '<div class="card"><h3 style="margin-top:0">Your member key (recovery)</h3><p>Keep this somewhere safe — it is the only way back in if you lose your password.</p><p class="kv">' + esc(m.memberKey) + '</p></div>';
+  /* Sign-out copy (build 2026.12.01.42, design §2): the two
+     sign-outs named plainly — this house's button ends the Reel
+     only; signing a DEVICE out lives on the Gatekeeper profile,
+     where every signed-in device is listed by name. */
+  body += '<div class="card"><h3 style="margin-top:0">Sign out</h3><p>Signing out here ends the Reel on this device only — your other houses stay as they are. To sign a device out of every house at once, open your profile at the Gatekeeper, where every signed-in device is listed by name.</p><p style="margin-bottom:0"><a class="btn" href="/signout">Sign out of the Reel</a></p></div>';
   const section = (t, vids, empty) => '<h2>' + t + '</h2>' + (vids.length ? '<div class="grid">' + vids.map(v => tile(v, m)).join('') + '</div>' : '<p class="lede">' + empty + '</p>');
   body += section('Continue watching', cont, 'Films you open will wait for you here.');
   body += section('Favorites', favFilms, 'Tap the heart on any film and it lands here.');
@@ -2438,6 +2768,17 @@ const server = http.createServer(async (req, res) => {
   try {
     if (path === '/api/version') return json(200, { house: 'the-velvet-reel', build: seed.BUILD, ok: true });
 
+    /* The standing door (build 2026.12.01.42, design §4):
+       server-to-server — the house secret is the credential, so
+       this road stands BEFORE the age gate, which governs
+       browsers, not the hub. A wrong or absent secret gets 401
+       and nothing else. */
+    if (path === '/__gk/standing' && req.method === 'GET') {
+      const ans = gkStandingAnswer(req, url);
+      if (!ans) return json(401, { ok: false, error: 'house secret required' });
+      return json(200, ans);
+    }
+
     // age gate
     const cookies = parseCookies(req);
     if (path === '/age/enter' && req.method === 'POST') {
@@ -2451,6 +2792,19 @@ const server = http.createServer(async (req, res) => {
     // signed pass lands them signed in — see the bridge above. The
     // age gate above still stands first, for members as for guests.
     await gkLanding(req, res);
+
+    /* The device-cookie pass (build 2026.12.01.42): every step
+       below stands BEHIND the age gate (Steven's decision 2) —
+       nothing here can run for a visitor who has not confirmed
+       18+, and a mint pass in an unconfirmed request's hand is
+       never even read. Order: read the arm state, consume a
+       returning bounce's pass or marker, re-check a hub-born
+       session's device, then — only for an age-confirmed guest
+       on a member-aware page — offer the one bounce. */
+    await gkRefreshArm();
+    if (gkMintGuestStep(req, res, url)) return;
+    await gkDeviceRecheck(req, res);
+    if (gkBounceStep(req, res, url, cookies)) return;
 
     if (path === '/' && req.method === 'GET') return send(200, homePage(req));
     let m;
@@ -2512,6 +2866,21 @@ const server = http.createServer(async (req, res) => {
     if (path === '/signin' && req.method === 'POST') {
       const b = await readBody(req);
       const email = String(b.email || '').toLowerCase().trim();
+      /* The auth relay (build 2026.12.01.42, design §2a): armed,
+         the hub checks the password — this house never checks a
+         hub member's password itself. A signed ok + ticket sends
+         the browser once through the hub's landing, which plants
+         the device cookie and returns with a mint pass. A signed
+         ok:false, an unreachable hub, or a disarmed bridge all
+         fall through to the Reel's own door below, unchanged —
+         native sign-in keeps working (the fail-open law). */
+      if (gkArmed()) {
+        const relay = await gkAuthRelay('password', { email, password: String(b.password || '') });
+        if (relay && relay.ok === true && relay.ticket && relay.member) {
+          return redirect(gkHubLandUrl(relay.ticket));
+        }
+        if (relay) console.error('[gk] the hub did not land this sign-in — the Reel\u2019s own door decides');
+      }
       const mem = S().members[S().memberByEmail[email] || ''];
       if (!mem || !store.checkPassword(b.password || '', mem.pass)) return send(200, authPage(req, 'signin', 'Email or password not recognised.'));
       const tok = store.id(18); S().sessions[tok] = mem.id; store.saveNow();
@@ -2522,6 +2891,21 @@ const server = http.createServer(async (req, res) => {
        membership the gate door lands — one member, every door. */
     if (path === '/signin/gk-key' && req.method === 'POST') {
       const b = await readBody(req);
+      /* The auth relay (build 2026.12.01.42, design §2b): armed,
+         the key is relayed to the hub's auth door and a signed
+         ok + ticket lands the member through the hub, planting
+         the device cookie. A signed ok:false is the normal key
+         error. An unreachable hub falls through to the Stage 2
+         verify door below — the .41 door, kept whole as the
+         not-armed fallback. */
+      if (gkArmed()) {
+        const relay = await gkAuthRelay('key', { key: String(b.key || '') });
+        if (relay && relay.ok === true && relay.ticket && relay.member) {
+          return redirect(gkHubLandUrl(relay.ticket));
+        }
+        if (relay && relay.ok === false) return send(200, authPage(req, 'signin', 'That Gatekeeper member key did not open the Reel. Check it and try again.'));
+        if (relay) console.error('[gk] hub key relay answered without a landing — the verify door decides');
+      }
       const hubMember = await gkVerifyKey(b.key || '');
       if (!hubMember) return send(200, authPage(req, 'signin', 'That Gatekeeper member key did not open the Reel. Check it and try again.'));
       const mem = landHubMember({
@@ -2533,7 +2917,7 @@ const server = http.createServer(async (req, res) => {
       return redirect('/profile', { 'Set-Cookie': 'vr_session=' + tok + '; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax' });
     }
     if (path === '/signout') {
-      const t = cookies.vr_session; if (t) delete S().sessions[t]; store.save();
+      const t = cookies.vr_session; if (t) { delete S().sessions[t]; if (S().gkSessionMeta) delete S().gkSessionMeta[t]; } store.save();
       return redirect('/', { 'Set-Cookie': 'vr_session=; Path=/; Max-Age=0' });
     }
     if (path === '/recover' && req.method === 'GET') return send(200, recoverPage(req));

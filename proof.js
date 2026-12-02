@@ -1168,7 +1168,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.01.41', seed.BUILD === '2026.12.01.41');
+  t('profile8: build is 2026.12.01.42', seed.BUILD === '2026.12.01.42');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2417,7 +2417,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.01.41 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.01.41');
+  t('fix35: the build stamp is 2026.12.01.42 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.01.42');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2551,7 +2551,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.01.41 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.01.41');
+  t('fix36: the build stamp is 2026.12.01.42 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.01.42');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2598,7 +2598,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.01.41', seed.BUILD === '2026.12.01.41');
+  t('fix39: the build stamp is 2026.12.01.42', seed.BUILD === '2026.12.01.42');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -2755,6 +2755,42 @@ async function main() {
   t('fix41: a key the hub does not know opens nothing',
     r.status === 200 && r.text.includes('did not open the Reel') && !badKeyJar.cookies.vr_session);
   hub41.close();
+
+  /* fix42 (build 2026.12.01.42): THE DEVICE-COOKIE PASS — the
+     full behavior (relay, bounce, re-check) is proven by
+     device-boot-test.js against a feature-carrying mock hub.
+     This suite's mock hub41 carries no terms door at all, so the
+     pass stands DISARMED here — which is itself a proof: the
+     house behaves exactly as .41. What can be proven here is
+     the standing door (design §4 — the house secret alone is
+     its credential) and the sign-out copy (design §2). */
+  r = await req(jar(), 'GET', '/__gk/standing?member=hubmem41', null, { 'x-gk-house-secret': GK_SECRET_41 });
+  let stand42 = null;
+  try { stand42 = JSON.parse(r.text); } catch (e) { /* parsed below */ }
+  t('fix42: the standing door answers the hub signed — linked member, rank and multiplier as carried, the Reel\u2019s own numbers',
+    r.status === 200 && !!stand42 && stand42.ok === true && stand42.house === 'reel' &&
+    stand42.member.linked === true && typeof stand42.member.localName === 'string' &&
+    stand42.rankSeen === 'PAID' && stand42.multiplierApplied === 10 &&
+    Array.isArray(stand42.numbers) && stand42.numbers.length === 2 &&
+    stand42.numbers[0].label === 'Member since' && stand42.numbers[1].label === 'Standing' &&
+    stand42.numbers[1].value.includes('the Reel is free and unmetered') &&
+    (() => { const { sig, ...rest } = stand42; return sig === sign41(rest); })());
+  r = await req(jar(), 'GET', '/__gk/standing?member=hubmem41');
+  t('fix42: the standing door refuses a caller without the house secret — 401 and nothing else',
+    r.status === 401 && !r.text.includes('localName'));
+  r = await req(jar(), 'GET', '/__gk/standing?member=no-such-member', null, { 'x-gk-house-secret': GK_SECRET_41 });
+  let stand42b = null;
+  try { stand42b = JSON.parse(r.text); } catch (e) { /* parsed below */ }
+  t('fix42: an unlinked hub member reads linked:false with empty numbers — signed, never a guessed standing',
+    r.status === 200 && !!stand42b && stand42b.member.linked === false &&
+    Array.isArray(stand42b.numbers) && stand42b.numbers.length === 0 &&
+    (() => { const { sig, ...rest } = stand42b; return sig === sign41(rest); })());
+  r = await req(gkJar, 'GET', '/profile');
+  t('fix42: the profile\u2019s sign-out copy says the Reel\u2019s sign-out ends the Reel only — device sign-out lives on the Gatekeeper profile',
+    r.status === 200 && r.text.includes('ends the Reel on this device only') && r.text.includes('sign a device out of every house'));
+  r = await req(keyJar, 'GET', '/signin');
+  t('fix42: disarmed (this mock hub carries no deviceCookie feature) the sign-in page grows no passkey door — pure .41',
+    r.status === 200 && !r.text.includes('sso/begin'));
 
   console.log('\\nPROOFS: ' + pass + '/' + (pass + fail) + (fail ? ' — FAILURES: ' + failures.join(' | ') : ''));
   server.close();
