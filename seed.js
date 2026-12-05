@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.04.47';
+const BUILD = '2026.12.05.48';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -556,6 +556,36 @@ const BUILD = '2026.12.04.47';
    47 → 54, Girlsway 327 → 329 among them (794 filings over
    789 distinct films). The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design files. */
+
+/* Build 2026.12.05.48 — HUNT 38, DAY TWO (Steven's orders of
+   2026-12-03: 500 adds a day from the staged list until the
+   pool is worked through). Day two shelved the 3 surplus
+   gate passers day one left unshelved first, then gated the
+   pool's remainder in file order until 500 more films stood
+   shelved: 539 scans today (1,077 across the hunt), 500
+   passed all six gates and 39 died — Truth 31 (shouting
+   titles 14, titles too short 8, too few preview frames
+   4, forbidden wording 3, spam patterns 2), Life 3
+   (records gone at the source), Quality 5 (over three
+   hours, every one). The
+   shelved mix: dark 147, creampie-eating 125, Twistys 122,
+   rare-feet-deep 51, squirt 43, lesbian 12 — 210 from the
+   80% bucket and 290 from the 20% bucket, the reverse of
+   day one, because day one's walk through the 80% lanes
+   left the 20% lanes standing in the pool. The batch
+   shelves here in catalog-seed-142..150; 3 of today's
+   passers stay gated-live and unshelved, and 137
+   candidates stand ungated — the pool is NOT empty, so
+   the daily continuation stands for day three. No POV
+   record shelved, no bondage, no BLACKED in any form;
+   the series-place prints among the survivors shelve as
+   standalones and the places stay open. The house stands
+   at 8,106 live / 0 deck and 51 series. The company
+   filings followed the build-.33 derivation: Twistys
+   24 → 95 among them (875 filings over 870 distinct
+   films). The full run record stands in
+   hunt-38-deep-2026-12-03/ beside this house's design
+   files. */
 
 /* Build 2026.12.01.41 — THE ONE MEMBERSHIP ARRIVES (Steven's
    orders of 2026-12-01: ONE MEMBERSHIP ACROSS ALL HOUSES, the
@@ -1313,18 +1343,18 @@ const COMPANIES = [
     'v1cf38f9ee50ee3', 'v187c6edac6027c', 'v116bcbd52405e4', 'vbd57a4519534a1', 'v6a9c5f496da7c9', 'v7c85fe638a1bc7',
     'v702df65521af3f', 'v02ddd813b64768', 've5803186f8ee33', 'v41bd3b4c73fdee', 'v41b27185b942c2', 'vea3d576e5cac3b',
     'vb64cf9bc74b909', 'v5150cd034b0985', 'v7b378c5ae969e1', 'v2d2448a0b8c9e1', 'v11737a2d0651ee', 'v68216782934b9d',
-    'v78d78c0cf16cd7', 'v9caf9a5fc50b01', 'v07cca9b2de2c01', 'v19d5d961625d51', 'v2c8e11ed1db93e', 'v3c2cfdf7af851a', 'v6a4aa6dfd2632f', 'v78046962f7a5e7', 'v8a35727e44fd94', 'vc46706f20061f9', 'vfb2c0e6c0b42f4', 'vc5fe4af79404d0'
+    'v78d78c0cf16cd7', 'v9caf9a5fc50b01', 'v07cca9b2de2c01', 'v19d5d961625d51', 'v2c8e11ed1db93e', 'v3c2cfdf7af851a', 'v6a4aa6dfd2632f', 'v78046962f7a5e7', 'v8a35727e44fd94', 'vc46706f20061f9', 'vfb2c0e6c0b42f4', 'vc5fe4af79404d0', 'v2c3962cc534d9c'
   ] },
   { slug: 'massage-rooms', name: 'Massage Rooms', films: [
     'vf43a59a35fe662', 'v4e0477385d5744', 'v12283e4e66e055', 'v4d35ebff349ae0', 'vfdb4142f8e5998', 'vcdb8d13375ec9a',
     'vd785360edeb5ea', 'v72b4a94c383a66', 'v065ebc3ea0d185', 'v513a7a0fe42b0d', 'v803e0f51f8ab91', 'v59889f7109a4e1',
     'v702b95cf294f3d', 'v763ad0c28c1041', 'v94736fd77eafdf', 'v3865f107c11ac7', 'v2fbfc848e7edf8', 'v6de6a93d3c6236',
-    'v48d12002a55654', 'v0541ca261203de', 'v0ee78d2bc70995', 'v253deee2e8a952', 'v81ca9453140eec', 'v8718ceef52b04f', 'v8c737db31ac864', 'v8cf600d04495f7', 'v947c740dcaf2ff', 'v9da9a446cbadf7', 'va8ca3b4490d0c9', 'vaec7a1f1679c46', 'vc3b29ae275e0b3', 'veb6e25dc36452e', 'vf28f6c34f62942', 'v0757454d569763', 'v07818cc65dcd5d', 'v0be89cc191cb66', 'v18c0f7c54c7db2', 'v1d08c30dd5133d', 'v1d7c4a9e7c30f8', 'v243f365faf3e26', 'v4d9a9c6dd9fb02', 'v4d9eeaada318bc', 'v5e18ad3ad4dec6', 'v9e45efa3eb5d55', 'va31aa6f6e3a3ff', 'vec3dca9e941494', 'vf421762408e668', 'v3141f64814550a', 'v94f2313ba7a3d9', 'va897ebc36d016c', 'vbd3e7be990fd11', 'vd4ed98235b91ba', 've1e54ba1ec9f24', 'vef53b07c5c3f48'
+    'v48d12002a55654', 'v0541ca261203de', 'v0ee78d2bc70995', 'v253deee2e8a952', 'v81ca9453140eec', 'v8718ceef52b04f', 'v8c737db31ac864', 'v8cf600d04495f7', 'v947c740dcaf2ff', 'v9da9a446cbadf7', 'va8ca3b4490d0c9', 'vaec7a1f1679c46', 'vc3b29ae275e0b3', 'veb6e25dc36452e', 'vf28f6c34f62942', 'v0757454d569763', 'v07818cc65dcd5d', 'v0be89cc191cb66', 'v18c0f7c54c7db2', 'v1d08c30dd5133d', 'v1d7c4a9e7c30f8', 'v243f365faf3e26', 'v4d9a9c6dd9fb02', 'v4d9eeaada318bc', 'v5e18ad3ad4dec6', 'v9e45efa3eb5d55', 'va31aa6f6e3a3ff', 'vec3dca9e941494', 'vf421762408e668', 'v3141f64814550a', 'v94f2313ba7a3d9', 'va897ebc36d016c', 'vbd3e7be990fd11', 'vd4ed98235b91ba', 've1e54ba1ec9f24', 'vef53b07c5c3f48', 'v627c7071918f4e'
   ] },
   { slug: 'brazzers', name: 'Brazzers', films: [
     'vbde19fe3a0e46c', 'v3eb3d0e33cfab9', 'v8f5fa4dae1dc8d', 'v7b597b8f550d32', 've032aafcca4b32', 'v127e5cd4f62d47',
     'v492884d617f6ca', 'v153af9af140eee', 'v6f6f5e064c989d', 'v1a1dc7050551e4', 'v9e18cfc849ff50', 'v4d6f0b4dbe2535',
-    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d', 'v23d163d5127c81', 'v4d8a278fc4863c', 'v90fdd0868a5da9', 'v9e5aa3de90d312', 'vb7580f42da4abc', 've4aa5f72e3a110', 'v72ba1017878de1', 'va98fb03a7b8103', 'vb44b66e9f3780e', 'vef64906075f055', 'vfc5c041ec0d80c', 'v094c43572f9ab9', 'v123759c23767dd', 'v18fe37cd1abe6c', 'v24ed485bfe017e', 'v2df11030b967cf', 'v310f0e3d3c79b2', 'v3d13587d2bfaa0', 'v54f4acd33dc808', 'v58c3f937b47117', 'v60fd4b56992fc7', 'v7e1cf076c5f096', 'v7f1b2e75b95dcc', 'v8a8566a7a9776e', 'v9560ca01f8986f', 'va4cbe0bf7e50e5', 'va613bc7695cbfe', 'vaa4050ec8e9c44', 'vbc904188fc0a9e', 'vc5a1fcc0ee7d36', 'vcc4ba384e88f07', 've0c2d01c9662ec', 've68cea76a21ed0', 'vf992506b7d4c2d'
+    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d', 'v23d163d5127c81', 'v4d8a278fc4863c', 'v90fdd0868a5da9', 'v9e5aa3de90d312', 'vb7580f42da4abc', 've4aa5f72e3a110', 'v72ba1017878de1', 'va98fb03a7b8103', 'vb44b66e9f3780e', 'vef64906075f055', 'vfc5c041ec0d80c', 'v094c43572f9ab9', 'v123759c23767dd', 'v18fe37cd1abe6c', 'v24ed485bfe017e', 'v2df11030b967cf', 'v310f0e3d3c79b2', 'v3d13587d2bfaa0', 'v54f4acd33dc808', 'v58c3f937b47117', 'v60fd4b56992fc7', 'v7e1cf076c5f096', 'v7f1b2e75b95dcc', 'v8a8566a7a9776e', 'v9560ca01f8986f', 'va4cbe0bf7e50e5', 'va613bc7695cbfe', 'vaa4050ec8e9c44', 'vbc904188fc0a9e', 'vc5a1fcc0ee7d36', 'vcc4ba384e88f07', 've0c2d01c9662ec', 've68cea76a21ed0', 'vf992506b7d4c2d', 'v41feb213f52041', 'v595b6586db8b9c', 'vc95817152a51c7', 'vfab68b00a91671'
   ] },
   { slug: 'tushy', name: 'TUSHY', films: [
     'v1d6c5ea64543d8', 'vdec952db7f7ed3', 'vc9146f8eb1012f', 'v6f736977772919', 'v1a2194d7cf73ba', 'v43c0e8bad6c50c',
@@ -1337,7 +1367,7 @@ const COMPANIES = [
   ] },
   { slug: 'pure-mature', name: 'PureMature', films: [
     'v1d43bdfea65c80', 'vd5097ed1adb4d8', 'v3f34e298273a21', 'v08aa958b7c4d1e', 'vf5fa7d63ee3659', 'v2f98752aa2563a',
-    'v5aa07189b10f03', 'v37245467f578f4', 'vf3a0ae65339540', 'v9d41aaebad717f', 'v2b420f776b0efc', 'v8e23479195cdf5', 'vcf6cdeeef67d73', 'v3276e957e86398'
+    'v5aa07189b10f03', 'v37245467f578f4', 'vf3a0ae65339540', 'v9d41aaebad717f', 'v2b420f776b0efc', 'v8e23479195cdf5', 'vcf6cdeeef67d73', 'v3276e957e86398', 'va99a589b77e069'
   ] },
   { slug: 'property-sex', name: 'PropertySex', films: [
     'v60483321957e8f', 'v6b991134dfb579', 'vb3d6571d0e7e2e', 'v6238dd0c708d0b', 'v4ca72bfc542f31', 'vdc8a1431cf5539',
@@ -1349,10 +1379,10 @@ const COMPANIES = [
   ] },
   { slug: 'reality-kings', name: 'Reality Kings', films: [
     'ved64eb38931a01', 'v4f6249810139a5', 've42a2fc00dfcf1', 'v7c8f66a820ee87', 'vac91d6177c50a2', 'v696e285e84c63c',
-    'v4ebce9ee51914d', 'v09e67ccbc048d9', 'v2582d19493a62b', 'v7b52fbf6ee95b5', 've8c13525f3e058'
+    'v4ebce9ee51914d', 'v09e67ccbc048d9', 'v2582d19493a62b', 'v7b52fbf6ee95b5', 've8c13525f3e058', 'v429911420f1d9e', 'vef6076f4994f35'
   ] },
   { slug: 'adult-time', name: 'Adult Time', films: [
-    'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6', 'v37be63c95e8e3d', 'vc15ae5a42b669c', 'vfa4a2d386957d5', 'v83d37b15bca1ed', 'vbc3d8a85ce7d7d', 'vd17c5b80a4a608', 'v092b445edbde5f', 'v0c87b9f77498c9', 'v11303729407808', 'v1255e6cc3bd693', 'v18cddc260d5c65', 'v2b781195287086', 'v3bd05a1955ba86', 'v3fc69404c15888', 'v3fd3b6a20daba6', 'v4b457dbd0b79f4', 'v55d31961890776', 'v65cbabd30eecfd', 'v69d600ff4d97fe', 'v6aef9da78f6929', 'v6b82f5ef835291', 'v6c43241e19a315', 'v6dfc5b35aea2bd', 'v743bafee0a2cb8', 'v7bcb0d7e9d3eac', 'v7c6e5bc73a71b3', 'v7e6f606d9a4486', 'v94b72fdb917612', 'v988fe0ccc1f6dc', 'v9d0e076a492c89', 'v9efdf85cd4df20', 'v9f354ebca755c7', 'va2eddc3c0e69d7', 'va44fc2f274df66', 'vb28486f82b5fd5', 'vb82057dcb3b3e0', 'vb94bac25e0d89b', 'vbc7007f53c65f6', 'vc22ac8bf33ef93', 'vc3e5ef5096920c', 'vc749cff841df45', 'vc9bedbedf5b66a', 'vcc55e5d139cd68', 'vcd07cf3e2de911', 'vd07efae609c46d', 'vd35fddb70e3801', 'veb29e300025637', 'vebef5d01c6012b', 'vf123639e8926b1', 'vf3455cf028e12f', 'vf8d01a553fe6fb', 'vfb52d5c3c16eb1', 'v26cb78d098566a'
+    'vb25f7086a3ab67', 'v81c183ebde1566', 'v880d0f0bb50939', 'v58391f4ab66be7', 've49598cc157afb', 'v765867221228f6', 'v37be63c95e8e3d', 'vc15ae5a42b669c', 'vfa4a2d386957d5', 'v83d37b15bca1ed', 'vbc3d8a85ce7d7d', 'vd17c5b80a4a608', 'v092b445edbde5f', 'v0c87b9f77498c9', 'v11303729407808', 'v1255e6cc3bd693', 'v18cddc260d5c65', 'v2b781195287086', 'v3bd05a1955ba86', 'v3fc69404c15888', 'v3fd3b6a20daba6', 'v4b457dbd0b79f4', 'v55d31961890776', 'v65cbabd30eecfd', 'v69d600ff4d97fe', 'v6aef9da78f6929', 'v6b82f5ef835291', 'v6c43241e19a315', 'v6dfc5b35aea2bd', 'v743bafee0a2cb8', 'v7bcb0d7e9d3eac', 'v7c6e5bc73a71b3', 'v7e6f606d9a4486', 'v94b72fdb917612', 'v988fe0ccc1f6dc', 'v9d0e076a492c89', 'v9efdf85cd4df20', 'v9f354ebca755c7', 'va2eddc3c0e69d7', 'va44fc2f274df66', 'vb28486f82b5fd5', 'vb82057dcb3b3e0', 'vb94bac25e0d89b', 'vbc7007f53c65f6', 'vc22ac8bf33ef93', 'vc3e5ef5096920c', 'vc749cff841df45', 'vc9bedbedf5b66a', 'vcc55e5d139cd68', 'vcd07cf3e2de911', 'vd07efae609c46d', 'vd35fddb70e3801', 'veb29e300025637', 'vebef5d01c6012b', 'vf123639e8926b1', 'vf3455cf028e12f', 'vf8d01a553fe6fb', 'vfb52d5c3c16eb1', 'v26cb78d098566a', 'v8c446da4f88302'
   ] },
   { slug: 'girlsway', name: 'Girlsway', films: [
     'v089a89d1bad663', 'v12621b0e6dfaf7', 'v9aa1403b6fa624', 'v42948bd32ed478', 'vb9500347e49355', 'v78ec1116de3636', 'v00b16fc6c31a97', 'v01fdfa91c0d0e3', 'v0278e626fe0a08', 'v03751bdddb4cd2', 'v049131109403ac', 'v057ffb08aecc20', 'v07f1336ac334e0', 'v08799503593bd4', 'v08d1bec40b60db', 'v08d30b3cd274df', 'v0ab13a9d3f0d15', 'v0acc0a0a560499', 'v0c873229f70f58', 'v0ce71009e57514', 'v0dcc5636f263d8', 'v0ee50aec3dd071', 'v0ef245f6bb4d3c', 'v10bb1dbc2e2560', 'v1113c2e1a0ca9d', 'v11db7415506de4', 'v124cba37615d0e', 'v12f2c16c0ecdd9', 'v12fedcb2691dfe', 'v13844394571ed5', 'v152091ef1a87e1', 'v15833251af9e46', 'v15e3d0b21aa2cb', 'v173b4f31845440', 'v17ca1e30550b0b', 'v19299dc2b719cc', 'v1b2041c5055aaf', 'v1c437dba8a42eb', 'v1c841cdebaf225', 'v1ed151709bb6e5', 'v207d6b9effc5e4', 'v215275f5a46e79', 'v21653916f01c40', 'v2165c576813bae', 'v21eec707c5f338', 'v227e89ed4c81e9', 'v22b60fb2b93bb9', 'v22c6e0072576f4', 'v23a8884db8dd04', 'v272f4142e0542d', 'v2918a3f7ac405b', 'v2b997dbbbd0c69', 'v2bd2c717dfea51', 'v2be242522113c8', 'v2bea06e7fc3eee', 'v2c0217802d6199', 'v2c4268c4e0730f', 'v2d16a9aecb89bb', 'v2d35885ea67828', 'v2df3c49cf191c7', 'v2e751743f815c0', 'v2ec1647ca244d0', 'v2ec917b1446f42', 'v2f4e8e11f23b87', 'v3099ae750b67dc', 'v31875e0c4fff9e', 'v32bd47bed47323', 'v32f27ce33871cb', 'v33334d68bc49d3', 'v337e50c0b6d1dc', 'v33878d42f61d18', 'v3415f396563df0', 'v34e1bbf232212c', 'v35b8aab5555580', 'v3623a4b8ea2a89', 'v37b0ba97e3231a', 'v38bf31664dabcd', 'v39b6e9259b9a7a', 'v3a88bd27b1ad13', 'v3b2c2bee2cb769', 'v3b8a33d1def86f', 'v3bc88b3b166559', 'v3c0026a3678772', 'v3c15d7abc3c497', 'v3c5d077c07903c', 'v3caf7f4ee86dee', 'v3e0c7db4ebe7c4', 'v40c24260edf3ae', 'v4206c197345ed2', 'v446fef6cc2f075', 'v451a924fccc2bd', 'v4588c298375e24', 'v468b5c827c66e3', 'v47bbbdd8930d47', 'v47f5d80fe27dd6', 'v492347c0f03c1b', 'v4af251206aa9a6', 'v4b8c8a4dfce12b', 'v4ca75adc537c0c', 'v4cff43510b4440', 'v4e8876e3afebc9', 'v4eaeaf3430a0d5', 'v4eb4b80410a577', 'v50df3a1e8b004e', 'v5279569f981947', 'v531eb4b86d16ea', 'v54783181d471f9', 'v55137a7081226a', 'v55b01773c8451e', 'v56031a5e86d455', 'v563103078bdcc8', 'v590bb405e17fe7', 'v5928f2bc5914cc', 'v59335055124d67', 'v5945f23feb34c6', 'v5947d3000a099f', 'v5a1f32e2901897', 'v5a67bd1ae22237', 'v5c45173f2797c5', 'v5cc0507ffc3e79', 'v5dd8e57ae864a7', 'v5eda77a522b9cd', 'v621abb29153510', 'v622db58d77d476', 'v62459f5208db63', 'v659dc6d83f07be', 'v67075adac10ddf', 'v68536fbb5ae457', 'v6aa56c3725d682', 'v6ac0a3462aacf6', 'v6aee64062e3a37', 'v6babd72cbc89d0', 'v6db681bb622a91', 'v6e9c177e595d58', 'v6edc8c60f129b6', 'v6fab953e1624df', 'v70f81e74f40d15', 'v71de5bb6c5682c', 'v751e9e04f923bf', 'v752aaab381e032', 'v760b5e5b0b8900', 'v765fe64828d9bd', 'v7771a8ba2a8004', 'v78522a39c12ca0', 'v788ce2132a3335', 'v7897fbd07a4f23', 'v78bbc21c2c5ef8', 'v79802c4ff5f296', 'v7abe88a697c593', 'v7b25decd74170c', 'v7b3645855e5bdb', 'v7bad3deb4cbf98', 'v7c9a6ef6f7612e', 'v7e29ca7760129b', 'v7f3358874890c6', 'v7f4cf3e33b2f01', 'v7f6cf00052c4b4', 'v7faf22eb8c99f1', 'v80610d222d495c', 'v80913c06ebd38c', 'v8196fe539cd141', 'v81b467e52f258c', 'v828f22f52574b1', 'v83592e2328c04e', 'v83d921934b4adc', 'v84e5802287a524', 'v858b4ed6a9d239', 'v85f72a7261880a', 'v8690cbc31cf49f', 'v86c794825d3a03', 'v86d5a0c1fe4540', 'v8812e0eab6eeb0', 'v881d229540714f', 'v8869fbac8abe63', 'v89c1b5dda1905c', 'v8a924f82fd4a13', 'v8a93016257533b', 'v8da5f4a2af1b2e', 'v8f16978e27bc20', 'v921858c2f016ed', 'v925e8516d0b4ad', 'v93ec0a96590d6b', 'v94ab5196c6aab4', 'v94e76e5712c839', 'v9611dba58a5c43', 'v97ad28b14579a7', 'v97bf29fd6c6fed', 'v983b3692deb051', 'v98900be5f0c6f5', 'v98a21a622bda7f', 'v98c1a7b82d524c', 'v98d31b68f967d1', 'v99037002fd1529', 'v9a0b27fea98374', 'v9a45f68c137f7f', 'v9a54f40bf99cbf', 'v9bcb77929d1db9', 'v9cf496f8e16ca6', 'v9d8c39816a41e7', 'v9db20becede0ee', 'v9e0f1f6c046c1c', 'v9e7cb71e1a897b', 'v9fcf067e9199c7', 'v9fd00689ca2e83', 'va0509fe59c61ab', 'va0bd85f39584dd', 'va1052986547082', 'va23604c5f11191', 'va248fbb07d934f', 'va2db1fe0acb59b', 'va3ec10cb8488c9', 'va3f0bb1430e2cc', 'va4443eeab31f2a', 'va5c893bba2225e', 'va64e1d3b2fd5e8', 'va78c9f351ad711', 'va86c63fdc7b0d4', 'vaaa86df956ddcd', 'vab7b9f695d9124', 'vac243b2d0be3c7', 'vac3bdce2a9acad', 'vacdcf62218a451', 'vacff89a0c2367d', 'vad099ab4870418', 'vae0955f71adf40', 'vae34d406cd3da7', 'vae6c343ebc2260', 'vafa237eb79e4f6', 'vafe5fed624218f', 'vb11af0f83e56f3', 'vb12acaeecc94c3', 'vb183063c29c57e', 'vb286956cd4516b', 'vb2c9e9f3287c86', 'vb3d821660e0d75', 'vb3f07911b26661', 'vb5726c6e53c379', 'vb7ca9e552f53bf', 'vb85f1bcab1b6b7', 'vb87e4153aea218', 'vb9ee9985440584', 'vba3b8705160d96', 'vbbcc27d4f8c7ab', 'vbc6d83fe7f1c6d', 'vc05dedbe116cd6', 'vc1273c1acd2a3f', 'vc1572cd2142cbb', 'vc1c38f85e44288', 'vc271b92e81f4ed', 'vc2ba5306b76b5d', 'vc37ead7f7276a3', 'vc38a3838ddb768', 'vc3c4bb3b926dc0', 'vc3e7039d6e0691', 'vc43a8b5dce53b0', 'vc49771b5edf461', 'vc5944628880954', 'vc71124e28cce77', 'vc8200233f27cdd', 'vc88aae2527c908', 'vc95fa72ca8c88b', 'vc9b1bac8b657ed', 'vcd4c79cbd885d3', 'vcec68c7eab7b50', 'vcf562de7ed9b69', 'vcf80cae8bfe534', 'vd0557b9c0fe2ea', 'vd0cf354c69c1aa', 'vd7a76dc240cfb5', 'vd870b34b7080ca', 'vd92a07800366af', 'vd94e1e272143c4', 'vd9f4e803bb437c', 'vd9f58c96bb9609', 'vda8d13b0989410', 'vdc1fc13a31e257', 'vdc411d79bf413a', 'vddcc51a337802a', 'vddccc54bd653e2', 'vde530814673477', 'vdf8ffe52de342b', 'vdfa686a0465c82', 've0df0600ff823e', 've0f645cdb19e5b', 've2580afb8a5756', 've2629f3d7757df', 've2b0659a31b2fc', 've504c28c05cf28', 've5d4c2c4ff65c8', 've64e8812801ccf', 've6ff4df900ce7e', 've7d1481dbe617c', 'vea6cd455b8cefb', 'vea7d3316c0c663', 'veb7ef728b3ffaa', 'vebfa931a7dfb95', 'ved9bbeeb86144b', 'veede8d85a93ab6', 'vefde39bb947d8c', 'vf14098a482e995', 'vf173fe9189a3d8', 'vf1c8c49f0a44b2', 'vf2932d6e40af31', 'vf2933388ad88a8', 'vf2f326734e4e81', 'vf3510a9f9c611d', 'vf3598c210de151', 'vf474e7ccb559bd', 'vf52246a700957c', 'vf58380d1b82a74', 'vf5fb021610e382', 'vf62a943384f16a', 'vf6c6ab14c951a6', 'vf725f966e18346', 'vf8013ae309430b', 'vf8dd79b2652ba0', 'vf9153989eb5498', 'vf995de59d0941c', 'vf996c56fc652e2', 'vfa1a732b1ccaa3', 'vfa95f1662b6d9e', 'vfab0b4c2ccffac', 'vfad171cd64173f', 'vfbec0e17365bf1', 'vfc691605fdb3d2', 'vfd6af075448b77', 'vff50267f28ed35', 'v9e512db162fc47', 'vf0175a5af99cc0'
@@ -1367,7 +1397,7 @@ const COMPANIES = [
     'v304ad27e1fceb2', 'vff7aed17d32ec0', 'v35525d546dd527', 'v5b98e2180fe094', 'vee73ab26c00f5b'
   ] },
   { slug: 'twistys', name: 'Twistys', films: [
-    'v525ba996f44bca', 'v127ea75c3aa0be', 'v00dae534613823', 'v2d7929c958187b', 'veda8570f03983f', 'v04c1a6c5815582', 'v08c1bd6590b3c4', 'v0ade59e43be2b2', 'v19676fb2d3e9ee', 'v35713c143f0b2a', 'v3e482c43874818', 'v41c6d850053c57', 'v6e46454bc6754d', 'v74c7f3a43cf12a', 'v80ced64564f607', 'v9e076f6d61cb50', 'vb2b86965b8a1b9', 'vb4d619b60f1cf3', 'vc09627d4d76610', 'vc8eb4e05e51b16', 'vd1d90928de6e18', 'vdd054676fcd97c', 'vec9c78dd47965c', 'vffcb48ccfdc686'
+    'v525ba996f44bca', 'v127ea75c3aa0be', 'v00dae534613823', 'v2d7929c958187b', 'veda8570f03983f', 'v04c1a6c5815582', 'v08c1bd6590b3c4', 'v0ade59e43be2b2', 'v19676fb2d3e9ee', 'v35713c143f0b2a', 'v3e482c43874818', 'v41c6d850053c57', 'v6e46454bc6754d', 'v74c7f3a43cf12a', 'v80ced64564f607', 'v9e076f6d61cb50', 'vb2b86965b8a1b9', 'vb4d619b60f1cf3', 'vc09627d4d76610', 'vc8eb4e05e51b16', 'vd1d90928de6e18', 'vdd054676fcd97c', 'vec9c78dd47965c', 'vffcb48ccfdc686', 'v0c47b74b79c732', 'v107c2e585ccdb2', 'v10b3827a7aaccf', 'v1fd124b86fd52a', 'v2072825901ef42', 'v2348f0f9d9c4d6', 'v239913639d514c', 'v27f53563ab56e3', 'v2b9738cb3b4918', 'v2d8463e6d53c63', 'v2ea1146fb81172', 'v3173dd0448024b', 'v32a9da1ad772a4', 'v33c03a9df51acb', 'v36416f0745c0f7', 'v45126b54bed15d', 'v48488478ec7add', 'v48737f6c78bd3f', 'v498c67fca858b0', 'v4a0ca6299385e9', 'v4da53deb43cf75', 'v5a7d377fbd5ba1', 'v5c007bf0a41d1d', 'v5d7bb5d8996138', 'v5f0337c24e11f1', 'v6150428ccf04ad', 'v6340ff16f7a6d6', 'v66a6aa914640c8', 'v68db2f42e7453e', 'v6a536ef6f22345', 'v7061736396c283', 'v70f79f66d202b8', 'v755bee94561c00', 'v81485c4d25ddb0', 'v83c0b7e7677911', 'v84e00c716a808c', 'v9eddee240ce1c9', 'va2f679ecfa61f3', 'va610861e6f02b2', 'va9547dee7ec376', 'vac3f0dbdd118bc', 'vac43059d6b4dd8', 'vb0b8cdbcf1d2aa', 'vb0fd4e994607a9', 'vb589948ff51ed2', 'vb9e4bee407c649', 'vbb085ee0a4bbb9', 'vbd292a099a31fd', 'vbe0e3a608917c5', 'vbe8df5e28aaccb', 'vc10f49434b2c3c', 'vc1dbd051609eff', 'vc27e094e63e4da', 'vcc525108cbf12b', 'vccf25934b1c62e', 'vcde520506accbf', 'vd14f1f8cc1b852', 'vd2e1656976db17', 'vda9216929d0493', 'vdb42fce219967d', 'vdc637e87ec3063', 'vdd84238739bd60', 'vddd986db9cc9c7', 've15a013a8eeb7c', 've44283cb79e1bf', 've817313acabdb8', 've86a4d95eacf45', 'vee4a994110a394', 'vf50508e05f0292', 'vfb7eadc71b2908', 'vfe3cd9a9238b15'
   ] },
   { slug: 'whiteboxxx', name: 'Whiteboxxx', films: [
     'vbd399df814a694', 'v8444283a75b4af', 'vf1011fc8c213d1', 'v962477267745bf', 'vd76438f0049868', 'v1eaf44613af881', 'v794a62819d64f0', 'vb84dc30a5c4642', 'vc6fcff24a97765', 'vf04c763ee44856', 'vf0a731c9476175', 'v4077963b4b1d90', 'v5ef553e309be95', 'va208eccbc693c4', 'va6e6f12160552b'
