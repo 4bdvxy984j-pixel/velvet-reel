@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.05.48';
+const BUILD = '2026.12.06.49';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -584,6 +584,35 @@ const BUILD = '2026.12.05.48';
    filings followed the build-.33 derivation: Twistys
    24 → 95 among them (875 filings over 870 distinct
    films). The full run record stands in
+   hunt-38-deep-2026-12-03/ beside this house's design
+   files. */
+
+/* Build 2026.12.06.49 — HUNT 38, DAY THREE AND LAST (Steven's
+   orders of 2026-12-03: 500 adds a day from the staged list
+   until the pool is worked through). Day three shelved the
+   3 surplus gate passers day two left unshelved first, then
+   gated the pool's last 137 candidates in file order: 137
+   scans today (1,214 across the hunt), 128 passed all six
+   gates and 9 died — Truth 6 (too few preview frames 5,
+   forbidden wording 1), Life 3 (records gone at the source
+   2, embed gone 1). Shelved today: 131 films — taboo 49,
+   kinky 37, pee 29, squirt 16, every one from the 20%
+   bucket, because days one and two had already worked the
+   80% lanes through. The pool is now EMPTY: no ungated
+   candidates and no surplus passers remain, so the Hunt 38
+   run stands COMPLETE at 1,131 adds over three days
+   against a 1,216-candidate staged pool (the rest died at
+   the desk or the gate, honestly counted in the run
+   record). The day's 131 fall 369 short of the daily 500 —
+   the pool could not produce more and the gate was never
+   lowered to make the number. The batch shelves here in
+   catalog-seed-151..153. No POV record shelved, no
+   bondage, no BLACKED in any form; the series-place
+   prints among the survivors shelve as standalones and
+   the places stay open. The house stands at 8,237 live /
+   0 deck and 51 series. The company filings followed the
+   build-.33 derivation: 883 filings over 878 distinct
+   films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
    files. */
 
@@ -1349,17 +1378,17 @@ const COMPANIES = [
     'vf43a59a35fe662', 'v4e0477385d5744', 'v12283e4e66e055', 'v4d35ebff349ae0', 'vfdb4142f8e5998', 'vcdb8d13375ec9a',
     'vd785360edeb5ea', 'v72b4a94c383a66', 'v065ebc3ea0d185', 'v513a7a0fe42b0d', 'v803e0f51f8ab91', 'v59889f7109a4e1',
     'v702b95cf294f3d', 'v763ad0c28c1041', 'v94736fd77eafdf', 'v3865f107c11ac7', 'v2fbfc848e7edf8', 'v6de6a93d3c6236',
-    'v48d12002a55654', 'v0541ca261203de', 'v0ee78d2bc70995', 'v253deee2e8a952', 'v81ca9453140eec', 'v8718ceef52b04f', 'v8c737db31ac864', 'v8cf600d04495f7', 'v947c740dcaf2ff', 'v9da9a446cbadf7', 'va8ca3b4490d0c9', 'vaec7a1f1679c46', 'vc3b29ae275e0b3', 'veb6e25dc36452e', 'vf28f6c34f62942', 'v0757454d569763', 'v07818cc65dcd5d', 'v0be89cc191cb66', 'v18c0f7c54c7db2', 'v1d08c30dd5133d', 'v1d7c4a9e7c30f8', 'v243f365faf3e26', 'v4d9a9c6dd9fb02', 'v4d9eeaada318bc', 'v5e18ad3ad4dec6', 'v9e45efa3eb5d55', 'va31aa6f6e3a3ff', 'vec3dca9e941494', 'vf421762408e668', 'v3141f64814550a', 'v94f2313ba7a3d9', 'va897ebc36d016c', 'vbd3e7be990fd11', 'vd4ed98235b91ba', 've1e54ba1ec9f24', 'vef53b07c5c3f48', 'v627c7071918f4e'
+    'v48d12002a55654', 'v0541ca261203de', 'v0ee78d2bc70995', 'v253deee2e8a952', 'v81ca9453140eec', 'v8718ceef52b04f', 'v8c737db31ac864', 'v8cf600d04495f7', 'v947c740dcaf2ff', 'v9da9a446cbadf7', 'va8ca3b4490d0c9', 'vaec7a1f1679c46', 'vc3b29ae275e0b3', 'veb6e25dc36452e', 'vf28f6c34f62942', 'v0757454d569763', 'v07818cc65dcd5d', 'v0be89cc191cb66', 'v18c0f7c54c7db2', 'v1d08c30dd5133d', 'v1d7c4a9e7c30f8', 'v243f365faf3e26', 'v4d9a9c6dd9fb02', 'v4d9eeaada318bc', 'v5e18ad3ad4dec6', 'v9e45efa3eb5d55', 'va31aa6f6e3a3ff', 'vec3dca9e941494', 'vf421762408e668', 'v3141f64814550a', 'v94f2313ba7a3d9', 'va897ebc36d016c', 'vbd3e7be990fd11', 'vd4ed98235b91ba', 've1e54ba1ec9f24', 'vef53b07c5c3f48', 'v627c7071918f4e', 've6bd2dc689c556'
   ] },
   { slug: 'brazzers', name: 'Brazzers', films: [
     'vbde19fe3a0e46c', 'v3eb3d0e33cfab9', 'v8f5fa4dae1dc8d', 'v7b597b8f550d32', 've032aafcca4b32', 'v127e5cd4f62d47',
     'v492884d617f6ca', 'v153af9af140eee', 'v6f6f5e064c989d', 'v1a1dc7050551e4', 'v9e18cfc849ff50', 'v4d6f0b4dbe2535',
-    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d', 'v23d163d5127c81', 'v4d8a278fc4863c', 'v90fdd0868a5da9', 'v9e5aa3de90d312', 'vb7580f42da4abc', 've4aa5f72e3a110', 'v72ba1017878de1', 'va98fb03a7b8103', 'vb44b66e9f3780e', 'vef64906075f055', 'vfc5c041ec0d80c', 'v094c43572f9ab9', 'v123759c23767dd', 'v18fe37cd1abe6c', 'v24ed485bfe017e', 'v2df11030b967cf', 'v310f0e3d3c79b2', 'v3d13587d2bfaa0', 'v54f4acd33dc808', 'v58c3f937b47117', 'v60fd4b56992fc7', 'v7e1cf076c5f096', 'v7f1b2e75b95dcc', 'v8a8566a7a9776e', 'v9560ca01f8986f', 'va4cbe0bf7e50e5', 'va613bc7695cbfe', 'vaa4050ec8e9c44', 'vbc904188fc0a9e', 'vc5a1fcc0ee7d36', 'vcc4ba384e88f07', 've0c2d01c9662ec', 've68cea76a21ed0', 'vf992506b7d4c2d', 'v41feb213f52041', 'v595b6586db8b9c', 'vc95817152a51c7', 'vfab68b00a91671'
+    'vc4a0b3dab6a646', 'v000dd4e70fe410', 'vaeb342ec7315b1', 'v16523a9333c3a5', 'vbfdd36ec85e21d', 'v23d163d5127c81', 'v4d8a278fc4863c', 'v90fdd0868a5da9', 'v9e5aa3de90d312', 'vb7580f42da4abc', 've4aa5f72e3a110', 'v72ba1017878de1', 'va98fb03a7b8103', 'vb44b66e9f3780e', 'vef64906075f055', 'vfc5c041ec0d80c', 'v094c43572f9ab9', 'v123759c23767dd', 'v18fe37cd1abe6c', 'v24ed485bfe017e', 'v2df11030b967cf', 'v310f0e3d3c79b2', 'v3d13587d2bfaa0', 'v54f4acd33dc808', 'v58c3f937b47117', 'v60fd4b56992fc7', 'v7e1cf076c5f096', 'v7f1b2e75b95dcc', 'v8a8566a7a9776e', 'v9560ca01f8986f', 'va4cbe0bf7e50e5', 'va613bc7695cbfe', 'vaa4050ec8e9c44', 'vbc904188fc0a9e', 'vc5a1fcc0ee7d36', 'vcc4ba384e88f07', 've0c2d01c9662ec', 've68cea76a21ed0', 'vf992506b7d4c2d', 'v41feb213f52041', 'v595b6586db8b9c', 'vc95817152a51c7', 'vfab68b00a91671', 'v742f3dcf7e16d2', 'v9a2f042c4782c3'
   ] },
   { slug: 'tushy', name: 'TUSHY', films: [
     'v1d6c5ea64543d8', 'vdec952db7f7ed3', 'vc9146f8eb1012f', 'v6f736977772919', 'v1a2194d7cf73ba', 'v43c0e8bad6c50c',
     'v7952a017333469', 'v6ad477dd966be0', 'vc3d834ab9be88f', 'v083234f7180cf1', 'v107f9c190ab32f', 'vae1a696f89aad8',
-    'v017186032c625f', 'v308739c5a74c5c', 'v4e22133c3ad7e9', 've000050297b453', 'v45a05c5396ff8b', 'v8ececbc5fddf45', 'v9dc5a60174d259', 'vddaed9a5957d42'
+    'v017186032c625f', 'v308739c5a74c5c', 'v4e22133c3ad7e9', 've000050297b453', 'v45a05c5396ff8b', 'v8ececbc5fddf45', 'v9dc5a60174d259', 'vddaed9a5957d42', 'v0ce5866f6bade2', 'v26e8281e21488c', 'v473ae628588c04', 'vde47a2d5472ebb'
   ] },
   { slug: 'footsie-babes', name: 'Footsie Babes', films: [
     'v6488c4309af288', 'v03e551b6d1c342', 'v9753c41d9b35c4', 'v82a5ac1146e981', 'v6f5203739200b9', 'v333c104171beb0',
@@ -1375,7 +1404,7 @@ const COMPANIES = [
   ] },
   { slug: 'vixen', name: 'VIXEN', films: [
     'vb83903ed7c452b', 'v2288931fc24e08', 'v0eded736342845', 'v0f89a2fa1ec3e7', 'vb1d80c6903273c', 'v5f9dad81f1e5eb',
-    'v19e3bf52902c29', 'v3868d4bd0d2b5f', 'vd7fae0abad755b', 'v3fb04a356d6ce1', 'v4428fb9d426e7d', 'v50aec1c83bcdd1', 'v8bb80cef39e63f', 'vcee371eae9ab8c', 'vf6bc33955f1518'
+    'v19e3bf52902c29', 'v3868d4bd0d2b5f', 'vd7fae0abad755b', 'v3fb04a356d6ce1', 'v4428fb9d426e7d', 'v50aec1c83bcdd1', 'v8bb80cef39e63f', 'vcee371eae9ab8c', 'vf6bc33955f1518', 'va99daf8ed39837'
   ] },
   { slug: 'reality-kings', name: 'Reality Kings', films: [
     'ved64eb38931a01', 'v4f6249810139a5', 've42a2fc00dfcf1', 'v7c8f66a820ee87', 'vac91d6177c50a2', 'v696e285e84c63c',
