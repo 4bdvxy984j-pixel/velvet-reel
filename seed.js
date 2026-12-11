@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.06.49';
+const BUILD = '2026.12.08.50';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -615,6 +615,33 @@ const BUILD = '2026.12.06.49';
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
    files. */
+
+/* Build 2026.12.08.50 — HUNT 39, DAY ONE (Steven's order of
+   2026-12-08: add 1,000 more films to the Reel). Fresh
+   scouting in the Hunt 38 lane pattern with new terms,
+   deduped against the whole live catalog and every prior
+   candidates pool and gate/desk key from hunts 31-38 and
+   the Dec 1-3 gating runs (9,096 prior ids eaten), staged
+   2,017 candidates. Today's 500-scan budget was spent in
+   full: 500 scans, 480 passed all six gates and 20 died
+   — Truth 12 (too few preview frames 10, shouting title
+   1, title too short 1), Life 5 (embed with no player 3,
+   inactive at source 2), Quality 3 (over 3 hours, every
+   one) — plus 2 bondage kills at the desk before the gate.
+   Shelved today: 480 films in catalog-seed-154..161 —
+   series-lesbian 207, vintage 193, feet 60, series-feet
+   20, every one from the 80% bucket, because the gate
+   walks the brief's lane order and the day's scans ran
+   out inside the vintage lane. No POV record shelved, no
+   bondage, no BLACKED in any form; the 6 series-place
+   prints among the survivors shelve as standalones and
+   the places stay open. The house stands at 8,717 live /
+   0 deck and 51 series. The pool still holds 1,515
+   ungated candidates for day two (520 adds still owed to
+   the 1,000). The company filings followed the build-.33
+   derivation: 886 filings over 881 distinct films. The
+   full run record stands in hunt-39-2026-12-08/ beside
+   this house's design files. */
 
 /* Build 2026.12.01.41 — THE ONE MEMBERSHIP ARRIVES (Steven's
    orders of 2026-12-01: ONE MEMBERSHIP ACROSS ALL HOUSES, the
@@ -1392,7 +1419,7 @@ const COMPANIES = [
   ] },
   { slug: 'footsie-babes', name: 'Footsie Babes', films: [
     'v6488c4309af288', 'v03e551b6d1c342', 'v9753c41d9b35c4', 'v82a5ac1146e981', 'v6f5203739200b9', 'v333c104171beb0',
-    'v965ef254d81fae', 'v838bb42fe807e9', 'vc8357d979f1b58', 'vb22d9e34993bec', 'v2d6230216864cc', 'v5d3c5e868bab65', 'v0aed7db9ce17b5', 'v8a261315f4ccd8', 'v9426d360759dd4', 'vd573e3b50c436f', 'v02de4cf816366d', 'v04bffa5060298e', 'v1b098c83a97636', 'v2fd6981c5d5bde', 'v36fc9f8e4d7a18', 'v60d7920680db21', 'v689383c254e6b6', 'v7d43d9d475cc24', 'v80c7d0d08d57e4', 'v8e10dfc30fe491', 'v90f78851b236b3', 'v9f529a19ca16ca', 'vaf3d5f729d6ee6', 'vb85ad8f322c27c', 'vcab4a8067f8ffd', 'vcf4eb9e03fad74', 've3e75abfd465db', 've634b7e91cc7a9', 've6b1b8c9869a6f', 'veab461fc959705', 'vfe538caa98b3dc', 'vff34b42de2547d'
+    'v965ef254d81fae', 'v838bb42fe807e9', 'vc8357d979f1b58', 'vb22d9e34993bec', 'v2d6230216864cc', 'v5d3c5e868bab65', 'v0aed7db9ce17b5', 'v8a261315f4ccd8', 'v9426d360759dd4', 'vd573e3b50c436f', 'v02de4cf816366d', 'v04bffa5060298e', 'v1b098c83a97636', 'v2fd6981c5d5bde', 'v36fc9f8e4d7a18', 'v60d7920680db21', 'v689383c254e6b6', 'v7d43d9d475cc24', 'v80c7d0d08d57e4', 'v8e10dfc30fe491', 'v90f78851b236b3', 'v9f529a19ca16ca', 'vaf3d5f729d6ee6', 'vb85ad8f322c27c', 'vcab4a8067f8ffd', 'vcf4eb9e03fad74', 've3e75abfd465db', 've634b7e91cc7a9', 've6b1b8c9869a6f', 'veab461fc959705', 'vfe538caa98b3dc', 'vff34b42de2547d', 'v018842f5f841e9', 'vc7a3d3f254c07f'
   ] },
   { slug: 'pure-mature', name: 'PureMature', films: [
     'v1d43bdfea65c80', 'vd5097ed1adb4d8', 'v3f34e298273a21', 'v08aa958b7c4d1e', 'vf5fa7d63ee3659', 'v2f98752aa2563a',
@@ -1420,7 +1447,7 @@ const COMPANIES = [
     'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318', 'v7218438cf0929d', 'v01a7955ddb0838', 'v6e301e0ac4e058', 'v71b5a3d5f21631', 'v97729f91b2f935', 'va208eccbc693c4', 'va6e6f12160552b'
   ] },
   { slug: '21-sextury', name: '21 Sextury', films: [
-    'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993', 'v44b47426cd0558', 'va509f4b463fac6', 'vca8afed7e6093c', 'vcfd9bc5673bd49', 'vd536b79134430e'
+    'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993', 'v44b47426cd0558', 'va509f4b463fac6', 'vca8afed7e6093c', 'vcfd9bc5673bd49', 'vd536b79134430e', 'v5b15a39eb028a2'
   ] },
   { slug: 'moms-bang-teens', name: 'Moms Bang Teens', films: [
     'v304ad27e1fceb2', 'vff7aed17d32ec0', 'v35525d546dd527', 'v5b98e2180fe094', 'vee73ab26c00f5b'
