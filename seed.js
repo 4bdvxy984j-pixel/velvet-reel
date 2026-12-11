@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.08.50';
+const BUILD = '2026.12.11.51';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -615,6 +615,34 @@ const BUILD = '2026.12.08.50';
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
    files. */
+
+/* Build 2026.12.11.51 — HUNT 39, DAY TWO (Steven's orders of
+   2026-12-11: film adds that pass the gates are AUTO-APPROVED,
+   and "get more rare ones" — the day's queue was re-sorted
+   rarity-first from the discovery record itself: non-mainstream
+   first, most rarity criteria first, fewest source views first,
+   so the cap would run out on the mainstream tail or not at
+   all). Today's fresh 500-scan allowance was spent in full
+   (cumulative ledger 1,000): 466 passed all six gates and 34
+   died — Life 10 (gone at source 9, embed 404 1), Truth 18
+   (title too short 12, shouting title 4, spam pattern 1,
+   forbidden wording 1), Quality 6 (over 3 hours, every one).
+   Every one of the 466 is non-mainstream on its discovery
+   record (mainstream adds: 0 — the cap never reached the
+   mainstream tail) and 189 are discovery gems. Shelved today:
+   466 films in catalog-seed-162..169 — mature 126, lesbian
+   125, solo 71, creampie-eating 70, massage 23, kinky 13,
+   rare-feet-deep 12, dark 11, squirt 11, pee 4. No POV record
+   shelved, no bondage, no BLACKED in any form; the 10
+   series-place prints among the survivors shelve as
+   standalones and the places stay open. The house stands at
+   9,183 live / 0 deck and 51 series. The hunt stands at 946
+   of the 1,000 ordered — 54 adds still owed, with 1,015
+   ungated candidates waiting in the pool for day three. The
+   company filings followed the build-.33 derivation: 888
+   filings over 883 distinct films (Vixen +1 to 17, LetsDoeIt
+   +1 to 14). The full run record stands in
+   hunt-39-2026-12-08/ beside this house's design files. */
 
 /* Build 2026.12.08.50 — HUNT 39, DAY ONE (Steven's order of
    2026-12-08: add 1,000 more films to the Reel). Fresh
@@ -1431,7 +1459,7 @@ const COMPANIES = [
   ] },
   { slug: 'vixen', name: 'VIXEN', films: [
     'vb83903ed7c452b', 'v2288931fc24e08', 'v0eded736342845', 'v0f89a2fa1ec3e7', 'vb1d80c6903273c', 'v5f9dad81f1e5eb',
-    'v19e3bf52902c29', 'v3868d4bd0d2b5f', 'vd7fae0abad755b', 'v3fb04a356d6ce1', 'v4428fb9d426e7d', 'v50aec1c83bcdd1', 'v8bb80cef39e63f', 'vcee371eae9ab8c', 'vf6bc33955f1518', 'va99daf8ed39837'
+    'v19e3bf52902c29', 'v3868d4bd0d2b5f', 'vd7fae0abad755b', 'v3fb04a356d6ce1', 'v4428fb9d426e7d', 'v50aec1c83bcdd1', 'v8bb80cef39e63f', 'vcee371eae9ab8c', 'vf6bc33955f1518', 'va99daf8ed39837', 'v87a89b87398ef4'
   ] },
   { slug: 'reality-kings', name: 'Reality Kings', films: [
     'ved64eb38931a01', 'v4f6249810139a5', 've42a2fc00dfcf1', 'v7c8f66a820ee87', 'vac91d6177c50a2', 'v696e285e84c63c',
@@ -1444,7 +1472,7 @@ const COMPANIES = [
     'v089a89d1bad663', 'v12621b0e6dfaf7', 'v9aa1403b6fa624', 'v42948bd32ed478', 'vb9500347e49355', 'v78ec1116de3636', 'v00b16fc6c31a97', 'v01fdfa91c0d0e3', 'v0278e626fe0a08', 'v03751bdddb4cd2', 'v049131109403ac', 'v057ffb08aecc20', 'v07f1336ac334e0', 'v08799503593bd4', 'v08d1bec40b60db', 'v08d30b3cd274df', 'v0ab13a9d3f0d15', 'v0acc0a0a560499', 'v0c873229f70f58', 'v0ce71009e57514', 'v0dcc5636f263d8', 'v0ee50aec3dd071', 'v0ef245f6bb4d3c', 'v10bb1dbc2e2560', 'v1113c2e1a0ca9d', 'v11db7415506de4', 'v124cba37615d0e', 'v12f2c16c0ecdd9', 'v12fedcb2691dfe', 'v13844394571ed5', 'v152091ef1a87e1', 'v15833251af9e46', 'v15e3d0b21aa2cb', 'v173b4f31845440', 'v17ca1e30550b0b', 'v19299dc2b719cc', 'v1b2041c5055aaf', 'v1c437dba8a42eb', 'v1c841cdebaf225', 'v1ed151709bb6e5', 'v207d6b9effc5e4', 'v215275f5a46e79', 'v21653916f01c40', 'v2165c576813bae', 'v21eec707c5f338', 'v227e89ed4c81e9', 'v22b60fb2b93bb9', 'v22c6e0072576f4', 'v23a8884db8dd04', 'v272f4142e0542d', 'v2918a3f7ac405b', 'v2b997dbbbd0c69', 'v2bd2c717dfea51', 'v2be242522113c8', 'v2bea06e7fc3eee', 'v2c0217802d6199', 'v2c4268c4e0730f', 'v2d16a9aecb89bb', 'v2d35885ea67828', 'v2df3c49cf191c7', 'v2e751743f815c0', 'v2ec1647ca244d0', 'v2ec917b1446f42', 'v2f4e8e11f23b87', 'v3099ae750b67dc', 'v31875e0c4fff9e', 'v32bd47bed47323', 'v32f27ce33871cb', 'v33334d68bc49d3', 'v337e50c0b6d1dc', 'v33878d42f61d18', 'v3415f396563df0', 'v34e1bbf232212c', 'v35b8aab5555580', 'v3623a4b8ea2a89', 'v37b0ba97e3231a', 'v38bf31664dabcd', 'v39b6e9259b9a7a', 'v3a88bd27b1ad13', 'v3b2c2bee2cb769', 'v3b8a33d1def86f', 'v3bc88b3b166559', 'v3c0026a3678772', 'v3c15d7abc3c497', 'v3c5d077c07903c', 'v3caf7f4ee86dee', 'v3e0c7db4ebe7c4', 'v40c24260edf3ae', 'v4206c197345ed2', 'v446fef6cc2f075', 'v451a924fccc2bd', 'v4588c298375e24', 'v468b5c827c66e3', 'v47bbbdd8930d47', 'v47f5d80fe27dd6', 'v492347c0f03c1b', 'v4af251206aa9a6', 'v4b8c8a4dfce12b', 'v4ca75adc537c0c', 'v4cff43510b4440', 'v4e8876e3afebc9', 'v4eaeaf3430a0d5', 'v4eb4b80410a577', 'v50df3a1e8b004e', 'v5279569f981947', 'v531eb4b86d16ea', 'v54783181d471f9', 'v55137a7081226a', 'v55b01773c8451e', 'v56031a5e86d455', 'v563103078bdcc8', 'v590bb405e17fe7', 'v5928f2bc5914cc', 'v59335055124d67', 'v5945f23feb34c6', 'v5947d3000a099f', 'v5a1f32e2901897', 'v5a67bd1ae22237', 'v5c45173f2797c5', 'v5cc0507ffc3e79', 'v5dd8e57ae864a7', 'v5eda77a522b9cd', 'v621abb29153510', 'v622db58d77d476', 'v62459f5208db63', 'v659dc6d83f07be', 'v67075adac10ddf', 'v68536fbb5ae457', 'v6aa56c3725d682', 'v6ac0a3462aacf6', 'v6aee64062e3a37', 'v6babd72cbc89d0', 'v6db681bb622a91', 'v6e9c177e595d58', 'v6edc8c60f129b6', 'v6fab953e1624df', 'v70f81e74f40d15', 'v71de5bb6c5682c', 'v751e9e04f923bf', 'v752aaab381e032', 'v760b5e5b0b8900', 'v765fe64828d9bd', 'v7771a8ba2a8004', 'v78522a39c12ca0', 'v788ce2132a3335', 'v7897fbd07a4f23', 'v78bbc21c2c5ef8', 'v79802c4ff5f296', 'v7abe88a697c593', 'v7b25decd74170c', 'v7b3645855e5bdb', 'v7bad3deb4cbf98', 'v7c9a6ef6f7612e', 'v7e29ca7760129b', 'v7f3358874890c6', 'v7f4cf3e33b2f01', 'v7f6cf00052c4b4', 'v7faf22eb8c99f1', 'v80610d222d495c', 'v80913c06ebd38c', 'v8196fe539cd141', 'v81b467e52f258c', 'v828f22f52574b1', 'v83592e2328c04e', 'v83d921934b4adc', 'v84e5802287a524', 'v858b4ed6a9d239', 'v85f72a7261880a', 'v8690cbc31cf49f', 'v86c794825d3a03', 'v86d5a0c1fe4540', 'v8812e0eab6eeb0', 'v881d229540714f', 'v8869fbac8abe63', 'v89c1b5dda1905c', 'v8a924f82fd4a13', 'v8a93016257533b', 'v8da5f4a2af1b2e', 'v8f16978e27bc20', 'v921858c2f016ed', 'v925e8516d0b4ad', 'v93ec0a96590d6b', 'v94ab5196c6aab4', 'v94e76e5712c839', 'v9611dba58a5c43', 'v97ad28b14579a7', 'v97bf29fd6c6fed', 'v983b3692deb051', 'v98900be5f0c6f5', 'v98a21a622bda7f', 'v98c1a7b82d524c', 'v98d31b68f967d1', 'v99037002fd1529', 'v9a0b27fea98374', 'v9a45f68c137f7f', 'v9a54f40bf99cbf', 'v9bcb77929d1db9', 'v9cf496f8e16ca6', 'v9d8c39816a41e7', 'v9db20becede0ee', 'v9e0f1f6c046c1c', 'v9e7cb71e1a897b', 'v9fcf067e9199c7', 'v9fd00689ca2e83', 'va0509fe59c61ab', 'va0bd85f39584dd', 'va1052986547082', 'va23604c5f11191', 'va248fbb07d934f', 'va2db1fe0acb59b', 'va3ec10cb8488c9', 'va3f0bb1430e2cc', 'va4443eeab31f2a', 'va5c893bba2225e', 'va64e1d3b2fd5e8', 'va78c9f351ad711', 'va86c63fdc7b0d4', 'vaaa86df956ddcd', 'vab7b9f695d9124', 'vac243b2d0be3c7', 'vac3bdce2a9acad', 'vacdcf62218a451', 'vacff89a0c2367d', 'vad099ab4870418', 'vae0955f71adf40', 'vae34d406cd3da7', 'vae6c343ebc2260', 'vafa237eb79e4f6', 'vafe5fed624218f', 'vb11af0f83e56f3', 'vb12acaeecc94c3', 'vb183063c29c57e', 'vb286956cd4516b', 'vb2c9e9f3287c86', 'vb3d821660e0d75', 'vb3f07911b26661', 'vb5726c6e53c379', 'vb7ca9e552f53bf', 'vb85f1bcab1b6b7', 'vb87e4153aea218', 'vb9ee9985440584', 'vba3b8705160d96', 'vbbcc27d4f8c7ab', 'vbc6d83fe7f1c6d', 'vc05dedbe116cd6', 'vc1273c1acd2a3f', 'vc1572cd2142cbb', 'vc1c38f85e44288', 'vc271b92e81f4ed', 'vc2ba5306b76b5d', 'vc37ead7f7276a3', 'vc38a3838ddb768', 'vc3c4bb3b926dc0', 'vc3e7039d6e0691', 'vc43a8b5dce53b0', 'vc49771b5edf461', 'vc5944628880954', 'vc71124e28cce77', 'vc8200233f27cdd', 'vc88aae2527c908', 'vc95fa72ca8c88b', 'vc9b1bac8b657ed', 'vcd4c79cbd885d3', 'vcec68c7eab7b50', 'vcf562de7ed9b69', 'vcf80cae8bfe534', 'vd0557b9c0fe2ea', 'vd0cf354c69c1aa', 'vd7a76dc240cfb5', 'vd870b34b7080ca', 'vd92a07800366af', 'vd94e1e272143c4', 'vd9f4e803bb437c', 'vd9f58c96bb9609', 'vda8d13b0989410', 'vdc1fc13a31e257', 'vdc411d79bf413a', 'vddcc51a337802a', 'vddccc54bd653e2', 'vde530814673477', 'vdf8ffe52de342b', 'vdfa686a0465c82', 've0df0600ff823e', 've0f645cdb19e5b', 've2580afb8a5756', 've2629f3d7757df', 've2b0659a31b2fc', 've504c28c05cf28', 've5d4c2c4ff65c8', 've64e8812801ccf', 've6ff4df900ce7e', 've7d1481dbe617c', 'vea6cd455b8cefb', 'vea7d3316c0c663', 'veb7ef728b3ffaa', 'vebfa931a7dfb95', 'ved9bbeeb86144b', 'veede8d85a93ab6', 'vefde39bb947d8c', 'vf14098a482e995', 'vf173fe9189a3d8', 'vf1c8c49f0a44b2', 'vf2932d6e40af31', 'vf2933388ad88a8', 'vf2f326734e4e81', 'vf3510a9f9c611d', 'vf3598c210de151', 'vf474e7ccb559bd', 'vf52246a700957c', 'vf58380d1b82a74', 'vf5fb021610e382', 'vf62a943384f16a', 'vf6c6ab14c951a6', 'vf725f966e18346', 'vf8013ae309430b', 'vf8dd79b2652ba0', 'vf9153989eb5498', 'vf995de59d0941c', 'vf996c56fc652e2', 'vfa1a732b1ccaa3', 'vfa95f1662b6d9e', 'vfab0b4c2ccffac', 'vfad171cd64173f', 'vfbec0e17365bf1', 'vfc691605fdb3d2', 'vfd6af075448b77', 'vff50267f28ed35', 'v9e512db162fc47', 'vf0175a5af99cc0'
   ] },
   { slug: 'letsdoeit', name: 'LetsDoeIt', films: [
-    'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318', 'v7218438cf0929d', 'v01a7955ddb0838', 'v6e301e0ac4e058', 'v71b5a3d5f21631', 'v97729f91b2f935', 'va208eccbc693c4', 'va6e6f12160552b'
+    'vbd399df814a694', 'vf1011fc8c213d1', 'v130f1441350b4c', 'v519cf7c1b1bead', 'vd76438f0049868', 'v468feb617c2318', 'v7218438cf0929d', 'v01a7955ddb0838', 'v6e301e0ac4e058', 'v71b5a3d5f21631', 'v97729f91b2f935', 'va208eccbc693c4', 'va6e6f12160552b', 'v32817abed59af4'
   ] },
   { slug: '21-sextury', name: '21 Sextury', films: [
     'v055e29f9b1adce', 'v19b1e102ab1fc2', 'v01554e3ab3e1dd', 'v88c7dbb8c70928', 'v8ef9643f196993', 'v44b47426cd0558', 'va509f4b463fac6', 'vca8afed7e6093c', 'vcfd9bc5673bd49', 'vd536b79134430e', 'v5b15a39eb028a2'
