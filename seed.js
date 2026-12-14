@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.14.52';
+const BUILD = '2026.12.14.53';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -615,6 +615,26 @@ const BUILD = '2026.12.14.52';
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
    files. */
+
+/* Build 2026.12.14.53 — THE COMEBACK THREE (Steven's decision of
+   2026-12-14 ~02:17 ET, on the Ginger Lynn hunt's one open item:
+   "Add all three comeback-era films to her page"). The hunt had
+   gated Torn (1999), Passion Play (1998) and Crime and Passion
+   (2002) LIVE and held them, NOT killed, on the single question
+   of whether post-classic comeback features file on the Old
+   Classics shelf. Steven's word settles it: they belong on her
+   page. Before shelving, each was re-hydrated at its source and
+   re-run through the law checks and all six gates against the
+   standing catalog (3 more scans — 151 of the day's 500 spent in
+   all); all three passed again with the same prints the hunt
+   verified. They shelve here in catalog-seed-171, typed as her
+   home features are typed (old-classics / full-features /
+   classic-stars + facets) WITHOUT the classics-80s decade shelf —
+   a 1998-2002 film does not file under the eighties. Her page
+   stands at 45 films; the house at 9,224 live / 0 deck, 51
+   series. No POV, no bondage, no BLACKED, no Traci Lords in any
+   form. The full record stands in hunt-ginger-lynn-2026-12-14/
+   beside this house's design files. */
 
 /* Build 2026.12.14.52 — THE GINGER LYNN HUNT (Steven's order of
    2026-12-14 ~01:43 ET, from her model page itself: "Add more of
