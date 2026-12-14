@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.11.51';
+const BUILD = '2026.12.14.52';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -614,6 +614,35 @@ const BUILD = '2026.12.11.51';
    build-.33 derivation: 883 filings over 878 distinct
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
+   files. */
+
+/* Build 2026.12.14.52 — THE GINGER LYNN HUNT (Steven's order of
+   2026-12-14 ~01:43 ET, from her model page itself: "Add more of
+   her movies to the reel too and stuff and approve everything
+   for everything" — blanket approval for this hunt, on top of the
+   Dec 11 auto-approve law). She stood at 4 films; the hunt went
+   to the house's usual sources (Eporner and RedTube primary;
+   Pornhub fallback never needed — Eporner supplied every print).
+   832 raw pulls, 328 unique; the desk killed the namesakes, the
+   POV/bondage floor kills and two Traci-adjacent prints; 203
+   staged; the keeper's review then cut the scene excerpts, the
+   clip-store clips, the compilations (Musical Taboo among them),
+   the modern scenes wearing her name as a tag, and every second
+   print of a film already chosen. 148 gate scans (inside the
+   day's 500 cap): 72 passed all six gates with her name credited
+   on the record itself; the review held 38 of those for the
+   shelves and set 34 aside — 31 review kills with their reasons
+   and 3 comeback-era features (Torn 1999, Passion Play 1998,
+   Crime and Passion 2002) held for an era-filing decision, NOT
+   killed. The 38 shelve here in catalog-seed-170: 36 golden-age
+   features typed as her home films are typed (old-classics /
+   full-features / classics-80s / classic-stars + facets) and 2
+   Suze Randall stag loops (stag-era). Her page stands at 42
+   films; the house at 9,221 live / 0 deck, 51 series. No POV, no
+   bondage, no BLACKED, no Traci Lords in any form — one print
+   (Those Young And Beautiful Girls) died at review on a "tracie"
+   tag alone. The full record stands in
+   hunt-ginger-lynn-2026-12-14/ beside this house's design
    files. */
 
 /* Build 2026.12.11.51 — HUNT 39, DAY TWO (Steven's orders of
