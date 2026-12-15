@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.14.53';
+const BUILD = '2026.12.15.54';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -614,6 +614,32 @@ const BUILD = '2026.12.14.53';
    build-.33 derivation: 883 filings over 878 distinct
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
+   files. */
+
+/* Build 2026.12.15.54 — THE MARILYN CHAMBERS HUNT (Steven's order
+   of 2026-12-15 ~12:27 ET, from her model page itself: "add more
+   of her videos please" — the standing Dec 11 auto-approve law
+   covers the adds). She stood at 2 films; the hunt went to the
+   house's usual sources (Eporner and RedTube primary, Pornhub
+   fallback). 612 raw pulls across the name sweep and a title
+   sweep for her two famous missing features; 196 gate scans
+   inside the day's 500 cap: 18 passed all six gates with her
+   name credited on the record itself, and the keeper's review
+   shelved 2 — Private Fantasies 2 and Private Fantasies 4 (both
+   1984, her own series) — and set 16 aside with their reasons
+   (3 prints of films already home, 3 compilations, 5 scenes and
+   clips, 4 unverifiable prints, 1 Green Door-adjacent remaster
+   the doubt resolved against). The Resurrection of Eve (1973)
+   and Inside Marilyn Chambers (1976) were hunted by title on
+   both primaries and on the fallback: no print of either exists
+   in any of the three indexes — she is NOT complete, and no
+   completeness is claimed for her page. The 2 shelve here in
+   catalog-seed-172, typed as her home features are typed
+   (old-classics / full-features / classics-80s / classic-stars).
+   Her page stands at 4 films; the house at 9,226 live / 0 deck,
+   51 series. No POV, no bondage, no BLACKED, no Traci Lords in
+   any form. The full record stands in
+   hunt-marilyn-chambers-2026-12-15/ beside this house's design
    files. */
 
 /* Build 2026.12.14.53 — THE COMEBACK THREE (Steven's decision of
