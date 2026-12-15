@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.15.54';
+const BUILD = '2026.12.15.55';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -1598,6 +1598,27 @@ const MODEL_FACTS = {
   'tom-byron': { span: '1982–1993, 1996–present', source: 'https://en.wikipedia.org/wiki/Tom_Byron', sourceName: 'Wikipedia' }
 };
 
+/* Complete collections (build 2026.12.15.55) — Steven's order of
+   2026-12-15: "When you get all of a model's films put a notice
+   on it please." A model is entered here ONLY when a hunt record
+   in this workspace affirmatively establishes that her or his
+   full findable filmography under the house's gates stands on
+   the Reel — the record itself must say the hunt closed with
+   nothing findable left out. A big film count is NOT evidence,
+   and a hunt that names even one findable film left off the Reel
+   (or still in flight) leaves the model OUT of this table. Each
+   entry carries its evidence, the way MODEL_FACTS carries its
+   sources. As of this build the table stands EMPTY, honestly:
+   the Ginger Lynn hunt (hunt-ginger-lynn-2026-12-14/RUN-RECORD.md)
+   documents a findable feature — "Ginger" (1985) — that no gated
+   print could shelve, and the Marilyn Chambers hunt
+   (hunt-marilyn-chambers-2026-12-15/) closes by naming two of her
+   features no hunted index carries. No other model has a
+   filmography hunt record at all. The notice renders on the
+   model page from this table alone; an empty table, no notices. */
+const COMPLETE_MODELS = {
+};
+
 /* The pinned catalog ships in chunks (catalog-seed.json,
    catalog-seed-2.json, …) so every file stays pushable. */
 let CATALOG = [];
@@ -1629,4 +1650,4 @@ try {
   }
 } catch (e) { MEMBERS = []; }
 
-module.exports = { BUILD, SETTINGS, ROSTER, RARE_ORDER, PERFORMER_HUNTS, SERIES, COMPANIES, MODEL_FACTS, CATALOG, MEMBERS };
+module.exports = { BUILD, SETTINGS, ROSTER, RARE_ORDER, PERFORMER_HUNTS, SERIES, COMPANIES, MODEL_FACTS, COMPLETE_MODELS, CATALOG, MEMBERS };

@@ -1179,7 +1179,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.15.54', seed.BUILD === '2026.12.15.54');
+  t('profile8: build is 2026.12.15.55', seed.BUILD === '2026.12.15.55');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2428,7 +2428,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.15.54 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.15.54');
+  t('fix35: the build stamp is 2026.12.15.55 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.15.55');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2562,7 +2562,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.15.54 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.15.54');
+  t('fix36: the build stamp is 2026.12.15.55 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.15.55');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2609,7 +2609,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.15.54', seed.BUILD === '2026.12.15.54');
+  t('fix39: the build stamp is 2026.12.15.55', seed.BUILD === '2026.12.15.55');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -3092,6 +3092,35 @@ async function main() {
   t('fix54: a new film renders — the batch head on its watch page with its embed',
     r.status === 200 && r.text.includes('Private Fantasies 4') && r.text.includes('embed'));
 
+
+  /* fix55 (build 2026.12.15.55): THE COMPLETE-COLLECTION NOTICE —
+     Steven's order of 2026-12-15 ("When you get all of a model's
+     films put a notice on it please"). The notice renders on a
+     model page only when the seed's COMPLETE_MODELS table names
+     her/him, and a name enters that table only on a hunt record
+     that affirmatively proves her/his full findable filmography
+     under the house's gates stands on the Reel. At this build
+     the table stands EMPTY, honestly: the Ginger Lynn hunt
+     record names a findable feature no gated print could shelve
+     ("Ginger", 1985), and the Marilyn Chambers hunt closes by
+     naming two of her features no hunted index carries. Both
+     pages render WITHOUT the notice, and the catalog does not
+     move. The run record stands in complete-notice-2026-12-15/. */
+  t('fix55: the complete table stands in the seed, evidence-bound — every entry (none at this build) carries its hunt-record evidence, and neither hunt-documented model stands in it',
+    seed.COMPLETE_MODELS && typeof seed.COMPLETE_MODELS === 'object' &&
+    Object.values(seed.COMPLETE_MODELS).every(e => e && typeof e.evidence === 'string' && e.evidence.length > 0) &&
+    !seed.COMPLETE_MODELS['ginger-lynn'] && !seed.COMPLETE_MODELS['marilyn-chambers']);
+  t('fix55: the catalog does not move — this build adds no film: 9,226 live / 0 deck / 51 series stand',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9226 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51);
+  r = await req(anon, 'GET', '/model/ginger-lynn');
+  t('fix55: an unproven page claims nothing — Ginger Lynn renders her 45 films with NO complete-collection notice (her own hunt record names a findable film left off the Reel)',
+    r.status === 200 && r.text.includes('45 films on the Reel') && !r.text.includes('Complete collection'));
+  r = await req(anon, 'GET', '/model/marilyn-chambers');
+  t('fix55: an unproven page claims nothing — Marilyn Chambers renders her 4 films with NO complete-collection notice (her hunt closes by naming two features no index carries)',
+    r.status === 200 && r.text.includes('4 films on the Reel') && !r.text.includes('Complete collection'));
+
   /* fix41 (build 2026.12.01.41): THE ONE MEMBERSHIP ARRIVES —
      Steven's orders of 2026-12-01 (one membership across all
      houses, held at the Gatekeeper; Stage 2 house-by-house
@@ -3218,7 +3247,7 @@ async function main() {
      (the /recover POST handler stands, proven by the recovery
      walk near the top of this suite). The catalog does not
      move: 2,700 live / 0 deck, 51 series (fix43 pins it). */
-  t('fix44: the build stamp is 2026.12.15.54', seed.BUILD === '2026.12.15.54');
+  t('fix44: the build stamp is 2026.12.15.55', seed.BUILD === '2026.12.15.55');
   const src44 = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   const auth44 = src44.slice(src44.indexOf('function authPage'), src44.indexOf('function recoverPage'));
   t('fix44: in authPage the hub door — labeled exactly "Sign in with Face ID" — is built before the email+password form, and no member-key form is built at all',

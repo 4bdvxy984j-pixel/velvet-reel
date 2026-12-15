@@ -6,6 +6,8 @@
    and no price anywhere in this house. */
 const http = require('http');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const store = require('./store');
 const scout = require('./scout');
 const seed = require('./seed');
@@ -33,6 +35,109 @@ const S = () => store.state;
   }
   store.saveNow();
 })();
+
+/* ---------- poster proxy (build 2026.12.08.poster-proxy) ----------
+   Steven's order Dec 8, 2026 ("Fix everything"): 170 films carry
+   RedTube poster URLs whose date/id path segments are missing
+   ('/videos//original/' — the CDN answers 410 Gone). The films are
+   still live at the source, but RedTube now serves their posters
+   only as signed CDN URLs that 403 without a redtube.com Referer
+   and hard-expire in ~1 hour — no durable URL exists to store.
+   So the house does what Ember does for Drive media: the browser
+   never talks to the source CDN. For an affected record the pages
+   render /poster/<filmId>; this house fetches the film's watch
+   page server-side, reads its og:image (the fresh signed poster),
+   fetches that with a RedTube Referer, caches the bytes on disk
+   under DATA_DIR/poster-cache, and serves them same-origin from
+   then on. A failed fetch serves the house placeholder (an honest
+   velvet placeholder, never a borrowed image) and is retried no
+   sooner than 10 minutes later. Records with healthy posters keep
+   their direct URLs — posterSrc() below is the only switch. */
+const POSTER_CACHE_DIR = path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'poster-cache');
+try { fs.mkdirSync(POSTER_CACHE_DIR, { recursive: true }); } catch (e) { /* cache is best-effort */ }
+const POSTER_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const posterInflight = new Map();
+const posterFailedAt = new Map();
+function isBrokenPoster(url) {
+  return typeof url === 'string' && /rdtcdn\.com\/videos\/\/original\//.test(url);
+}
+function posterSrc(v) {
+  if (v && v.id && isBrokenPoster(v.thumb)) return '/poster/' + v.id;
+  return (v && v.thumb) || '';
+}
+const POSTER_PLACEHOLDER = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
+  '<defs><radialGradient id="g" cx="50%" cy="0%" r="130%"><stop offset="0%" stop-color="#3a0d1e"/><stop offset="70%" stop-color="#170810"/></radialGradient></defs>' +
+  '<rect width="640" height="360" fill="url(#g)"/>' +
+  '<text x="320" y="172" font-family="Georgia,serif" font-size="30" fill="#c99b45" text-anchor="middle">The Velvet Reel</text>' +
+  '<text x="320" y="206" font-family="Georgia,serif" font-size="15" fill="#a9834f" text-anchor="middle">poster unavailable</text></svg>');
+function posterCachePaths(id) {
+  return { img: path.join(POSTER_CACHE_DIR, id + '.img'), meta: path.join(POSTER_CACHE_DIR, id + '.meta') };
+}
+function readPosterCache(id) {
+  try {
+    const { img, meta } = posterCachePaths(id);
+    const ct = fs.readFileSync(meta, 'utf8').trim();
+    const buf = fs.readFileSync(img);
+    if (buf.length > 1000 && /^image\//.test(ct)) return { buf, ct };
+  } catch (e) { /* no cache yet */ }
+  return null;
+}
+async function fetchText(url, referer) {
+  const r = await fetch(url, { headers: { 'User-Agent': POSTER_UA, Referer: referer }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('source page ' + r.status);
+  return await r.text();
+}
+async function resolvePoster(v) {
+  const hit = readPosterCache(v.id);
+  if (hit) return hit;
+  if (posterInflight.has(v.id)) return posterInflight.get(v.id);
+  const job = (async () => {
+    try {
+      const html = await fetchText(v.watchUrl, 'https://www.redtube.com/');
+      const m = html.match(/property="og:image"\s+content="([^"]+)"/) || html.match(/content="([^"]+)"\s+property="og:image"/);
+      if (!m) throw new Error('no og:image on watch page');
+      const imgUrl = m[1].replace(/&amp;/g, '&');
+      const r = await fetch(imgUrl, { headers: { 'User-Agent': POSTER_UA, Referer: 'https://www.redtube.com/' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error('poster fetch ' + r.status);
+      const ct = String(r.headers.get('content-type') || '').split(';')[0].trim();
+      if (!/^image\//.test(ct)) throw new Error('poster not an image: ' + ct);
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length < 1000) throw new Error('poster too small: ' + buf.length);
+      try {
+        const { img, meta } = posterCachePaths(v.id);
+        fs.writeFileSync(img + '.tmp', buf); fs.renameSync(img + '.tmp', img);
+        fs.writeFileSync(meta, ct);
+      } catch (e) { /* serving works without the disk cache */ }
+      posterFailedAt.delete(v.id);
+      return { buf, ct };
+    } catch (e) {
+      posterFailedAt.set(v.id, Date.now());
+      console.error('[poster-proxy] ' + v.id + ': ' + (e && e.message));
+      return null;
+    } finally {
+      posterInflight.delete(v.id);
+    }
+  })();
+  posterInflight.set(v.id, job);
+  return job;
+}
+async function servePoster(req, res, id) {
+  const v = S().videos[id];
+  if (!v || v.status !== 'live' || !isBrokenPoster(v.thumb)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('no such poster');
+  }
+  let hit = readPosterCache(id);
+  if (!hit && !(posterFailedAt.has(id) && Date.now() - posterFailedAt.get(id) < 600000)) {
+    hit = await resolvePoster(v);
+  }
+  if (hit) {
+    res.writeHead(200, { 'Content-Type': hit.ct, 'Content-Length': hit.buf.length, 'Cache-Control': 'public, max-age=604800' });
+    return res.end(hit.buf);
+  }
+  res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Content-Length': POSTER_PLACEHOLDER.length, 'Cache-Control': 'public, max-age=600' });
+  return res.end(POSTER_PLACEHOLDER);
+}
 
 /* ---------- helpers ---------- */
 function esc(s) {
@@ -118,6 +223,10 @@ function isOwner(req) {
    carried to the hub, and the house behaves exactly as before.
    Keys and passes are never stored, logged, or echoed. */
 const GK_HUB_URL = String(process.env.GK_HUB_URL || 'https://gatekeeper-gd3n.onrender.com').replace(/\/+$/, '');
+/* Browser-facing hub address: landing/check/begin URLs a visitor's
+   browser is handed use the public name; GK_HUB_URL stays loopback for
+   the server-to-server membership calls only. */
+const GK_PUBLIC_URL = String(process.env.GK_PUBLIC_URL || 'https://gatekeeper.hallsenterprise.com').replace(/\/+$/, '');
 const GK_MEMBERSHIP_SECRET = String(process.env.GK_MEMBERSHIP_SECRET || '');
 function gkHubEnabled() { return GK_MEMBERSHIP_SECRET.length > 0; }
 function gkStableStringify(x) {
@@ -328,7 +437,7 @@ async function gkAuthRelay(method, fields) {
   return r.data;
 }
 function gkHubLandUrl(ticket) {
-  return GK_HUB_URL + '/__gk/sso/land?ticket=' + encodeURIComponent(String(ticket));
+  return GK_PUBLIC_URL + '/__gk/sso/land?ticket=' + encodeURIComponent(String(ticket));
 }
 function gkHouseOrigin(req) {
   const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() || 'http';
@@ -513,7 +622,7 @@ function gkBounceStep(req, res, url, cookies) {
   const ret = gkHouseOrigin(req) + url.pathname + url.search;
   queueCookie(res, 'gk_checked=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
   queueCookie(res, 'gk_bpending=1; Path=/; Max-Age=900; HttpOnly; SameSite=Lax');
-  res.writeHead(302, { Location: GK_HUB_URL + '/__gk/sso/check?house=' + GK_HOUSE_ID + '&return=' + encodeURIComponent(ret) });
+  res.writeHead(302, { Location: GK_PUBLIC_URL + '/__gk/sso/check?house=' + GK_HOUSE_ID + '&return=' + encodeURIComponent(ret) });
   res.end();
   return true;
 }
@@ -694,6 +803,13 @@ function classicModels() {
    catalog on every read, so a keeper's approval surfaces her or
    him everywhere at once: profile, collection, dropdown, cards. */
 const MODEL_FACTS = seed.MODEL_FACTS || {};
+/* Complete collections (build 2026.12.15.55): the seed's
+   COMPLETE_MODELS table names the models a hunt record has
+   affirmatively proven complete — her/his full findable
+   filmography under the house's gates stands on the Reel. A
+   model in the table carries the ★ Complete collection notice
+   on her/his page; a model absent from it claims nothing. */
+const COMPLETE_MODELS = seed.COMPLETE_MODELS || {};
 function modelFacts(slug) { return MODEL_FACTS[slug] || null; }
 function factsSpan(f) {
   if (!f) return '';
@@ -728,6 +844,7 @@ function allModels() {
     x.count = x.films.length;
     x.portrait = x.films.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
     x.facts = modelFacts(x.slug);
+    x.complete = !!(COMPLETE_MODELS[x.slug] || COMPLETE_MODELS[x.nameSlug]);
     x.factsText = factsSpan(x.facts);
     const yrs = x.films.map(v => v.year).filter(y => typeof y === 'number');
     x.filmSpan = !yrs.length ? '' : (Math.min(...yrs) === Math.max(...yrs) ? String(Math.min(...yrs)) : Math.min(...yrs) + '–' + Math.max(...yrs));
@@ -1001,7 +1118,7 @@ function newInFavoritesRail(m, live) {
    Today are house-wide, not personal; those stand where they
    were, audited and untouched.) */
 function sbRow(v) {
-  return '<a class="sbrow" href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt=""><span class="sbt">' + esc(v.title) + '</span></a>';
+  return '<a class="sbrow" href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(posterSrc(v)) + '" alt=""><span class="sbt">' + esc(v.title) + '</span></a>';
 }
 function sidebarRecs(m, live) {
   const head = '<h2>Recommended for you</h2>';
@@ -1298,10 +1415,186 @@ footer a{color:var(--brass2)}
    screen, still scrolling internally. Rows: the name may shrink and
    wrap (min-width:0), the pills never shrink. Desktop is untouched. */
 @media (max-width:640px){h1{font-size:30px}.wordmark{font-size:23px}.masthead{font-size:36px}header.top{position:relative}.navdrop{position:static}.dropanel{left:-8px;right:-8px;width:auto;top:calc(100% + 8px);max-height:min(72vh,calc(100vh - 210px));max-height:min(72vh,calc(100dvh - 210px))}.modelrow .mn{min-width:0}.modelrow .pill{flex:none}}
+/* ---------- 10X presentation pass (2026-12-06) ----------
+   Presentation only: type scale, spacing rhythm, tap targets,
+   contrast polish — within the house's own velvet-and-brass
+   identity. No rule above is edited; this block refines by
+   cascade, and deleting it whole returns the house to its
+   prior presentation with identical behavior. */
+body{font-size:18px;line-height:1.6}
+img,iframe,video{max-width:100%}html,body{overflow-x:hidden}
+.wrap{padding:0 22px 100px}
+header.top{padding:26px 0 12px;gap:18px}
+.wordmark{font-size:32px}
+.tagline{font-size:15px}
+h1{font-size:44px;margin:24px 0 10px;line-height:1.15}
+h2{font-size:27px;margin:42px 0 14px}
+h3{font-size:20px;margin:26px 0 10px}
+p.lede{font-size:18.5px;line-height:1.65}
+.small{font-size:14.5px;line-height:1.55}
+footer{font-size:14.5px;line-height:1.6;padding:32px 0 14px;margin-top:72px}
+label{font-size:13.5px}
+.btn{min-height:48px;padding:12px 22px;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.btn.primary{min-height:60px;padding:14px 28px;font-size:17px}
+.btn.small{min-height:48px;padding:10px 16px;font-size:15px}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+input,select,textarea{min-height:52px;padding:14px 16px;font-size:16.5px;border-radius:12px}
+.card{padding:28px;border-radius:18px;margin:20px 0}
+.grid{gap:22px}
+.tile{border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.tile .pad{padding:16px 18px 18px}
+.tile .t{font-size:17.5px;line-height:1.35}
+.tile .meta{font-size:13.5px;margin-top:8px;gap:9px}
+.heart{width:48px;height:48px;font-size:21px}
+.dur{font-size:12.5px;padding:3px 8px}
+.pill{font-size:11.5px;padding:3px 9px}
+a.pill,button.pill{min-height:40px;padding:6px 13px;font-size:12px}
+.chip{min-height:48px;padding:11px 18px;font-size:15.5px}
+.chips{gap:10px}
+.searchbar{gap:10px;margin:18px 0 6px}
+.searchbar input{min-height:56px}
+.searchbar .btn{min-height:56px}
+.matchcard{padding:18px 22px;margin:12px 0;border-radius:16px}
+.matchcard .nm{font-size:20px}
+.doors{gap:16px}
+.door{padding:24px 20px;border-radius:18px}
+.door .dn{font-size:25px}
+.door .dc{font-size:15px;margin-top:5px;line-height:1.5}
+.treerow{padding:16px 20px;margin:10px 0;min-height:60px;border-radius:16px}
+.treerow.root{padding:20px 22px}
+.famhead{padding:16px 20px;margin:10px 0}
+.modelrow{min-height:48px;padding:8px 12px}
+.sblink{min-height:48px;padding:8px 12px;font-size:16.5px}
+.sbrow{padding:8px}
+.sbrow .sbt{font-size:15.5px}
+.stat{padding:16px 20px}
+.stat .l{font-size:12px}
+.gate{padding:56px 42px;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.gate .btn.primary{min-height:64px;font-size:18.5px}
+.err,.ok{padding:14px 18px;font-size:16px}
+td,th{padding:12px 10px}
+@media (max-width:640px){
+  body{font-size:17.5px}
+  .wrap{padding:0 15px 76px}
+  h1{font-size:32px;margin:18px 0 8px}
+  h2{font-size:24px;margin:34px 0 12px}
+  .masthead{font-size:38px}
+  .card{padding:22px 18px}
+  .grid{grid-template-columns:1fr;gap:18px}
+  .gate{padding:40px 24px;margin:6vh auto}
+  .profilehead .who{min-width:0}
+  .treerow.d1{margin-left:14px}
+  .treerow.d2{margin-left:28px}
+  .famhead.d1{margin-left:14px}
+  .famhead.d2{margin-left:28px}
+  .emberdoor,.raredoor{padding:30px 18px}
+  .emberdoor h3,.raredoor h3{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sidebar{transition:none}}
+/* ---------- Raised-bar refinement (2026-12-06) ----------
+   Second presentation pass, on Steven's raised bar: bigger,
+   roomier, more polished — same velvet-and-brass identity, same
+   cascade method as the 10X block above. Presentation only;
+   deleting this block returns the house to the 10X presentation
+   with identical behavior. */
+/* Bigger canvas, grander type */
+.wrap{max-width:1320px;padding:0 26px 110px}
+h1{font-size:48px}
+.masthead{font-size:58px}
+.eraspan{font-size:20.5px}
+h2{font-size:29px;letter-spacing:.045em;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sidebar h2{border-bottom:0;padding-bottom:0}
+.wordmark{font-size:34px}
+header.top{padding:30px 0 14px}
+/* Shelf headings inside the tree keep their quiet register */
+.famsec h2{border-bottom:0;padding-bottom:0}
+/* Poster grid: larger cards, more air */
+.grid{grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:26px}
+.tile{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.tile:hover{transform:translateY(-4px);border-color:var(--brass);box-shadow:0 16px 36px rgba(0,0,0,.52)}
+.tile .pad{padding:18px 20px 20px}
+.tile .t{font-size:18.5px}
+.tile .meta{margin-top:9px}
+/* A poster the source CDN has retired (HTTP 410) lands on deep
+   velvet, not a black hole — presentation grace only; the dead
+   URLs themselves are a data matter, recorded in the section. */
+.tile img{background:radial-gradient(120% 130% at 50% 0%,#3a0d1e 0%,#170810 70%)}
+.sbrow img{background:radial-gradient(120% 130% at 50% 0%,#3a0d1e 0%,#170810 70%)}
+/* Doors, tree rows, match cards: roomier still */
+.doors{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+.door{padding:30px 24px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.door:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,0,0,.5)}
+.door .dn{font-size:28px}
+.treerow{padding:18px 22px}
+.treerow .nm{font-size:20.5px}
+.treerow.root{padding:24px 26px}
+.treerow.root .nm{font-size:27px}
+.matchcard{padding:20px 24px}
+.matchcard .nm{font-size:21px}
+.stat{padding:18px 22px}
+.stat .n{font-size:28px}
+.medallion{width:92px;height:92px;font-size:35px}
+.profilehead .nm{font-size:38px}
+/* Special doors get their full ceremonial size */
+.emberdoor,.raredoor{padding:48px 32px}
+.emberdoor h3,.raredoor h3{font-size:40px}
+/* Model hero + film player: framed like the main feature */
+.modelhero{border-radius:20px;margin:20px 0;box-shadow:0 16px 44px rgba(0,0,0,.58)}
+.playerwrap{border-radius:20px;border-color:var(--brass);box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.playerwrap:fullscreen{border-radius:0}
+.playerwrap:-webkit-full-screen{border-radius:0}
+/* The film page's title carries an inline 30px in the template;
+   the raised bar asks for a title worthy of the screen under it. */
+h1[style*="font-size:30px"]{font-size:37px!important;line-height:1.22!important}
+/* Form cards (sign in, join, recover, contact) sit at a centered,
+   readable measure instead of sprawling the full 1320px canvas;
+   cards carrying tables keep the full width. */
+.card:has(>form):not(:has(>table)),.card:has(>a.btn[style*="width:100%"]):not(:has(>table)){max-width:680px;margin-left:auto;margin-right:auto}
+.card:has(>form) .btn.primary,.card:has(>a.btn[style*="width:100%"]) .btn{min-height:60px;font-size:17px}
+/* Age gate: the front door of the company — a touch more ceremony */
+.gate{max-width:600px;padding:64px 48px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 6px rgba(201,163,92,.14)}
+.gate h1{font-size:38px;line-height:1.2}
+.gate .lede{font-size:19px}
+/* Sidebar rows breathe */
+.sbrow img{width:84px}
+.sidebar{padding:20px 18px 48px}
+@media (max-width:640px){
+  .wrap{padding:0 16px 84px}
+  h1{font-size:34px}
+  .masthead{font-size:40px}
+  h2{font-size:25px;padding-bottom:8px}
+  .grid{grid-template-columns:1fr;gap:20px}
+  .door{padding:24px 20px}
+  .door .dn{font-size:25px}
+  .emberdoor,.raredoor{padding:36px 20px}
+  .emberdoor h3,.raredoor h3{font-size:32px}
+  .gate{padding:44px 24px}
+  .gate h1{font-size:31px}
+  h1[style*="font-size:30px"]{font-size:30px!important}
+  .profilehead .nm{font-size:32px}
+  .card:has(>form):not(:has(>table)),.card:has(>a.btn[style*="width:100%"]):not(:has(>table)){max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.tile,.door{transition:none}.tile:hover,.door:hover{transform:none}}
+/* ================= EXPANSION PACK 2026-12-08 — LEG A (Graphics Everywhere) — LIGHT =================
+   Presentation only, appended after the raised-bar block inside the CSS
+   string. Velvet-and-brass finish: poster sheen, selection, scrollbar.
+   Deleting this block returns the house to the raised-bar presentation
+   with identical behavior. No catalog/seed/state content touched. */
+::selection{background:#5e1226;color:#ffd9a0}
+html{scrollbar-color:#a3742c #170810}
+body::-webkit-scrollbar{width:11px}
+body::-webkit-scrollbar-track{background:#170810}
+body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c99b45,#5e4020);border-radius:6px;border:2px solid #170810}
+.tile img{transition:filter .25s ease}
+.tile:hover img{filter:brightness(1.07) saturate(1.06)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(201,155,69,.3)}
+@media (prefers-reduced-motion:reduce){.tile img{transition:none}}
+
 `;
 
 const SEARCH_FORM = '<form class="searchbar" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
 
+const GK_BADGE = `<a id="gk-badge" class="gk-badge gk-badge-plus" data-gk-tier="plus" href="https://gatekeeper.hallsenterprise.com/" target="_top" rel="noopener" title="Protected by Gatekeeper" style="position:fixed;right:14px;bottom:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(9,12,10,.93);border:1px solid #3dff8e;color:#f0ead6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:600;line-height:1.2;letter-spacing:.02em;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.4)"><svg width="12" height="14" viewBox="0 0 24 28" fill="none" aria-hidden="true" focusable="false"><path d="M12 1.5 21.5 5v8c0 6.6-4 11.3-9.5 13.5C6.5 24.3 2.5 19.6 2.5 13V5Z" fill="#3dff8e"/><path d="m8.3 13.4 2.6 2.6 4.9-5.4" stroke="#0b0f0c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Protected by Gatekeeper</span></a>`;
 function layout(req, title, body, opts) {
   opts = opts || {};
   const m = member(req);
@@ -1324,7 +1617,7 @@ function layout(req, title, body, opts) {
     body +
     (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
     (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
-    '</div></body></html>';
+    '</div>' + GK_BADGE + '</body></html>';
 }
 /* The Models dropdown (build 2026.11.29.12, Steven's order:
    "Replace with the models and a click drop down menu site wide").
@@ -1396,7 +1689,7 @@ function tile(v, m) {
   if (v.badges && v.badges.mobile) badges.push('<span class="pill">Mobile</span>');
   if (v.badges && v.badges.popout) badges.push('<span class="pill">Pop-out</span>');
   if (v.maxRes) badges.push('<span class="pill good">' + v.maxRes + 'p</span>');
-  return '<div class="tile"><a href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt=""></a>' +
+  return '<div class="tile"><a href="/watch/' + v.id + '"><img loading="lazy" src="' + esc(posterSrc(v)) + '" alt=""></a>' +
     '<span class="dur">' + fmtDur(v.durationSec) + '</span>' +
     (isNewToday(v) ? '<span class="newmark">★ NEW</span>' : '') +
     (m ? '<button class="heart' + (fav ? ' on' : '') + '" data-fav="' + v.id + '" title="Favorite" aria-label="Save to favorites">' + (fav ? '♥' : '♡') + '</button>' : '') +
@@ -1414,7 +1707,7 @@ function modelCard(x, m, opts) {
   const corner = (x.hasNew ? '<span class="newmark">★ NEW</span>' : '') +
     (fav && !x.hasNew ? '<span class="newmark" style="background:linear-gradient(180deg,#e8c987,#b98c3e);color:#2a1802;border-color:#f0d9a0">★ Favorite</span>' : '');
   return '<div class="tile modelcard">' + corner +
-    '<a href="/model/' + x.slug + '"><img loading="lazy" src="' + esc(x.portrait.thumb) + '" alt=""></a>' +
+    '<a href="/model/' + x.slug + '"><img loading="lazy" src="' + esc(posterSrc(x.portrait)) + '" alt=""></a>' +
     '<div class="pad"><a class="t" href="/model/' + x.slug + '">' + esc(x.name) + '</a>' +
     '<div class="meta"><span>' + x.count + ' films</span>' + (x.yearsText ? '<span>' + esc(x.yearsText) + '</span>' : '') +
     (fav && x.hasNew ? '<span>★ Favorite</span>' : '') +
@@ -1425,7 +1718,7 @@ function seriesCard(s) {
   const label = s.numbered === 0 ? s.count + ' film' + (s.count === 1 ? '' : 's')
     : s.numbered === s.count ? s.count + ' installment' + (s.count === 1 ? '' : 's')
     : s.count + ' films · ' + s.numbered + ' numbered';
-  return '<div class="tile modelcard"><a href="/series/' + s.slug + '"><img loading="lazy" src="' + esc(s.portrait.thumb) + '" alt=""></a>' +
+  return '<div class="tile modelcard"><a href="/series/' + s.slug + '"><img loading="lazy" src="' + esc(posterSrc(s.portrait)) + '" alt=""></a>' +
     '<div class="pad"><a class="t" href="/series/' + s.slug + '">' + esc(s.name) + '</a>' +
     '<div class="meta"><span>' + label + '</span>' + (s.span ? '<span>' + esc(s.span) + '</span>' : '') + '<span>Series</span></div></div></div>';
 }
@@ -1948,7 +2241,7 @@ function collectionsPage(req) {
     '<p class="lede">' + hunts.length + ' collections stand in the house.</p>';
   body += '<div class="grid">' + hunts.map(({ h, vids }) => {
     const fav = isFavCollection(m, h.collection);
-    return '<div class="tile"><a href="/collection/' + h.collection + '"><img src="' + esc(vids[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
+    return '<div class="tile"><a href="/collection/' + h.collection + '"><img src="' + esc(posterSrc(vids[0])) + '" alt="" loading="lazy"></a><div class="pad">' +
       '<a class="t" href="/collection/' + h.collection + '">★ The ' + esc(h.label) + ' Collection</a>' +
       '<div class="meta"><span>' + vids.length + ' film' + (vids.length === 1 ? '' : 's') + '</span>' + (fav ? FAV_PILL : '') + '</div></div></div>';
   }).join('') + '</div>';
@@ -1968,7 +2261,7 @@ function companiesPage(req) {
     '<p class="lede">' + list.length + ' companies stand in the house.</p>';
   body += '<div class="grid">' + list.map(c => {
     const fav = isFavCompany(m, c.slug);
-    return '<div class="tile"><a href="/company/' + c.slug + '"><img src="' + esc(c.films[0].thumb || '') + '" alt="" loading="lazy"></a><div class="pad">' +
+    return '<div class="tile"><a href="/company/' + c.slug + '"><img src="' + esc(posterSrc(c.films[0])) + '" alt="" loading="lazy"></a><div class="pad">' +
     '<a class="t" href="/company/' + c.slug + '">' + esc(c.name) + '</a>' +
     '<div class="meta"><span>' + c.films.length + ' film' + (c.films.length === 1 ? '' : 's') + '</span>' + (fav ? FAV_PILL : '') + '</div></div></div>';
   }).join('') + '</div>';
@@ -2296,8 +2589,9 @@ function modelPage(req, slug) {
     (x.classic ? ' · <a href="/type/old-classics">Old Classics</a>' : '') + '</p>' +
     '<h1 class="masthead">' + esc(x.name) + '</h1>' +
     '<p class="eraspan">' + (x.yearsText ? esc(x.yearsText) + ' · ' : '') + x.count + ' films on the Reel</p>' +
+    (x.complete ? '<p><span class="pill new">★ Complete collection — all of ' + (his ? 'his' : 'her') + ' films are here</span></p>' : '') +
     (x.hasNew ? '<p><span class="pill new">★ New additions this week</span></p>' : '') +
-    '<div class="modelhero"><img src="' + esc(x.portrait.thumb) + '" alt=""></div>' +
+    '<div class="modelhero"><img src="' + esc(posterSrc(x.portrait)) + '" alt=""></div>' +
     (m ? '<form class="inline" method="POST" action="/favmodel/' + x.slug + '"><button class="btn' + (fav ? ' faved' : ' brass') + '" type="submit">' + (fav ? '★ Your favorite model — tap to remove' : '★ Favorite this model') + '</button></form>' +
       (fav ? '<p class="small">One of your favorite models: ' + (his ? 'his' : 'her') + ' new arrivals lead your home page, and your recommendations are picked with ' + (his ? 'him' : 'her') + ' in mind.</p>' : '<p class="small">Favorite ' + (his ? 'him' : 'her') + ' and ' + (his ? 'his' : 'her') + ' films join your favorites — ' + (his ? 'his' : 'her') + ' new arrivals will lead your home page.</p>')
       : '<p class="small"><a href="/join">Join free</a> to favorite ' + (his ? 'him' : 'her') + ' — ' + (his ? 'his' : 'her') + ' films will join your favorites.</p>');
@@ -2487,7 +2781,7 @@ function authPage(req, mode, err) {
      It carries Steven's named label, exactly: Sign in with
      Face ID. */
   if (!isJoin && gkArmed()) {
-    const begin = GK_HUB_URL + '/__gk/sso/begin?house=reel&return=' + encodeURIComponent(gkHouseOrigin(req) + '/profile');
+    const begin = GK_PUBLIC_URL + '/__gk/sso/begin?house=reel&return=' + encodeURIComponent(gkHouseOrigin(req) + '/profile');
     body += '<div class="card"><p class="small" style="margin-top:0">Fastest way in: your passkey lives at the Gatekeeper — sign in there with Face ID and you are signed in here too, and this device\u2019s cookie is planted for every house.</p>' +
       '<a class="btn brass" href="' + esc(begin) + '" style="width:100%">Sign in with Face ID</a></div>';
   }
@@ -2744,7 +3038,7 @@ function deckPage(req, msg) {
       '<div class="row"><form class="inline" method="POST" action="/deck/approve"><input type="hidden" name="scope" value="band"><input type="hidden" name="value" value="' + key + '"><button class="btn brass small" type="submit">Approve all ' + label.toLowerCase() + '</button></form>' +
       '<form class="inline" method="POST" action="/deck/reject-band"><input type="hidden" name="value" value="' + key + '"><button class="btn small danger" type="submit">Reject all</button></form></div>' +
       '<table><tr><th></th><th>Title</th><th>Type</th><th>Score</th><th>Specs</th><th></th></tr>' +
-      vids.slice(0, 60).map(v => '<tr><td><img src="' + esc(v.thumb) + '" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px"></td>' +
+      vids.slice(0, 60).map(v => '<tr><td><img src="' + esc(posterSrc(v)) + '" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px"></td>' +
         '<td>' + esc(v.title) + (v.favDriven ? ' <span class="pill favstar">★ members\u2019 favorite</span>' : '') + '<br><span class="small">' + esc(v.source) + ' · <a href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener">source page</a></span></td>' +
         '<td>' + v.types.map(typeName).map(esc).join(', ') + '</td><td>' + v.score + '</td>' +
         '<td>' + fmtDur(v.durationSec) + (v.maxRes ? ' · ' + v.maxRes + 'p' : ' · res unverified') + '<br>' + fmtViews(v.views) + ' views</td>' +
@@ -2795,6 +3089,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (!cookies.vr_age && path !== '/age/enter') {
       return send(200, layout(req, 'Adults only', gatePage(), { bare: true }));
+    }
+
+    // Poster proxy (2026.12.08): stands behind the age gate above,
+    // before the member bridge — a poster is not a member-aware page.
+    const pm = path.match(/^\/poster\/([a-z0-9]+)$/);
+    if (pm && req.method === 'GET') {
+      return servePoster(req, res, pm[1]);
     }
 
     // The Gatekeeper gate door (build 2026.12.01.41): a hub member's
