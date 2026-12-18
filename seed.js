@@ -86,12 +86,12 @@ const path = require('path');
    family tree. The five films of the old .9 surface stand in
    the company still, deep in the order their evidence earns. */
 /* BUILD .29 (2026-11-30) — RARE FINDS, ORGANIZED BY FAMILY. The
-   keeper stood on the consolidated shelf — 290 films in one long
+   keeper stood on the consolidated shelf — 301 films in one long
    rarest-first river — and ordered: "Please organize them also."
    The shelf now gathers its films into labeled sections by each
    film's HOME FAMILY: the family of the first filing on its own
    record, walked up the roster's own parent map (a film filed
-   across several families — 87 of the 290 are — stands here under
+   across several families — 87 of the 301 are — stands here under
    its first-listed family only; it appears exactly once, and it
    keeps every one of its home shelves). Five families hold the
    whole company: Gothic & Vampire 111, Old Classics 62, Creampie
@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.15.55';
+const BUILD = '2026.12.17.56';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -615,6 +615,30 @@ const BUILD = '2026.12.15.55';
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
    files. */
+
+/* Build 2026.12.17.56 — THE DEC 17 HUNT (Steven's order of
+   2026-12-17 ~21:37 ET: "find more of ginger lynn and some other
+   stuff for the reel — rare foot ones and creampie also"; the
+   standing Dec 11 auto-approve law covers the adds). Three
+   threads under the standing gates. GINGER LYNN: the four Dec 15
+   blockers re-checked and her whole findable filmography swept
+   again — 2,272 raw pulls; the title law still holds the bare
+   "Ginger" prints, the only full prints of Blame It on Ginger
+   and Slumber Party still credit no cast, and New Wave Hookers
+   stands in no index: she adds NOTHING and is NOT complete; her
+   page stands at 45 films with no completeness claimed. RARE
+   FEET: 9,540 raw pulls, 250 gate scans, 55 past the gates, the
+   keeper's review shelved 11 and set 44 aside with reasons.
+   CREAMPIE: 6,780 raw pulls, 250 gate scans, 198 past the gates,
+   the keeper shelved 159 and set 39 aside with reasons. The 500
+   scans spent the day's cap exactly. The 170 shelve here in
+   catalog-seed-173: the feet typed foot-fetish with their proven
+   sub-shelves and the Rare Finds shelf, the creampie typed under
+   their proven sub-shelves (amateur-creampie, milf-creampie)
+   with the creampie parent. The house stands at 9,396 live /
+   0 deck, 51 series. No POV, no bondage, no BLACKED, no Traci
+   Lords in any form. The full record stands in hunt-2026-12-17/
+   beside this house's design files. */
 
 /* Build 2026.12.15.54 — THE MARILYN CHAMBERS HUNT (Steven's order
    of 2026-12-15 ~12:27 ET, from her model page itself: "add more
@@ -1300,7 +1324,9 @@ const RARE_ORDER = [
   'vf13511f621bd70', 'v671eae95c4a3fc', 'vbd9b13dc4e5057', 'v30d3619e9c2286', 'vecc0c2cd3a1615', 'vc99da0ef9f331d',
   'v35960510c32704', 'v39d134d9e78eed', 'vfbdbd5f10cba74', 've278a127f315d9', 'v00f6f30efc0932', 'v3916dfeb34be08',
   'vf0b665867ab933', 'v9279b9d0b168b1', 'vfaf69db53b0631', 'v7d4538184e85bb', 'vb0853103c84af1', 'v2d3d3cb858ae1b',
-  'v1e8a840d71e8e0', 've6d75358107340'
+  'v1e8a840d71e8e0', 've6d75358107340',
+  'vfd485b3cc05778', 'v250f6159c7dfd8', 'v0829c27c9b87dd', 'v355e2744ab89c8', 'vae010db97a1049', 'vebf5ffef37374f',
+  'v42b9f5ff582c99', 'v71fcde5c84731c', 'v80674e56b3e41d', 've080f231e77272', 'va611c21850aa5a',
 ];
 
 if (RARE_FINDS_REC) RARE_FINDS_REC.intro = 'Every film in the house whose own hunt record proves it rare, gathered from every shelf into one place, rarest first. A film stands here only on evidence — two or more marks of rarity in its provenance: a vintage print, a full feature where shorts rule, a title barely carried anywhere, a circulation so low it nearly vanished. Each one keeps its home shelves too; this is their common room. Nothing is here on a nickname; the evidence is in each film\u2019s record.';
