@@ -384,7 +384,7 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.17.56';
+const BUILD = '2026.12.18.57';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
@@ -614,6 +614,39 @@ const BUILD = '2026.12.17.56';
    build-.33 derivation: 883 filings over 878 distinct
    films. The full run record stands in
    hunt-38-deep-2026-12-03/ beside this house's design
+   files. */
+
+/* Build 2026.12.18.57 — THE REAL SEX HUNT (Steven's order of
+   2026-12-17 ~22:10 ET — "find the hbo real sex series or other
+   series I would love hbo showtime where ever" — re-confirmed
+   23:09 ET, "Run the search for real sex and add it to the
+   reel", and widened 23:11 ET: "What ever you can get go ahead
+   and add it" — partial runs ship, gaps honest; the standing
+   Dec 11 auto-approve law covers the adds). An ordered-series
+   hunt under the standing gates: 4,538 raw pulls across seven
+   named runs. REAL SEX, the primary: 3,791 pulls and NOT ONE
+   vouched episode print on Eporner or RedTube — every "real
+   sex" record in either index is the generic phrase (JAV "real
+   sex education", amateur tapes, scenes), none carries an
+   episode number with an HBO marker; the Pornhub fallback
+   carried none either. The series does NOT stand on the Reel
+   and no shelf is faked for it; the hunt says so plainly.
+   TAXICAB CONFESSIONS, PORNUCOPIA and G STRING DIVAS likewise
+   stand in no primary index under their own names; FAMILY
+   BUSINESS and SEXUAL HEALING surface only as other works
+   trading on the same titles, none vouched as the Showtime
+   series. CATHOUSE alone answered: 57 pulls, 9 prints carried
+   an episode place on their own records, all 9 passed the six
+   gates (9 scans of Dec 18's fresh 500 cap; Dec 17's cap was
+   spent by the earlier hunt) and the keeper's review — each
+   hydrated record carries its episode's own broadcast title in
+   its tags. The nine shelve here in catalog-seed-174 as the
+   Cathouse series (Season 1: Episodes 1, 5, 8, 9, 10; Season
+   2: Episodes 2, 3, 5, 6), typed threesomes (all nine) and
+   lesbian (eight) from their own records. The house stands at
+   9,405 live / 0 deck, 52 series. No POV, no bondage, no
+   BLACKED, no Traci Lords in any form. The full record stands
+   in hunt-realsex-2026-12-17/ beside this house's design
    files. */
 
 /* Build 2026.12.17.56 — THE DEC 17 HUNT (Steven's order of
@@ -1445,6 +1478,7 @@ const SERIES = [
      episode under the My Family Pies precedent. */
   { slug: 'bratty-sis', name: 'Bratty Sis', kind: 'show', note: 'The Reel\u2019s run of Bratty Sis begins at Season 2 — a single Season 2 episode (E5) reached the Reel in verifiable form at the Dec 1 gating (build .40), and the run stands from Season 3 in force. Season 1 does not exist on the house\u2019s sources in any form a record will vouch for: the eight Season 1 prints hunt-33 staged were judged at the Truth gate on Dec 1 and every one failed it — the brand unvouched on the record\u2019s own tags, or the print a POV repost under Steven\u2019s standing exclusion — so no Season 1 place is filled, and none is renumbered over.' },
   { slug: 'moms-teach-sex', name: 'MomsTeachSex', kind: 'show', note: 'The Reel\u2019s run of MomsTeachSex begins at Season 7 — three episodes of Seasons 7 and 8 reached the Reel in verifiable form at the Dec 1 gating (build .40), with four more episodes filed from prints the house already held. Season 1 was hunted the same way, more than once, and does not exist on the house\u2019s sources in a form a record will vouch for: its three staged prints were judged at the Dec 1 Truth gate and failed it the same way Bratty Sis\u2019s did, so the run starts where the verifiable record starts, and says so plainly.' },
+  { slug: 'cathouse', name: 'Cathouse', kind: 'show', note: 'HBO\u2019s Cathouse \u2014 the Moonlite Bunny Ranch, filmed as it worked. Steven named the premium-cable series for the Reel on Dec 17, 2026, and the hunt found nine episodes the sources could vouch, standing in their places: Season 1, Episodes 1, 5, 8, 9 and 10; Season 2, Episodes 2, 3, 5 and 6. The places with no vouched print stand open on this page as gaps, never papered over. Real Sex \u2014 the first series named in the same hunt \u2014 could not be vouched in any index the house searches, so it does not stand on the Reel; the hunt says so plainly rather than fake a shelf.', gaps: [] },
   { slug: 'step-siblings-caught', name: 'Step Siblings Caught', kind: 'show', note: 'The run stands on Season 1, Episode 9 — the one episode the sources carry with its place on its own record, verified through the Pornhub fallback. The eight places before it stand marked as gaps, the way My Family Pies stands: a season stands on the episodes that verify.' },
   /* build 2026.11.30.32 (hunt 32): the numbered-volume lines the
      audit found standing in the house's own records — each line's

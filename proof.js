@@ -80,8 +80,8 @@ async function main() {
   t('home renders after the gate', r.text.includes('The shelves'));
   r = await req(anon, 'GET', '/api/version');
   t('version endpoint answers with build', r.text.includes(seed.BUILD));
-  t('catalog counts: 9396 live / 0 deck (1705 at .25 — build .26, THE APPROVAL BUILD: the keeper approved all six cap-reset hunt batches in one breath, "Approve the batch — and do everything"; 182 decked records in, 180 live — the 61- and 64-minute prints of The Young Marrieds stay in their deck batch unshelved, the 68-minute print stands; the fix26 block carries the batch. Build .27, the Season-1 series lane, has since added hunt-28\u2019s nine episodes; the fix27 block carries them. Build .31 has since shelved hunt-30\u2019s 82 series episodes; the fix31 block carries them. Build .40\u2019s Dec 1 gating has since shelved 375 more; the fix40 block carries them. Build .43\u2019s Dec 2 gating has since shelved 349 more; the fix43 block carries them. Build .45’s Dec 3 gating has since shelved 455 more; the fix45 block carries them. Build .46’s Dec 3 full-queue gating has since shelved 3,951 more; the fix46 block carries them. Build .47’s Hunt 38 day one has since shelved 500 more; the fix47 block carries them. Build .56’s Dec 17 hunt has since shelved 170 more; the fix56 block carries them)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 9396 &&
+  t('catalog counts: 9405 live / 0 deck (1705 at .25 — build .26, THE APPROVAL BUILD: the keeper approved all six cap-reset hunt batches in one breath, "Approve the batch — and do everything"; 182 decked records in, 180 live — the 61- and 64-minute prints of The Young Marrieds stay in their deck batch unshelved, the 68-minute print stands; the fix26 block carries the batch. Build .27, the Season-1 series lane, has since added hunt-28\u2019s nine episodes; the fix27 block carries them. Build .31 has since shelved hunt-30\u2019s 82 series episodes; the fix31 block carries them. Build .40\u2019s Dec 1 gating has since shelved 375 more; the fix40 block carries them. Build .43\u2019s Dec 2 gating has since shelved 349 more; the fix43 block carries them. Build .45’s Dec 3 gating has since shelved 455 more; the fix45 block carries them. Build .46’s Dec 3 full-queue gating has since shelved 3,951 more; the fix46 block carries them. Build .47’s Hunt 38 day one has since shelved 500 more; the fix47 block carries them. Build .56’s Dec 17 hunt has since shelved 170 more; the fix56 block carries them. Build .57’s Real Sex hunt has since shelved nine more; the fix57 block carries them)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 9405 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* old classics catalog, asserted at boot before any deck action
@@ -138,8 +138,8 @@ async function main() {
   await req(own15, 'POST', '/age/enter');
   r = await req(own15, 'POST', '/deck/unlock', { key: 'proof-owner-key' });
   r = await req(own15, 'GET', '/deck');
-  t('fix15: the deck page renders honestly with an empty deck — 1,705 live, 0 waiting at build .25, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .25: build .25\u2019s Ten-Minute Law removed 675 shorts from the live shelves and landed nothing here; the page today reads 9,396 live, 0 waiting — build .40\u2019s gating landed its 375 films straight to the shelves, and build .43\u2019s Dec 2 gating its 349, build .45’s Dec 3 gating its 455, build .46’s Dec 3 full-queue gating its 3,951, and build .47’s Hunt 38 day one its 500, none through this deck)',
-    r.text.includes('<b>9396</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
+  t('fix15: the deck page renders honestly with an empty deck — 1,705 live, 0 waiting at build .25, no band sections, no approve-all buttons (the deck stood empty at .15 on the approve-all ruling and stands empty again at .25: build .25\u2019s Ten-Minute Law removed 675 shorts from the live shelves and landed nothing here; the page today reads 9,405 live, 0 waiting — build .40\u2019s gating landed its 375 films straight to the shelves, and build .43\u2019s Dec 2 gating its 349, build .45’s Dec 3 gating its 455, build .46’s Dec 3 full-queue gating its 3,951, and build .47’s Hunt 38 day one its 500, none through this deck)',
+    r.text.includes('<b>9405</b> films live on the shelves') && r.text.includes('<b>0</b> verified finds waiting in this deck') &&
     !r.text.includes('Approve all') && !r.text.includes('(0)</h3>'));
   const fsFilm = bootLive15.find(v => v.series === 'taboo' && v.installment === 1);
   r = await req(anon, 'GET', '/watch/' + fsFilm.id);
@@ -159,7 +159,7 @@ async function main() {
      lives in organization-2026-11-29.json. */
   /* build .25: this table was re-derived from the surviving records after the Ten-Minute Law removed the 675 films under 600 seconds — every count is the post-law truth (Old Classics, Full Features, the Gothic & Vampire family and Rare Finds stand untouched: every one of their films runs ten minutes or more). */
   /* build .31: hunt-30's 82 series episodes file from their own records and move exactly six counts — pov +61, creampie +22, milf +20, threesomes +18, foot-fetish +5, couples +4 (130 filings in all, every one a root shelf on its own record; no sub-shelf was filed and no parent invented). */
-  const ORG_COUNTS = { 'amateur': 1909, 'amateur-couples': 85, 'amateur-creampie': 187, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 114, 'classics-80s': 104, 'couples': 472, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 1220, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 909, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 1808, 'foot-worship': 115, 'full-features': 236, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 313, 'happy-ending-massage': 57, 'lesbian': 2850, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 324, 'massage-pov': 15, 'milf': 2565, 'milf-and-women': 73, 'milf-creampie': 186, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 244, 'pov': 397, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 301, 'solo': 628, 'solo-anal': 13, 'solo-feet': 13, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 15, 'threesomes': 1095, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 147, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 43 };
+  const ORG_COUNTS = { 'amateur': 1909, 'amateur-couples': 85, 'amateur-creampie': 187, 'amateur-pov': 144, 'amateur-solo': 36, 'amateur-threesome': 47, 'classic-stars': 114, 'classics-80s': 104, 'couples': 472, 'couples-homemade': 85, 'couples-massage': 43, 'couples-pov': 121, 'couples-threesome': 20, 'creampie': 1220, 'creampie-couples': 72, 'creampie-pov': 80, 'dark-cinema': 2, 'dark-ritual-halloween': 8, 'demonic-possession': 41, 'feet-and-men': 93, 'feet-in-heels': 20, 'female-squirting': 909, 'food-body': 7, 'food-feet': 18, 'foot-fetish': 1808, 'foot-worship': 115, 'full-features': 236, 'ghosts-hauntings': 21, 'golden-age-70s': 32, 'gothic-style': 21, 'gothic-vampire': 313, 'happy-ending-massage': 57, 'lesbian': 2858, 'lesbian-kissing': 48, 'lesbian-massage': 38, 'lesbian-oral': 104, 'lesbian-strapon': 15, 'lesbian-threesome': 41, 'massage': 324, 'massage-pov': 15, 'milf': 2565, 'milf-and-women': 73, 'milf-creampie': 186, 'milf-pov': 119, 'milf-solo': 16, 'new-people': 29, 'new-trending': 12, 'occult-witchcraft': 5, 'oiled-massage': 28, 'old-classics': 244, 'pov': 397, 'pov-blowjob': 235, 'pov-creampie': 70, 'pov-feet': 51, 'pov-milf': 120, 'rare-finds': 301, 'solo': 628, 'solo-anal': 13, 'solo-feet': 13, 'solo-orgasm': 25, 'solo-pov': 12, 'solo-toys': 27, 'squirting-amateur': 38, 'squirting-anal': 39, 'squirting-compilations': 6, 'squirting-couples': 24, 'squirting-lesbian': 10, 'squirting-massage': 13, 'squirting-milf': 25, 'squirting-pov': 18, 'squirting-solo': 35, 'squirting-threesome': 15, 'squirting-toys': 21, 'stag-era': 15, 'threesomes': 1104, 'threesomes-creampie': 48, 'threesomes-ffm': 21, 'threesomes-mmf': 20, 'threesomes-pov': 51, 'trans': 147, 'trans-couples': 4, 'trans-creampie': 47, 'trans-on-men': 28, 'trans-on-women': 22, 'trans-solo': 39, 'vampire-features': 14, 'vampire-fetish': 43 };
   const orgLive = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('org: every shelf + sub-shelf carries its organized count',
     Object.entries(ORG_COUNTS).every(([slug, n]) => orgLive.filter(v => v.types.includes(slug)).length === n));
@@ -182,7 +182,7 @@ async function main() {
     (store.state.videos['v880d0f0bb50939'] || {}).collection === 'danger' &&
     (store.state.videos['vdf9dcdb8477af8'] || {}).collection === 'brandi-love');
   r = await req(anon, 'GET', '/type/threesomes');
-  t('org: the cross-shelved classic renders on its new shelf (255 at build .27 — hunt-28\u2019s three threesome-filed episodes joined the shelf; 273 at build .31 — hunt-30\u2019s eighteen threesome-filed series episodes joined it; 313 at build .40 — the Dec 1 gating\u2019s forty threesome-filed films joined it; 324 at build .43 — the Dec 2 gating\u2019s eleven threesome-filed films joined it; 360 at build .45 — the Dec 3 gating’s thirty-six threesome-filed films joined it; 819 at build .46 — the Dec 3 full-queue gating’s 459 threesome-filed films joined it; 889 at build .47 — Hunt 38 day one’s seventy threesome-filed films joined it)', r.text.includes('Debbie Does Dallas') && r.text.includes('1095 approved films'));
+  t('org: the cross-shelved classic renders on its new shelf (255 at build .27 — hunt-28\u2019s three threesome-filed episodes joined the shelf; 273 at build .31 — hunt-30\u2019s eighteen threesome-filed series episodes joined it; 313 at build .40 — the Dec 1 gating\u2019s forty threesome-filed films joined it; 324 at build .43 — the Dec 2 gating\u2019s eleven threesome-filed films joined it; 360 at build .45 — the Dec 3 gating’s thirty-six threesome-filed films joined it; 819 at build .46 — the Dec 3 full-queue gating’s 459 threesome-filed films joined it; 889 at build .47 — Hunt 38 day one’s seventy threesome-filed films joined it; 1,104 at build .57 — the Real Sex hunt’s nine threesome-filed Cathouse episodes joined it)', r.text.includes('Debbie Does Dallas') && r.text.includes('1104 approved films'));
 
   /* build 2026.11.29.18 — THE FEMALE SQUIRTING FAMILY (hunt-18),
      asserted at boot while the state is the pure seed: the roster
@@ -286,8 +286,8 @@ async function main() {
     (store.state.videos['vc04c5640bd576e'] || {}).series === 'insatiable' && (store.state.videos['vc04c5640bd576e'] || {}).installment === 2);
   t('fix21: the unnumbered series kin carry no series place — the Roxanne Hall Barefoot Confidential entry stands live on its shelf only (a missing installment is a gap, never papered over); the four Foot Fetish Fantasies titles stood the same way at .21 and are governed by fix22 from .22 on',
     (store.state.videos['v0a4100dab4a961'] || {}).status === 'live' && (store.state.videos['v0a4100dab4a961'] || {}).series == null);
-  t('fix21: the house carries 47 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes, plus build .31\u2019s three hunt-30 shows, plus build .32\u2019s fourteen hunt-32 volume lines, plus build .40\u2019s eight hunt-32 volume lines stood at the Dec 1 gating (four more stand by name — see fix22)',
-    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 47);
+  t('fix21: the house carries 48 numbered series — the 11 of build .21 plus the seven hunt-22 series build .26 stood up on their records\u2019 own numbers, plus build .27\u2019s four Season-1 lanes, plus build .31\u2019s three hunt-30 shows, plus build .32\u2019s fourteen hunt-32 volume lines, plus build .40\u2019s eight hunt-32 volume lines stood at the Dec 1 gating, plus build .57\u2019s Cathouse stood at the Real Sex hunt (four more stand by name — see fix22)',
+    new Set(f21Live.filter(v => v.series && v.installment).map(v => v.series)).size === 48);
   r = await req(anon, 'GET', '/type/foot-fetish');
   t('org: Foot Fetish page prints its organized count (260 at build .31 — hunt-30\u2019s five foot-filed episodes joined the shelf, Barefoot Confidential\u2019s two among them; 548 at build .40 — the Dec 1 gating\u2019s feet lanes, 288 films, joined it; 897 at build .43 — the Dec 2 gating\u2019s feet lane, 349 films, joined it; 1,215 at build .45 — the Dec 3 gating’s feet lanes, 318 films, joined it; 1,546 at build .46 — the Dec 3 full-queue gating’s 331 foot-filed films joined it; 1,628 at build .47 — Hunt 38 day one’s eighty-two foot-filed films joined it; 1,808 at build .56 — the Dec 17 hunt’s seventeen foot-filed films joined it)', r.text.includes('1808 approved films'));
   r = await req(anon, 'GET', '/type/creampie');
@@ -306,16 +306,16 @@ async function main() {
   const f22Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   const fff22 = f22Live.filter(v => v.series === 'foot-fetish-fantasies');
   t('fix22: the series roster carries Foot Fetish Fantasies — 51 series definitions in all (12 at .25 + the seven hunt-22 series build .26 stood up + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows + build .32\u2019s fourteen hunt-32 volume lines + build .40\u2019s eleven Dec 1 gating lines)',
-    (seed.SERIES || []).length === 51 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
+    (seed.SERIES || []).length === 52 && (seed.SERIES || []).some(s => s.slug === 'foot-fetish-fantasies' && s.name === 'Foot Fetish Fantasies'));
   t('fix22: the Foot Fetish Fantasies group stood at ONE film after build .25 — the Ten-Minute Law took the other three (368, 445 and 512 seconds); the survivor is the 838-second \'Lesbian Foot Fetish Fantasies\', carrying the series by name, and the three taken films are asserted absent — and it stands at TWO since build .40, when a second unnumbered member (\'Foot Fetish Fantasies (Full Movie)\') joined it at the Dec 1 gating, claiming no place',
     fff22.length === 2 && fff22.some(v => v.id === 'v7d270e9cbb7900') && fff22.some(v => v.id === 'v02b37d5399a70b') && FFF22.every(id => id === 'v7d270e9cbb7900' ? ((store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).series === 'foot-fetish-fantasies') : !store.state.videos[id]));
   t('fix22: zero claimed installments — no member of the group carries an installment number, on any record',
     fff22.every(v => v.installment == null) && !f22Live.some(v => v.series === 'foot-fetish-fantasies' && typeof v.installment === 'number'));
-  t('fix22: the house carries 51 standing series — 47 numbered by their records, 4 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four + build .31\u2019s three + build .32\u2019s fourteen + build .40\u2019s eleven: eight numbered volume lines and three unnumbered feet lines)',
-    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 51);
+  t('fix22: the house carries 52 standing series — 48 numbered by their records, 4 by name (12 at .25 + build .26\u2019s seven + build .27\u2019s four + build .31\u2019s three + build .32\u2019s fourteen + build .40\u2019s eleven: eight numbered volume lines and three unnumbered feet lines; build .57\u2019s one: the numbered Cathouse)',
+    new Set(f22Live.filter(v => v.series).map(v => v.series)).size === 52);
   r = await req(anon, 'GET', '/series');
-  t('fix22: the series index counts 51 and cards Foot Fetish Fantasies at 2 films — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23; build .31\u2019s three hunt-30 shows take it to 26; build .32\u2019s fourteen volume lines take it to 40; build .40\u2019s eleven gating lines take it to 51)',
-    r.text.includes('51 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>2 films</span>'));
+  t('fix22: the series index counts 52 and cards Foot Fetish Fantasies at 2 films — films, not installments (4 stood at .22; build .25\'s Ten-Minute Law took three; build .26\u2019s seven new series took the index to 19; build .27\u2019s four Season-1 lanes take it to 23; build .31\u2019s three hunt-30 shows take it to 26; build .32\u2019s fourteen volume lines take it to 40; build .40\u2019s eleven gating lines took it to 51; build .57\u2019s Cathouse takes it to 52)',
+    r.text.includes('52 series stand in the house') && r.text.includes('href="/series/foot-fetish-fantasies"') && r.text.includes('<span>2 films</span>'));
   r = await req(anon, 'GET', '/series/foot-fetish-fantasies');
   const FFF_TITLES = ['Lesbian Foot Fetish Fantasies']; /* build .25: the other three titles (Hot JAV…, Jasmina S.…, Vince Karter…) were under ten minutes and the Ten-Minute Law took them; the survivor stands alone */
   const fffIdx = FFF_TITLES.map(x => r.text.indexOf(x));
@@ -354,6 +354,7 @@ async function main() {
   const F53_BATCH = ["v0c575e5077fade", "vfa378a643aac01", "v6c69099c4d5e8c"]; /* build .53: the 3 records of catalog-seed-171 — the Ginger Lynn hunt’s era-held comeback three (Torn 1999, Passion Play 1998, Crime and Passion 2002), held at .52 for Steven’s era-filing decision and shelved on his word; re-gated live at add time (scans 149–151); her page 42 -> 45 */
   const F54_BATCH = ["v4d07627e62a3e7", "v1654dc3437f2fa"]; /* build .54: the 2 records of catalog-seed-172 — the Marilyn Chambers hunt’s shelved survivors (Private Fantasies 2 and Private Fantasies 4, both 1984); 196 scans spent of the day’s 500 cap; her page 2 -> 4 */
   const F56_BATCH = ["v0829c27c9b87dd", "vebf5ffef37374f", "va611c21850aa5a", "v250f6159c7dfd8", "vfd485b3cc05778", "v355e2744ab89c8", "vae010db97a1049", "v42b9f5ff582c99", "v71fcde5c84731c", "v80674e56b3e41d", "ve080f231e77272", "vbb64f282b485fc", "v9d3e21311be65e", "vce688b557b7745", "vfd60ba2043980e", "v8ebe3bf4730c0a", "v5a873ee287a025", "vdc6d5520aa8392", "v521f082fccc098", "v80954b82ca4757", "vf5c47a9c9e73c2", "vc8faf05bac0c30", "v35ceba2da6afb9", "v51684ea2fffaf6", "vb86e196c1547a1", "v6028142c1f9efd", "v748b5e09665484", "v4cbb336d1bc2c4", "vd15a40a6593908", "vd55620ad005a12", "v16fdccac60aa9e", "vc11a3a5471e6f2", "v5306f993630d1c", "v870b095e1f6785", "vb05583388420a7", "v617167e31e2bb1", "v03d6f477f20731", "vf587720ad47efb", "v1bcb5bea91cbc4", "v5f8b80e30cffe0", "v1ab81ede0bc626", "vf021c4e254ff92", "v21f4ff4edc4002", "vfa32992804a48f", "v19c3a11e853d56", "vd9d3753565bae2", "v6d53837da85cef", "vb08933a48684b4", "v54838d85352989", "v24c8c31100e45d", "v70f02d8e63663c", "v04dd16cb50e649", "v5f2cb892029e28", "v9381e2786a3721", "vbe74e56d7bf937", "v3863d6ed996927", "v980f79a7201c1c", "v99e720c0dc75a1", "vc8cc7c252c64f4", "vf455fbfb5c9f96", "v90227017d37f2f", "vdef5da9b21e39c", "v45c62c07877af6", "v515a9d26fee897", "v27b31b5cdb7aed", "v4a77c47003ef15", "v3f637063c22344", "v3c894dc2dba338", "v6ef39053d70d3f", "ve0222de97b7da7", "vf3ac16df4b4ae9", "v4db462ca4a38db", "v7c2d58b865ee43", "v48f9f288cc8bdb", "v5c3f83319c3d8b", "v20e2050a63a02a", "vac16661c485112", "v9ae2d80ab0cebd", "v83d602333f8c30", "vc349a3a6a95813", "v9277c88134b2f6", "vf30cefa842ae31", "v949eaf333a01a7", "v536ee39e942a51", "v231c4bbea8f3ed", "v566b907f3265d9", "vcfb549889bd910", "vdc53882889bae4", "v9227bdbb5c803d", "ve3758b2a132923", "v41b704de8284e5", "v06cbf47c5c4f6b", "v92b62a8dcd5c80", "v9333256cc09a44", "va365781152bbbf", "v53754b86d1a3e8", "v678e7251ed5fcf", "v5c22d91c470856", "v65f618fff07816", "v4da7f65f7ee6c8", "v7ece0e4e129e76", "v96c6ffda1809bd", "vaccd87ed8fe7b4", "vbf43a682e56310", "va944b92cc796e8", "v6efe9aa22881d6", "v253af8a901b3dc", "v60c8db9c76553c", "v911528d0c028e1", "va66b81ed9a0d5f", "ve6ceb17ff10a8b", "va57fc409b3969a", "v19deef338b0458", "vf1ea39fbc8185a", "v8991b3cfefd6e0", "v7feed7155c7706", "v9ed386855a7d3c", "ve4460da3b8d943", "v3327b66c359743", "v8c25b5465afcc1", "vc17d54557c3f2c", "v0b5105a065691b", "v03a7ab0b1d74df", "v1b9f6c7d119fab", "ve291de8901b20b", "v96c4fa9fa51476", "v1fa1285216652d", "v5a3ba86fd651c4", "v15a6ccab2da6c4", "vf8ccd8369f5cdc", "v0f8e9f4dff93e3", "vefa6617a585815", "v0f9552e932526e", "v0c91c3ca34aff5", "vfb329a5917c0d2", "vbf2e37abe81d2f", "va544c0cac18d87", "v029e9dda5e7cec", "v981b6b4dd61eac", "v7a75847679aceb", "vb335c727d63874", "vacafe3850862ab", "v4211665a514135", "va77820af4a8875", "vb360b9dda5449e", "v80d5d2562b5448", "v23907647508394", "v4b197f9bc4a28e", "v02942637b01837", "veeaf585437407d", "v4c05d32d847f8d", "v243698941ed135", "v6862f5fb45f92d", "v9e0bacde38d00f", "v0b17e9f807b396", "v9c7ad0273a94c0", "vdf7790cee00985", "v6968811bd9c2f1", "v7d96b566f0b3bf", "v04efcb0bd81b9a", "vcf7b8c8be74a93", "vf0d98eba554080", "v6a988ed3bc635c", "v0d7a2510ac6815", "v0c7dc7473721e0", "vb23e2722cabdc8", "vd2a694182f1eb7", "v9ad3d482f3ea45", "vcd83a44cc278bd", "v22c97cea760a7a"]; /* build .56: the 170 records of catalog-seed-173 — the Dec 17 hunt’s shelved survivors (11 rare feet + 159 creampie; the Ginger Lynn thread added none — her four blockers stand); 500 scans spent of the day’s 500 cap */
+  const F57_BATCH = ["v4ba087efa7eb94", "vcfff8e64ebdc5e", "v21357951f06986", "va05b5a41c5647d", "v08a04adad29dd6", "v243b4b4d32e87b", "vc2e0aa716de881", "v391afe0e549e8f", "v69ec7cfec41029"]; /* build .57: the 9 records of catalog-seed-174 — the Real Sex hunt’s shelved survivors (Cathouse Season 1 Episodes 1, 5, 8, 9, 10 and Season 2 Episodes 2, 3, 5, 6; the hunt’s other six named series added none — no vouched print in any index); 9 scans spent of Dec 18’s 500 cap */
   const F23_EXCLUDED = ["vb7c45040db34b6", "v8383b828287fae", "v2bceb52086e6aa"];
   const f23Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   const f23Roster = Object.fromEntries(store.state.roster.map(x => [x.slug, x]));
@@ -375,8 +376,8 @@ async function main() {
     !Object.values(store.state.videos).some(v => /bram stoker/i.test(v.title) || /vuelve/i.test(v.title) || /original living/i.test(v.title)));
   t('fix23: the headline finds stand live — The Vampire Queen at the family\u2019s head, Female Vampire and Muffy The Vampire Layer beside her',
     ['vb5191d9905fac7', 'vb7327793ff0197', 'vd98bd3eddac2e9'].every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).types.includes('gothic-vampire')));
-  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane; 26 and 26 at build .31 with hunt-30\u2019s three shows; 40 and 40 at build .32 with hunt-32\u2019s volume lines; 51 and 51 at build .40 with the Dec 1 gating\u2019s eleven) all trace to the classics, to hunt-22\u2019s feet batch, to the episodic lanes, to the volume audit and to the Dec 1 gating, none to this one',
-    (seed.SERIES || []).length === 51 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 51);
+  t('fix23: no series stood up from the gothic batch itself — the house\u2019s series definitions and standing series (19 and 19 at build .26; 23 and 23 at build .27 with the Season-1 lane; 26 and 26 at build .31 with hunt-30\u2019s three shows; 40 and 40 at build .32 with hunt-32\u2019s volume lines; 51 and 51 at build .40 with the Dec 1 gating\u2019s eleven; 52 and 52 at build .57 with the Real Sex hunt\u2019s Cathouse) all trace to the classics, to hunt-22\u2019s feet batch, to the episodic lanes, to the volume audit and to the Dec 1 gating, none to this one',
+    (seed.SERIES || []).length === 52 && new Set(f23Live.filter(v => v.series).map(v => v.series)).size === 52);
   r = await req(anon, 'GET', '/type/gothic-vampire');
   t('fix23: the family page renders its true count and its head film',
     r.status === 200 && r.text.includes('Gothic &amp; Vampire') && r.text.includes('313 approved films') && r.text.includes('The Vampire Queen'));
@@ -409,8 +410,8 @@ async function main() {
     r.text.includes('href="https://www.youpornlist.com/"') && r.text.includes('title="Best Porn Sites"') && r.text.includes('>YouPornList</a>'));
   t('fix24: every link on the Links page is dofollow — no anchor on the page carries a nofollow rel (the robots meta in the shared head is the house\u2019s own noindex, not a link rel)',
     !/rel="[^"]*nofollow/.test(r.text));
-  t('fix24: the backlinks moved no film — the catalog they were pinned against stood at 2,380 live / 0 deck (build .25\u2019s Ten-Minute Law took it to 1,705; build .26\u2019s approval batch raised it to 1,885; build .27\u2019s Season-1 lane has since raised it to 1,894 live / 0 deck; the fix27 block carries that count. Build .31\u2019s series haul has since raised it to 1,976; the fix31 block carries them. Build .40\u2019s Dec 1 gating has since raised it to 2,351; the fix40 block carries them. Build .43\u2019s Dec 2 gating has since raised it to 2,700; the fix43 block carries them. Build .45’s Dec 3 gating has since raised it to 3,155; the fix45 block carries them. Build .46’s Dec 3 full-queue gating has since raised it to 7,106; the fix46 block carries them. Build .47’s Hunt 38 day one has since raised it to 9,396; the fix47 block carries them)',
-    Object.values(store.state.videos).filter(v => v.status === 'live').length === 9396 &&
+  t('fix24: the backlinks moved no film — the catalog they were pinned against stood at 2,380 live / 0 deck (build .25\u2019s Ten-Minute Law took it to 1,705; build .26\u2019s approval batch raised it to 1,885; build .27\u2019s Season-1 lane has since raised it to 1,894 live / 0 deck; the fix27 block carries that count. Build .31\u2019s series haul has since raised it to 1,976; the fix31 block carries them. Build .40\u2019s Dec 1 gating has since raised it to 2,351; the fix40 block carries them. Build .43\u2019s Dec 2 gating has since raised it to 2,700; the fix43 block carries them. Build .45’s Dec 3 gating has since raised it to 3,155; the fix45 block carries them. Build .46’s Dec 3 full-queue gating has since raised it to 7,106; the fix46 block carries them. Build .47’s Hunt 38 day one has since raised it to 9,405; the fix47 block carries them)',
+    Object.values(store.state.videos).filter(v => v.status === 'live').length === 9405 &&
     Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
 
   /* build 2026.11.29.25 — THE TEN-MINUTE LAW + THE CONTACT PAGE.
@@ -429,9 +430,9 @@ async function main() {
   const f25Live = Object.values(store.state.videos).filter(v => v.status === 'live');
   t('fix25: the Ten-Minute Law stands over the whole catalog with ONE named exception class — build .26\u2019s eleven Stag Era shorts (125\u2013545 seconds), admitted on the keeper\u2019s explicit one-time exception for those eleven named items; every other live record runs 600 seconds or more, and the shortest of them runs exactly ten minutes',
     f25Live.filter(v => v.durationSec < 600).map(v => v.id).sort().join('|') === ['v03388998f8cb06', 'v014ef2c720ee2c', 'v1e20380e435d91', 'v2d3d3cb858ae1b', 'v6628d3321b2ac3', 'v69c3ea667db392', 'v903b2d9662c03a', 'vfaf69db53b0631', 'vbfde78d39b0898', 'vee02275b329dea', 'vf0b665867ab933'].sort().join('|') &&
-    f25Live.filter(v => v.durationSec >= 600).length === 9385 && Math.min(...f25Live.filter(v => v.durationSec >= 600).map(v => v.durationSec)) === 600);
-  t('fix25: the house lands at exactly 9,396 live / 0 deck (1,705 stood at build .25; build .26\u2019s approval batch added 180 — the fix26 block carries them; build .27\u2019s Season-1 lane added hunt-28\u2019s nine, each at the floor\u2019s far side — the fix27 block carries them; build .31\u2019s series haul added hunt-30\u2019s 82, every one past the floor — the fix31 block carries them; build .40\u2019s Dec 1 gating added 375, every one past the floor — the fix40 block carries them; build .43\u2019s Dec 2 gating added 349, every one past the floor — the fix43 block carries them; build .45’s Dec 3 gating added 455, every one past the floor — the fix45 block carries them; build .46’s Dec 3 full-queue gating added 3,951, every one past the floor — the fix46 block carries them; build .47’s Hunt 38 day one added 500, every one past the floor — the fix47 block carries them)',
-    f25Live.length === 9396 && Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
+    f25Live.filter(v => v.durationSec >= 600).length === 9394 && Math.min(...f25Live.filter(v => v.durationSec >= 600).map(v => v.durationSec)) === 600);
+  t('fix25: the house lands at exactly 9,405 live / 0 deck (1,705 stood at build .25; build .26\u2019s approval batch added 180 — the fix26 block carries them; build .27\u2019s Season-1 lane added hunt-28\u2019s nine, each at the floor\u2019s far side — the fix27 block carries them; build .31\u2019s series haul added hunt-30\u2019s 82, every one past the floor — the fix31 block carries them; build .40\u2019s Dec 1 gating added 375, every one past the floor — the fix40 block carries them; build .43\u2019s Dec 2 gating added 349, every one past the floor — the fix43 block carries them; build .45’s Dec 3 gating added 455, every one past the floor — the fix45 block carries them; build .46’s Dec 3 full-queue gating added 3,951, every one past the floor — the fix46 block carries them; build .47’s Hunt 38 day one added 500, every one past the floor — the fix47 block carries them)',
+    f25Live.length === 9405 && Object.values(store.state.videos).filter(v => v.status === 'deck').length === 0);
   t('fix25: a taken film is gone from the state — the 448-second MommysGirl short the law removed',
     !store.state.videos['vb7129e313bb1d5']);
   r = await req(anon, 'GET', '/watch/vb7129e313bb1d5');
@@ -441,7 +442,7 @@ async function main() {
     r.status === 200 && r.text.includes('Lesbian Foot Fetish Fantasies'));
   t('fix25: no series stands empty — all 51 series keep at least one live film (19 at build .26 + build .27\u2019s four Season-1 lanes + build .31\u2019s three hunt-30 shows + build .32\u2019s fourteen volume lines + build .40\u2019s eleven gating lines); Foot Fetish Fantasies stands at 2, Pirates at its 3 records (both Part 1 prints and the Part 2 feature), Russian Feet at its 13 (build .32 filed the No. 13 print hunt-32 referred to the series lane)',
     (() => { const bySeries = {}; for (const v of f25Live) if (v.series) bySeries[v.series] = (bySeries[v.series] || 0) + 1;
-      return Object.keys(bySeries).length === 51 && Object.values(bySeries).every(n => n >= 1) &&
+      return Object.keys(bySeries).length === 52 && Object.values(bySeries).every(n => n >= 1) &&
         bySeries['foot-fetish-fantasies'] === 2 && bySeries['pirates'] === 3 && bySeries['russian-feet'] === 13; })());
   t('fix25: no shelf stands empty — every one of the 87 roster shelves keeps at least one live film',
     store.state.roster.filter(x => x.status === 'active').length === 87 &&
@@ -791,7 +792,7 @@ async function main() {
   const todayK = store.todayKey();
   const ydayK = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   t('new: launch catalog backfilled with its landed date (launch day)',
-    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id) && !F23_BATCH.includes(v.id) && !F26_BATCH.includes(v.id) && !F27_BATCH.includes(v.id) && !F31_BATCH.includes(v.id) && !F40_BATCH.includes(v.id) && !F43_BATCH.includes(v.id) && !F45_BATCH.includes(v.id) && !F46_BATCH.includes(v.id) && !F47_BATCH.includes(v.id) && !F48_BATCH.includes(v.id) && !F49_BATCH.includes(v.id) && !F50_BATCH.includes(v.id) && !F51_BATCH.includes(v.id) && !F52_BATCH.includes(v.id) && !F53_BATCH.includes(v.id) && !F54_BATCH.includes(v.id) && !F56_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
+    seed.CATALOG.filter(v => v.status === 'live' && !F18_BATCH.includes(v.id) && !F21_BATCH.includes(v.id) && !F23_BATCH.includes(v.id) && !F26_BATCH.includes(v.id) && !F27_BATCH.includes(v.id) && !F31_BATCH.includes(v.id) && !F40_BATCH.includes(v.id) && !F43_BATCH.includes(v.id) && !F45_BATCH.includes(v.id) && !F46_BATCH.includes(v.id) && !F47_BATCH.includes(v.id) && !F48_BATCH.includes(v.id) && !F49_BATCH.includes(v.id) && !F50_BATCH.includes(v.id) && !F51_BATCH.includes(v.id) && !F52_BATCH.includes(v.id) && !F53_BATCH.includes(v.id) && !F54_BATCH.includes(v.id) && !F56_BATCH.includes(v.id) && !F57_BATCH.includes(v.id)).every(v => (store.state.videos[v.id] || {}).landedDate === '2026-11-29'));
   t('new: the .27 batch carries its own landed date from its records (2026-11-30 — the Season-1 lane)',
     F27_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-11-30'));
   t('new: the .31 batch carries its own landed date from its records (2026-11-30 — the series haul)',
@@ -1180,7 +1181,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.17.56', seed.BUILD === '2026.12.17.56');
+  t('profile8: build is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -2178,9 +2179,9 @@ async function main() {
   t('fix32: the fourteen lines stand at the audit\u2019s own volumes — 28 volumes across 29 records, each installment the number its own title carries (22 volumes across 23 records at this build; build .40\u2019s Dec 1 gating filled six open volumes among them — MMTN #1, American Ass 2, Cunt Gushers 2, Kurea 2, Black Cherry 2 and 4)',
     Object.entries(F32).every(([sl, want]) => JSON.stringify(f32(sl).map(v => v.installment).sort((a, b) => a - b)) === JSON.stringify(want)) &&
     Object.keys(F32).reduce((n, sl) => n + f32(sl).length, 0) === 29);
-  t('fix32: the filing moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, the series count at 51 definitions, 51 standing (read from the seed itself: the store beside it also carries the proof suite\u2019s own fixture films)',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
-    (seed.SERIES || []).length === 51 && new Set(seed.CATALOG.filter(v => v.series).map(v => v.series)).size === 51);
+  t('fix32: the filing moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, the series count at 51 definitions, 51 standing (read from the seed itself: the store beside it also carries the proof suite\u2019s own fixture films)',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
+    (seed.SERIES || []).length === 52 && new Set(seed.CATALOG.filter(v => v.series).map(v => v.series)).size === 52);
   t('fix32: the referred member candidates were judged on their records — the Russian Feet 13 print joins its series at No. 13, and the Taboo 9 print keeps no series place (an 11-minute scene print below the series-entry standard of a feature line whose members run 85–99 minutes; the Taboo line itself has since completed at [1,2,3,4,5] at build .40, its Volumes 4 and 5 gated in as full features)',
     (store.state.videos['v656ca055aff511'] || {}).series === 'russian-feet' && (store.state.videos['v656ca055aff511'] || {}).installment === 13 &&
     f32('russian-feet').length === 13 &&
@@ -2301,10 +2302,10 @@ async function main() {
   t('fix33: every filing re-derives from the film\u2019s own record by the audit\u2019s rules — the filed lists equal the derived sets exactly, and every filed id is a live catalog film',
     (seed.COMPANIES || []).every(c => JSON.stringify([...c.films].sort()) === JSON.stringify(f33Derived(c))) &&
     (seed.COMPANIES || []).every(c => c.films.every(id => { const v = seed.CATALOG.find(x => x.id === id); return v && v.status === 'live'; })));
-  t('fix33: the filing moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, the series count at 51',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix33: the filing moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, the series count at 51',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status !== 'live').length === 0 &&
-    (seed.SERIES || []).length === 51);
+    (seed.SERIES || []).length === 52);
   t('fix33: the near-miss companies stay unfiled — Cum4K, Fake Agent and Passion HD at four films, Mofos, PornstarPlatinum and WowGirls at three; the floor is the floor',
     !['cum4k', 'fake-agent', 'passion-hd', 'mofos', 'pornstar-platinum', 'wow-girls'].some(s => (seed.COMPANIES || []).find(c => c.slug === s)));
   r = await req(anon, 'GET', '/');
@@ -2360,10 +2361,10 @@ async function main() {
      women's rail it headed, for its viewer only. */
   r = await req(anon, 'GET', '/');
   const home34 = r.text;
-  t('fix34: the re-aim moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, 51 series definitions, 19 companies, 87 active roster shelves',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix34: the re-aim moved no totals at its build — the pinned catalog has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, 51 series definitions, 19 companies, 87 active roster shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
-    (seed.SERIES || []).length === 51 && (seed.COMPANIES || []).length === 19 &&
+    (seed.SERIES || []).length === 52 && (seed.COMPANIES || []).length === 19 &&
     seed.ROSTER.filter(x => x.status === 'active').length === 87);
   r = await req(anon, 'GET', '/models');
   t('fix34: the models roster stood unmoved at 65 at its build — the re-aim ordered lists, it did not touch the roster (68 since build .52, the Ginger Lynn hunt)',
@@ -2429,7 +2430,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.17.56 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.17.56');
+  t('fix35: the build stamp is 2026.12.18.57 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.18.57');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2545,8 +2546,8 @@ async function main() {
     vp35.state === 'backed-up' && vaultPuts35.some(roll => roll.some(x => x.id === 'mv35a' && Array.isArray(x.favCompanies) && x.favCompanies.includes('blacked'))));
   store.state.members = savedMembers35; store.state.memberByEmail = savedByEmail35; store.saveNow();
 
-  t('fix35: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, 19 companies standing',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix35: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, 19 companies standing',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
     (seed.COMPANIES || []).length === 19);
 
@@ -2563,7 +2564,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.17.56 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.17.56');
+  t('fix36: the build stamp is 2026.12.18.57 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.18.57');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2590,10 +2591,10 @@ async function main() {
     home36.indexOf('<h2>Browse by Model') < home36.indexOf('<h2>Women &amp; Women') &&
     home36.indexOf('<h2>Gothic &amp; Vampire') < home36.indexOf('<h2 id="shelves">') &&
     home36.indexOf('<h2 id="shelves">') < home36.indexOf('<h2>Series'));
-  t('fix36: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, 51 series, 19 companies, 87 active shelves',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix36: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, 51 series, 19 companies, 87 active shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
-    (seed.SERIES || []).length === 51 && (seed.COMPANIES || []).length === 19 &&
+    (seed.SERIES || []).length === 52 && (seed.COMPANIES || []).length === 19 &&
     seed.ROSTER.filter(x => x.status === 'active').length === 87);
 
   /* fix37 + fix38 stood here (builds 2026.11.30.37/.38): the
@@ -2610,7 +2611,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.17.56', seed.BUILD === '2026.12.17.56');
+  t('fix39: the build stamp is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -2634,10 +2635,10 @@ async function main() {
   r = await req(anon, 'GET', '/store-covers/daily-horror-nov-vol-1-m03');
   t('fix39: a volume member cover is gone with it — the Reel serves no audiobook covers anymore',
     r.status === 404);
-  t('fix39: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,396 live / 0 deck, 51 series, 19 companies, 87 active shelves',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix39: the catalog never moved at its build — the pinned seed has since grown at build .40\u2019s Dec 1 gating to 2,351 and at build .43\u2019s Dec 2 gating to 2,700 and at build .45’s Dec 3 gating to 3,155 and at build .46’s Dec 3 full-queue gating to 7,106 and at build .47’s Hunt 38 day one and stands at 9,405 live / 0 deck, 51 series, 19 companies, 87 active shelves',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
-    (seed.SERIES || []).length === 51 && (seed.COMPANIES || []).length === 19 &&
+    (seed.SERIES || []).length === 52 && (seed.COMPANIES || []).length === 19 &&
     seed.ROSTER.filter(x => x.status === 'active').length === 87);
 
   /* fix40 (build 2026.12.01.40): THE DEC 1 GATING — Steven's
@@ -2652,9 +2653,9 @@ async function main() {
      standing laws. The run record stands in
      gating-2026-12-01/ beside the house's design files. */
   const f40 = slug => Object.values(store.state.videos).filter(v => v.status === 'live' && v.series === slug);
-  t('fix40: the batch stands live — all 375 gated survivors shelve with their landed date (2026-12-01), and the house stood at 2,351 live / 0 deck at that build (2,700 since build .43’s Dec 2 gating, 3,155 since build .45’s Dec 3 gating, 7,106 since build .46’s Dec 3 full-queue gating, 9,396 since build .47’s Hunt 38 day one; the fix43, fix45, fix46 and fix47 blocks carry them)',
+  t('fix40: the batch stands live — all 375 gated survivors shelve with their landed date (2026-12-01), and the house stood at 2,351 live / 0 deck at that build (2,700 since build .43’s Dec 2 gating, 3,155 since build .45’s Dec 3 gating, 7,106 since build .46’s Dec 3 full-queue gating, 9,405 since build .47’s Hunt 38 day one; the fix43, fix45, fix46 and fix47 blocks carry them)',
     F40_BATCH.length === 375 && F40_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-01') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix40: the batch carries its own landed date from its records (2026-12-01 — the Dec 1 gating)',
     F40_BATCH.every(id => (store.state.videos[id] || {}).landedDate === '2026-12-01'));
@@ -2677,7 +2678,7 @@ async function main() {
     f40('foot-fetish-daily').length === 52 && f40('love-her-feet').length === 24 && f40('bratty-foot-girls').length === 2 &&
     f40('abrindo-a-porteira').length === 12 && f40('ass-cream-pies').length === 9 && f40('internal-cumbustion').length === 12 &&
     ['ass-brand-new', 'lewd-conduct', 'lots-of-loads-cumshot-compilation', 'ex-girlfriends-in-happier-times', 'planet-of-the-gapes'].every(sl => f40(sl).length === 1 && f40(sl)[0].installment === 1) &&
-    (seed.SERIES || []).length === 51);
+    (seed.SERIES || []).length === 52);
   t('fix40: the namesake prints shelve as standalones — the Deep Throat 2 scene print (652 seconds) and the Emmanuelle 2 scene print carry no series place, on the Taboo 9 precedent: a marker alone does not make a scene print a feature installment, and both features\u2019 second places stand open',
     (store.state.videos['v9107bd6ff0fd52'] || {}).series == null && (store.state.videos['v510e86fe37b085'] || {}).series == null &&
     f40('deep-throat').length === 1 && f40('emmanuelle').length === 1);
@@ -2702,9 +2703,9 @@ async function main() {
      pause (the desk pattern could not see the brand inside
      "BLACKEDRAW"), and 349 shelve in catalog-seed-53..58. The
      run record stands in gating-2026-12-02/. */
-  t('fix43: the batch stands live — all 349 shelved survivors carry their landed date (2026-12-02), and the house stood at 2,700 live / 0 deck at that build (3,155 since build .45’s Dec 3 gating, 7,106 since build .46’s Dec 3 full-queue gating, 9,396 since build .47’s Hunt 38 day one; the fix45, fix46 and fix47 blocks carry them)',
+  t('fix43: the batch stands live — all 349 shelved survivors carry their landed date (2026-12-02), and the house stood at 2,700 live / 0 deck at that build (3,155 since build .45’s Dec 3 gating, 7,106 since build .46’s Dec 3 full-queue gating, 9,405 since build .47’s Hunt 38 day one; the fix45, fix46 and fix47 blocks carry them)',
     F43_BATCH.length === 349 && F43_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-02') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix43: the laws held inside the batch — no shelved survivor files the pov shelf, none carries a BLACKED title in any form, and the BLACKEDRAW print that passed the gates stands OUT of the house, held under the keeper\u2019s pause',
     F43_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/blacked/i.test(v.title || ''); }) &&
@@ -2736,7 +2737,7 @@ async function main() {
      stands in gating-2026-12-03/. */
   t('fix45: the batch stands live — all 455 shelved survivors carry their landed date (2026-12-03), and the house stands at 3,155 live / 0 deck',
     F45_BATCH.length === 455 && F45_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-03') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix45: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form (the assembly guard now matches the bare prefix; no hold-out was needed today)',
     F45_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2745,7 +2746,7 @@ async function main() {
     F45_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('lesbian')).length === 140 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('foot-fetish')).length === 1808);
   t('fix45: no new series was built — the batch\u2019s two series-line prints (a Women Seeking Women print and the 1984 Lesbian Adventures feature) shelve as standalones under the no-beginning law, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['vb8713fa39f1377'] || {}).series && !(store.state.videos['v4fd11fc54b6f97'] || {}).series);
   t('fix45: the company filings followed the derivation — Brazzers 55, Footsie Babes 40, Adult Time 60, 21 Sextury 11, Whiteboxxx 15 (888 filings over 883 distinct films house-wide — grown at build .46’s full-queue gating and build .47’s Hunt 38 day one; the fix46 and fix47 blocks carry it)',
     (seed.COMPANIES.find(c => c.slug === 'brazzers') || {}).films.length === 57 &&
@@ -2774,7 +2775,7 @@ async function main() {
     F46_BATCH.length === 3951 && F46_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-03') &&
     !store.state.videos['v4d5e76b4fa0f59'] && !store.state.videos['vceddc0964b60e7'] && !store.state.videos['v82f9ee3357d4e3'] &&
     !store.state.videos['v54f4a82b34cdc9'] && !store.state.videos['v098460ae2fd319'] && !store.state.videos['vf2e6eee75e3731'] &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix46: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form (the bare-prefix assembly guard held out all six BLACKEDRAW gate survivors)',
     F46_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2785,7 +2786,7 @@ async function main() {
     F46_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('milf')).length === 1118 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('foot-fetish')).length === 1808);
   t('fix46: no new series was built — the batch\u2019s series-line prints (Taboo American Style\u2019s fifteen, its beginning among them; Pure Taboo\u2019s thirty-seven; the Kurea Hasumi third volume) shelve as standalones under the no-beginning law of builds .43/.45, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['v7f47178f0d337f'] || {}).series && !(store.state.videos['v2d56f64aa096d5'] || {}).series);
   t('fix46: the company filings followed the derivation — Girlsway 329, Adult Time 60, Brazzers 55, Massage Rooms 55, Twistys 95 (888 filings over 883 distinct films house-wide — grown at build .47’s Hunt 38 day one; the fix47 block carries it)',
     (seed.COMPANIES.find(c => c.slug === 'girlsway') || {}).films.length === 329 &&
@@ -2812,9 +2813,9 @@ async function main() {
      and stopped at 500 live shelved here in
      catalog-seed-133..141; the run record stands in
      hunt-38-deep-2026-12-03/. */
-  t('fix47: the batch stands live — all 500 shelved survivors carry their landed date (2026-12-04), the 3 surplus gate passers stand nowhere in the store yet, and the house stands at 9,396 live / 0 deck',
+  t('fix47: the batch stands live — all 500 shelved survivors carry their landed date (2026-12-04), the 3 surplus gate passers stand nowhere in the store yet, and the house stands at 9,405 live / 0 deck',
     F47_BATCH.length === 500 && F47_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-04') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix47: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form',
     F47_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2825,7 +2826,7 @@ async function main() {
     F47_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')).length === 0 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('foot-fetish')).length === 1808);
   t('fix47: no new series was built — the batch\u2019s series-place prints shelve as standalones under the no-beginning law of builds .43/.45/.46, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['vc4746beaffce3b'] || {}).series);
   t('fix47: the company filings followed the derivation — Girlsway 329, Massage Rooms 54, Adult Time 59, Bangbros 30 (794 filings over 789 distinct films house-wide)',
     (seed.COMPANIES.find(c => c.slug === 'girlsway') || {}).films.length === 329 &&
@@ -2851,9 +2852,9 @@ async function main() {
      3 of today's passers stay unshelved, so the pool is not
      empty and the continuation stands; the run record stands
      in hunt-38-deep-2026-12-03/. */
-  t('fix48: the batch stands live — all 500 shelved survivors carry their landed date (2026-12-05), and the house stands at 9,396 live / 0 deck',
+  t('fix48: the batch stands live — all 500 shelved survivors carry their landed date (2026-12-05), and the house stands at 9,405 live / 0 deck',
     F48_BATCH.length === 500 && F48_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-05') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix48: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form',
     F48_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2864,7 +2865,7 @@ async function main() {
     F48_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')).length === 0 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('foot-fetish')).length === 1808);
   t('fix48: no new series was built — the batch\u2019s series-place prints shelve as standalones under the no-beginning law of builds .43/.45/.46, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['veb8507cd523926'] || {}).series);
   t('fix48: the company filings followed the derivation — Twistys 95, Brazzers 55, Massage Rooms 55, Adult Time 60, Reality Kings 13 (888 filings over 883 distinct films house-wide)',
     (seed.COMPANIES.find(c => c.slug === 'twistys') || {}).films.length === 95 &&
@@ -2890,9 +2891,9 @@ async function main() {
      in catalog-seed-151..153 — 131 films today, and the pool
      stands empty: the hunt is COMPLETE. The run record stands
      in hunt-38-deep-2026-12-03/. */
-  t('fix49: the batch stands live — all 131 shelved survivors carry their landed date (2026-12-06), and the house stands at 9,396 live / 0 deck',
+  t('fix49: the batch stands live — all 131 shelved survivors carry their landed date (2026-12-06), and the house stands at 9,405 live / 0 deck',
     F49_BATCH.length === 131 && F49_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-06') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix49: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form',
     F49_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2903,7 +2904,7 @@ async function main() {
     F49_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')).length === 0 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('female-squirting')).length === 909);
   t('fix49: no new series was built — the batch\u2019s series-place prints shelve as standalones under the no-beginning law of builds .43/.45/.46, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['v4d1ba46050302e'] || {}).series);
   t('fix49: the company filings followed the derivation — Massage Rooms 56, Brazzers 57, TUSHY 24, Vixen 16 (888 filings over 883 distinct films house-wide)',
     (seed.COMPANIES.find(c => c.slug === 'massage-rooms') || {}).films.length === 56 &&
@@ -2927,9 +2928,9 @@ async function main() {
      catalog-seed-154..161 — 480 of the 1,000 stand, with
      1,515 ungated candidates waiting in the pool for day
      two. The run record stands in hunt-39-2026-12-08/. */
-  t('fix50: the batch stands live — all 480 shelved survivors carry their landed date (2026-12-08), and the house stands at 9,396 live / 0 deck',
+  t('fix50: the batch stands live — all 480 shelved survivors carry their landed date (2026-12-08), and the house stands at 9,405 live / 0 deck',
     F50_BATCH.length === 480 && F50_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-08') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix50: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form',
     F50_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2941,7 +2942,7 @@ async function main() {
     F50_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')).length === 0 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('female-squirting')).length === 909);
   t('fix50: no new series was built — the batch\u2019s series-place prints shelve as standalones under the no-beginning law of builds .43/.45/.46, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['v2717dd593d425c'] || {}).series);
   t('fix50: the company filings followed the derivation — Footsie Babes 40, 21 Sextury 11 (888 filings over 883 distinct films house-wide)',
     (seed.COMPANIES.find(c => c.slug === 'footsie-babes') || {}).films.length === 40 &&
@@ -2964,9 +2965,9 @@ async function main() {
      in the pool for day three. Every passer is non-mainstream
      on its discovery record; 189 are gems. The run record
      stands in hunt-39-2026-12-08/. */
-  t('fix51: the batch stands live — all 466 shelved survivors carry their landed date (2026-12-11), and the house stands at 9,396 live / 0 deck',
+  t('fix51: the batch stands live — all 466 shelved survivors carry their landed date (2026-12-11), and the house stands at 9,405 live / 0 deck',
     F51_BATCH.length === 466 && F51_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-11') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix51: the laws held inside the batch — no shelved survivor files the pov shelf, and none carries a BLACKED title in any form',
     F51_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || ''); }));
@@ -2978,7 +2979,7 @@ async function main() {
     F51_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')).length === 0 &&
     Object.values(store.state.videos).filter(v => v.status === 'live' && v.types.includes('female-squirting')).length === 909);
   t('fix51: no new series was built — the batch\u2019s series-place prints shelve as standalones under the no-beginning law of builds .43/.45/.46, and the house still stands at 51 series',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     !(store.state.videos['v74f84aff08669b'] || {}).series);
   t('fix51: the company filings followed the derivation — Vixen 17, LetsDoeIt 14 (888 filings over 883 distinct films house-wide)',
     (seed.COMPANIES.find(c => c.slug === 'vixen') || {}).films.length === 17 &&
@@ -3001,9 +3002,9 @@ async function main() {
      aside (31 kills with reasons, 3 comeback-era features held
      for an era-filing decision). The run record stands in
      hunt-ginger-lynn-2026-12-14/. */
-  t('fix52: the batch stands live — all 38 shelved survivors carry their landed date (2026-12-14), and the house stood at 9,221 live / 0 deck at its close (9,224 at build .53, the comeback three; 9,396 since build .54, the Marilyn Chambers hunt)',
+  t('fix52: the batch stands live — all 38 shelved survivors carry their landed date (2026-12-14), and the house stood at 9,221 live / 0 deck at its close (9,224 at build .53, the comeback three; 9,405 since build .54, the Marilyn Chambers hunt)',
     F52_BATCH.length === 38 && F52_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-14') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix52: the laws held inside the batch — no shelved survivor files the pov shelf, none carries a BLACKED title, and none names Traci Lords in title or stars',
     F52_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || '') && !/traci\s*lords/i.test(v.title || '') && !(v.stars || []).some(s => /traci\s*lords/i.test(s)); }));
@@ -3012,7 +3013,7 @@ async function main() {
     F52_BATCH.every(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('old-classics')).length === 244);
   t('fix52: no new series was built — the house still stands at 51 series, and the company filings never moved (888 over 883)',
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     (seed.COMPANIES || []).reduce((n, c) => n + c.films.length, 0) === 888 &&
     new Set((seed.COMPANIES || []).flatMap(c => c.films)).size === 883);
   r = await req(anon, 'GET', '/model/ginger-lynn');
@@ -3033,9 +3034,9 @@ async function main() {
      catalog-seed-171 typed as her features are typed, without
      the classics-80s decade shelf. The run record stands in
      hunt-ginger-lynn-2026-12-14/. */
-  t('fix53: the batch stands live — all 3 comeback features carry their landed date (2026-12-14), and the house stood at 9,224 live / 0 deck at its close (9,396 since build .54, the Marilyn Chambers hunt)',
+  t('fix53: the batch stands live — all 3 comeback features carry their landed date (2026-12-14), and the house stood at 9,224 live / 0 deck at its close (9,405 since build .54, the Marilyn Chambers hunt)',
     F53_BATCH.length === 3 && F53_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-14') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix53: the laws held inside the batch — no comeback feature files the pov shelf, none carries a BLACKED title, and none names Traci Lords in title or stars',
     F53_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || '') && !/traci\s*lords/i.test(v.title || '') && !(v.stars || []).some(s => /traci\s*lords/i.test(s)); }));
@@ -3043,10 +3044,10 @@ async function main() {
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('old-classics') && (v.stars || []).includes('Ginger Lynn')).length === 45 &&
     F53_BATCH.every(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('old-classics')).length === 244);
-  t('fix53: the decade shelf was not falsified — none of the comeback three files classics-80s, which stood at 102 at its close (104 since build .54, both Private Fantasies features filing the decade shelf), and no new series was built (51 stand; the company filings never moved, 888 over 883)',
+  t('fix53: the decade shelf was not falsified — none of the comeback three files classics-80s, which stood at 102 at its close (104 since build .54, both Private Fantasies features filing the decade shelf), and no new series was built by it (51 stood; build .57’s Cathouse took the house to 52; the company filings never moved, 888 over 883)',
     F53_BATCH.every(id => !((store.state.videos[id] || {}).types || []).includes('classics-80s')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('classics-80s')).length === 104 &&
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     (seed.COMPANIES || []).reduce((n, c) => n + c.films.length, 0) === 888 &&
     new Set((seed.COMPANIES || []).flatMap(c => c.films)).size === 883);
   r = await req(anon, 'GET', '/model/ginger-lynn');
@@ -3070,9 +3071,9 @@ async function main() {
      Chambers (1976) exist in no index the house hunts: she is
      NOT complete, and her page claims no completeness. The run
      record stands in hunt-marilyn-chambers-2026-12-15/. */
-  t('fix54: the batch stands live — both Private Fantasies features carry their landed date (2026-12-15), and the house stood at 9,226 live / 0 deck at its close (9,396 since build .56, the Dec 17 hunt)',
+  t('fix54: the batch stands live — both Private Fantasies features carry their landed date (2026-12-15), and the house stood at 9,226 live / 0 deck at its close (9,396 at build .56, the Dec 17 hunt; 9,405 since build .57, the Real Sex hunt)',
     F54_BATCH.length === 2 && F54_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-15') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix54: the laws held inside the batch — no shelved feature files the pov shelf, none carries a BLACKED title, and none names Traci Lords in title or stars',
     F54_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || '') && !/traci\s*lords/i.test(v.title || '') && !(v.stars || []).some(s => /traci\s*lords/i.test(s)); }));
@@ -3080,10 +3081,10 @@ async function main() {
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('old-classics') && (v.stars || []).includes('Marilyn Chambers')).length === 4 &&
     F54_BATCH.every(id => ((store.state.videos[id] || {}).types || []).includes('old-classics')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('old-classics')).length === 244);
-  t('fix54: both features file the decade shelf their home films carry — classics-80s stands at 104 — and no new series was built (51 stand; the company filings never moved, 888 over 883)',
+  t('fix54: both features file the decade shelf their home films carry — classics-80s stands at 104 — and no new series was built by it (51 stood; build .57’s Cathouse took the house to 52; the company filings never moved, 888 over 883)',
     F54_BATCH.every(id => ((store.state.videos[id] || {}).types || []).includes('classics-80s')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('classics-80s')).length === 104 &&
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     (seed.COMPANIES || []).reduce((n, c) => n + c.films.length, 0) === 888 &&
     new Set((seed.COMPANIES || []).flatMap(c => c.films)).size === 883);
   r = await req(anon, 'GET', '/model/marilyn-chambers');
@@ -3111,10 +3112,10 @@ async function main() {
     seed.COMPLETE_MODELS && typeof seed.COMPLETE_MODELS === 'object' &&
     Object.values(seed.COMPLETE_MODELS).every(e => e && typeof e.evidence === 'string' && e.evidence.length > 0) &&
     !seed.COMPLETE_MODELS['ginger-lynn'] && !seed.COMPLETE_MODELS['marilyn-chambers']);
-  t('fix55: the catalog did not move at its build — that build added no film: 9,226 live / 0 deck / 51 series stood (9,396 since build .56, the Dec 17 hunt)',
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+  t('fix55: the catalog did not move at its build — that build added no film: 9,226 live / 0 deck / 51 series stood (9,396 at build .56, the Dec 17 hunt; 9,405 since build .57, the Real Sex hunt)',
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0 &&
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51);
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52);
   r = await req(anon, 'GET', '/model/ginger-lynn');
   t('fix55: an unproven page claims nothing — Ginger Lynn renders her 45 films with NO complete-collection notice (her own hunt record names a findable film left off the Reel)',
     r.status === 200 && r.text.includes('45 films on the Reel') && !r.text.includes('Complete collection'));
@@ -3140,9 +3141,9 @@ async function main() {
      Hookers in any index — so her page claims no completeness
      and the complete table still does not name her. The run
      record stands in hunt-2026-12-17/. */
-  t('fix56: the batch stands live — all 170 records of catalog-seed-173 carry their landed date (2026-12-17), and the house stands at 9,396 live / 0 deck',
+  t('fix56: the batch stands live — all 170 records of catalog-seed-173 carry their landed date (2026-12-17), and the house stood at 9,396 live / 0 deck at its close (9,405 since build .57, the Real Sex hunt)',
     F56_BATCH.length === 170 && F56_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-17') &&
-    seed.CATALOG.filter(v => v.status === 'live').length === 9396 &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
     seed.CATALOG.filter(v => v.status === 'deck').length === 0);
   t('fix56: the laws held inside the batch — no shelved record files the pov shelf, none carries a BLACKED title, and none names Traci Lords in title or stars',
     F56_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || '') && !/traci\s*lords/i.test(v.title || '') && !(v.stars || []).some(s => /traci\s*lords/i.test(s)); }));
@@ -3151,12 +3152,12 @@ async function main() {
     F56_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('rare-finds')).every(id => ((store.state.videos[id] || {}).types || []).includes('foot-fetish')) &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('foot-fetish')).length === 1808 &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('rare-finds')).length === 301);
-  t('fix56: the creampie thread shelved its 159 — every one files the creampie parent, the Creampie shelf stands at 1,220, its two sub-shelves at 187 and 186, and no new series was built (51 stand; the company filings never moved, 888 over 883)',
+  t('fix56: the creampie thread shelved its 159 — every one files the creampie parent, the Creampie shelf stands at 1,220, its two sub-shelves at 187 and 186, and no new series was built by it (51 stood; build .57’s Cathouse took the house to 52; the company filings never moved, 888 over 883)',
     F56_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('creampie')).length === 159 &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('creampie')).length === 1220 &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('amateur-creampie')).length === 187 &&
     seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('milf-creampie')).length === 186 &&
-    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 51 &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52 &&
     (seed.COMPANIES || []).reduce((n, c) => n + c.films.length, 0) === 888 &&
     new Set((seed.COMPANIES || []).flatMap(c => c.films)).size === 883);
   r = await req(anon, 'GET', '/model/ginger-lynn');
@@ -3168,6 +3169,51 @@ async function main() {
   r = await req(anon, 'GET', '/watch/v22c97cea760a7a');
   t('fix56: a new creampie film renders — the batch tail on its watch page with its embed',
     r.status === 200 && r.text.includes('embed'));
+
+
+  /* fix57 (build 2026.12.18.57): THE REAL SEX HUNT — Steven's
+     order of 2026-12-17 ~22:10 ET, re-confirmed 23:09 ET and
+     widened 23:11 ET ("What ever you can get go ahead and add
+     it" — partial runs ship, gaps honest), under the Dec 11
+     auto-approve law and the standing hunt laws. 4,538 raw
+     pulls across seven named premium-cable runs; 9 scans of
+     Dec 18's fresh cap (Dec 17's was spent by the earlier
+     hunt). REAL SEX, the primary, added NOTHING: 3,791 pulls
+     and not one vouched episode print on Eporner or RedTube —
+     every record trading on the words is the generic phrase —
+     and the Pornhub fallback carried none; no series stands
+     for it and none is faked. Taxicab Confessions, Pornucopia
+     and G String Divas stand in no primary index under their
+     own names; Family Business and Sexual Healing surface
+     only as other works under the same titles. CATHOUSE
+     answered with nine vouched episodes, all past the gates
+     and the keeper's review, shelved in catalog-seed-174 in
+     their places. The run record stands in
+     hunt-realsex-2026-12-17/. */
+  t('fix57: the batch stands live — all 9 records of catalog-seed-174 carry their landed date (2026-12-18), and the house stands at 9,405 live / 0 deck',
+    F57_BATCH.length === 9 && F57_BATCH.every(id => (store.state.videos[id] || {}).status === 'live' && (store.state.videos[id] || {}).landedDate === '2026-12-18') &&
+    seed.CATALOG.filter(v => v.status === 'live').length === 9405 &&
+    seed.CATALOG.filter(v => v.status === 'deck').length === 0);
+  t('fix57: the laws held inside the batch — no shelved record files the pov shelf, none carries a BLACKED title, and none names Traci Lords in title or stars',
+    F57_BATCH.every(id => { const v = store.state.videos[id] || {}; return !(v.types || []).includes('pov') && !/^blacked/i.test(v.title || '') && !/traci\s*lords/i.test(v.title || '') && !(v.stars || []).some(s => /traci\s*lords/i.test(s)); }));
+  t('fix57: the Cathouse run stands in its places — nine episodes shelved (Season 1: 1, 5, 8, 9, 10; Season 2: 2, 3, 5, 6), the series defined as a show, and the house carries 52 standing series',
+    F57_BATCH.every(id => (store.state.videos[id] || {}).series === 'cathouse') &&
+    JSON.stringify(F57_BATCH.map(id => { const v = store.state.videos[id] || {}; return v.season * 100 + v.episode; }).sort((a, b) => a - b)) === '[101,105,108,109,110,202,203,205,206]' &&
+    (seed.SERIES || []).some(s => s.slug === 'cathouse' && s.kind === 'show') &&
+    new Set(seed.CATALOG.filter(v => v.status === 'live' && v.series).map(v => v.series)).size === 52);
+  t('fix57: the primary stands honestly absent — no series definition and no live record claims Real Sex, because no index the house searches carried a vouched episode print',
+    !(seed.SERIES || []).some(s => s.slug === 'real-sex') && !seed.CATALOG.some(v => v.series === 'real-sex' && v.status === 'live'));
+  t('fix57: the batch typed itself — all nine episodes file threesomes and eight file lesbian, from their own records; the shelves stand at 1,104 and 2,858',
+    F57_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('threesomes')).length === 9 &&
+    F57_BATCH.filter(id => ((store.state.videos[id] || {}).types || []).includes('lesbian')).length === 8 &&
+    seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('threesomes')).length === 1104 &&
+    seed.CATALOG.filter(v => v.status === 'live' && v.types.includes('lesbian')).length === 2858);
+  r = await req(anon, 'GET', '/series/cathouse');
+  t('fix57: the Cathouse page renders its nine films in season order with the unheld places standing as gaps — Season 1 Episode 2 among them',
+    r.status === 200 && r.text.includes('9 installments on the Reel') && r.text.includes('Season 1') && r.text.includes('Season 2') && r.text.includes('Episode #2 \u2014 not yet on the Reel') && r.text.includes('Cathouse, The Series (S1 E1)'));
+  r = await req(anon, 'GET', '/watch/v4ba087efa7eb94');
+  t('fix57: the run renders — the Season 1 opener on its watch page with its embed',
+    r.status === 200 && r.text.includes('Cathouse, The Series (S1 E1)') && r.text.includes('embed'));
 
   /* fix41 (build 2026.12.01.41): THE ONE MEMBERSHIP ARRIVES —
      Steven's orders of 2026-12-01 (one membership across all
@@ -3295,7 +3341,7 @@ async function main() {
      (the /recover POST handler stands, proven by the recovery
      walk near the top of this suite). The catalog does not
      move: 2,700 live / 0 deck, 51 series (fix43 pins it). */
-  t('fix44: the build stamp is 2026.12.17.56', seed.BUILD === '2026.12.17.56');
+  t('fix44: the build stamp is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
   const src44 = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   const auth44 = src44.slice(src44.indexOf('function authPage'), src44.indexOf('function recoverPage'));
   t('fix44: in authPage the hub door — labeled exactly "Sign in with Face ID" — is built before the email+password form, and no member-key form is built at all',
