@@ -535,9 +535,9 @@ async function main() {
   r = await req(anon, 'GET', '/');
   t('ember: the door card renders on the home page with the exact line and Ember\u2019s own door',
     r.text.includes('The candlelit dating house \u2014 where adults meet, from the same keeper.') &&
-    r.text.includes('<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a>'));
+    r.text.includes('<a class="btn brass" href="https://ember.hallsenterprise.com">Visit Ember</a>'));
   t('ember: the footer carries the sister-house line',
-    r.text.includes('Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a>'));
+    r.text.includes('Sister house: <a href="https://ember.hallsenterprise.com">Ember</a>'));
 
   /* membership is free + auth */
   r = await req(mem, 'POST', '/age/enter');
@@ -1181,7 +1181,7 @@ async function main() {
   /* member profiles (build 2026.11.29.8): identity header, editable
      display name, Your Numbers from the member's own record, Your
      Taste chips, the favorites rail on the profile, privacy in fact */
-  t('profile8: build is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
+  t('profile8: build is 2026.12.20.58', seed.BUILD === '2026.12.20.58');
   const anonP = jar(); await req(anonP, 'POST', '/age/enter');
   r = await req(anonP, 'GET', '/profile');
   t('profile8: signed-out /profile is refused to sign-in', r.status === 302 && (r.headers.get('location') || '').includes('/signin'));
@@ -1363,7 +1363,7 @@ async function main() {
     r.text.includes('Browse by Model') && r.text.includes('Lisa Ann') && r.text.includes('<span>22 films</span>'));
   t('models12: the Ember door stands ABOVE New Today, exactly once, same live door',
     r.text.indexOf('emberdoor') >= 0 && r.text.indexOf('emberdoor') < r.text.indexOf('New today') &&
-    (r.text.match(/href="https:\/\/ember-date-site-amx8\.onrender\.com">Visit Ember/g) || []).length === 1);
+    (r.text.match(/href="https:\/\/ember\.hallsenterprise\.com">Visit Ember/g) || []).length === 1);
 
   /* series: pages in order, index counts, watch links, honest gaps */
   const seriesLive = {};
@@ -2430,7 +2430,7 @@ async function main() {
      Favorites reads them the way it reads favCollections. The
      catalog does not move: this block adds no film and changes
      no total. */
-  t('fix35: the build stamp is 2026.12.18.57 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.18.57');
+  t('fix35: the build stamp is 2026.12.20.58 (this block landed at .35; the stamp pin moves with each build, as profile8\u2019s does)', seed.BUILD === '2026.12.20.58');
   t('fix35: an existing member record gains favCompanies empty through normMember — nothing else on the record is touched',
     (() => { const raw = { id: 'mlegacy35', name: 'Legacy', email: 'legacy35@example.com', favorites: ['vkeep'], follows: ['milf'] };
       const nm = store.normMember(raw);
@@ -2564,7 +2564,7 @@ async function main() {
      intro and house line, the search, and the rest of the
      page exactly as build .35 left it. The block stands once
      on the page; the catalog never moves. */
-  t('fix36: the build stamp is 2026.12.18.57 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.18.57');
+  t('fix36: the build stamp is 2026.12.20.58 (this block landed at .36; the stamp pin moves with each build)', seed.BUILD === '2026.12.20.58');
   r = await req(anon, 'GET', '/');
   const home36 = r.text;
   const doorsAt36 = home36.indexOf('<h2>Browse the Reel</h2>');
@@ -2586,7 +2586,7 @@ async function main() {
     ['Models', 'Collections', 'Rare Finds', 'Companies', 'Series', 'Shelves'].map(d => home36.indexOf('<span class="dn">' + d + '</span>')).every((v, i, a) => i === 0 || v > a[i - 1]));
   t('fix36: the Ember door keeps its whole card under the doors — sister-house line, its copy, and its road to Ember\u2019s own door, unchanged ("Keep ember too")',
     home36.includes('A SISTER HOUSE') && home36.includes('The candlelit dating house — where adults meet, from the same keeper.') &&
-    home36.includes('<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a>'));
+    home36.includes('<a class="btn brass" href="https://ember.hallsenterprise.com">Visit Ember</a>'));
   t('fix36: the rest of the home page stands as build .35 left it — models first after the doors, her five rails in order, the tree, then the series rail (New Today rides between the tree and the series rail, as it did)',
     home36.indexOf('<h2>Browse by Model') < home36.indexOf('<h2>Women &amp; Women') &&
     home36.indexOf('<h2>Gothic &amp; Vampire') < home36.indexOf('<h2 id="shelves">') &&
@@ -2611,7 +2611,7 @@ async function main() {
      rail, its two data files and its cover route are gone;
      the Ember door stands exactly where build .36 put it,
      copy and road untouched; the catalog never moves. */
-  t('fix39: the build stamp is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
+  t('fix39: the build stamp is 2026.12.20.58', seed.BUILD === '2026.12.20.58');
   t('fix39: the rail\u2019s data files are out of the tree — no store-rail.js, no store-covers.js',
     !fs.existsSync(path.join(__dirname, 'store-rail.js')) &&
     !fs.existsSync(path.join(__dirname, 'store-covers.js')));
@@ -2624,7 +2624,7 @@ async function main() {
   t('fix39: the Ember door stands untouched — its card, its copy and its road to Ember, second on the page between the Browse doors and the Rare Finds door',
     home39.includes('class="card emberdoor"') &&
     home39.includes('The candlelit dating house \u2014 where adults meet, from the same keeper.') &&
-    home39.includes('href="https://ember-date-site-amx8.onrender.com"') &&
+    home39.includes('href="https://ember.hallsenterprise.com"') &&
     home39.indexOf('<h2>Browse the Reel') >= 0 &&
     home39.indexOf('<h2>Browse the Reel') < home39.indexOf('class="card emberdoor"') &&
     home39.indexOf('class="card emberdoor"') < home39.indexOf('class="card raredoor"') &&
@@ -3171,7 +3171,7 @@ async function main() {
     r.status === 200 && r.text.includes('embed'));
 
 
-  /* fix57 (build 2026.12.18.57): THE REAL SEX HUNT — Steven's
+  /* fix57 (build 2026.12.20.58): THE REAL SEX HUNT — Steven's
      order of 2026-12-17 ~22:10 ET, re-confirmed 23:09 ET and
      widened 23:11 ET ("What ever you can get go ahead and add
      it" — partial runs ship, gaps honest), under the Dec 11
@@ -3341,7 +3341,7 @@ async function main() {
      (the /recover POST handler stands, proven by the recovery
      walk near the top of this suite). The catalog does not
      move: 2,700 live / 0 deck, 51 series (fix43 pins it). */
-  t('fix44: the build stamp is 2026.12.18.57', seed.BUILD === '2026.12.18.57');
+  t('fix44: the build stamp is 2026.12.20.58', seed.BUILD === '2026.12.20.58');
   const src44 = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   const auth44 = src44.slice(src44.indexOf('function authPage'), src44.indexOf('function recoverPage'));
   t('fix44: in authPage the hub door — labeled exactly "Sign in with Face ID" — is built before the email+password form, and no member-key form is built at all',
