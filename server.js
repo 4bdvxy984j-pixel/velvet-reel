@@ -1594,7 +1594,8 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(201,155,69,.3)
 
 const SEARCH_FORM = '<form class="searchbar" method="GET" action="/search" role="search"><input type="search" name="q" placeholder="Search films, performers, types\u2026" aria-label="Search the Reel" autocomplete="off"><button class="btn primary" type="submit">Search</button></form>';
 
-const GK_BADGE = `<a id="gk-badge" class="gk-badge gk-badge-plus" data-gk-tier="plus" href="https://gatekeeper.hallsenterprise.com/" target="_top" rel="noopener" title="Protected by Gatekeeper" style="position:fixed;right:14px;bottom:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(9,12,10,.93);border:1px solid #3dff8e;color:#f0ead6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:600;line-height:1.2;letter-spacing:.02em;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.4)"><svg width="12" height="14" viewBox="0 0 24 28" fill="none" aria-hidden="true" focusable="false"><path d="M12 1.5 21.5 5v8c0 6.6-4 11.3-9.5 13.5C6.5 24.3 2.5 19.6 2.5 13V5Z" fill="#3dff8e"/><path d="m8.3 13.4 2.6 2.6 4.9-5.4" stroke="#0b0f0c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Protected by Gatekeeper</span></a>`;
+/* BADGE FADE (2026-12-21 sweep, Steven's order): the pasted badge wears the Two-Minute Farewell — per-house session key, same shape as the Gatekeeper shim (.82). */
+const GK_BADGE = `<a id="gk-badge" class="gk-badge gk-badge-plus" data-gk-tier="plus" href="https://gatekeeper.hallsenterprise.com/" target="_top" rel="noopener" title="Protected by Gatekeeper" style="position:fixed;right:14px;bottom:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(9,12,10,.93);border:1px solid #3dff8e;color:#f0ead6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:600;line-height:1.2;letter-spacing:.02em;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.4)"><svg width="12" height="14" viewBox="0 0 24 28" fill="none" aria-hidden="true" focusable="false"><path d="M12 1.5 21.5 5v8c0 6.6-4 11.3-9.5 13.5C6.5 24.3 2.5 19.6 2.5 13V5Z" fill="#3dff8e"/><path d="m8.3 13.4 2.6 2.6 4.9-5.4" stroke="#0b0f0c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Protected by Gatekeeper</span></a><script>(function(){try{var K="gkBadgeT0:house/velvet-reel",L=120000,now=Date.now(),t0=0;try{t0=parseInt(window.sessionStorage.getItem(K)||"0",10)||0;}catch(e){}if(!t0||t0>now){t0=now;try{window.sessionStorage.setItem(K,String(t0));}catch(e){}}var el=document.getElementById("gk-badge");if(!el)return;var hide=function(){try{var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){el.style.display="none";return;}el.style.transition="opacity .8s ease";el.style.opacity="0";window.setTimeout(function(){el.style.display="none";},850);}catch(e){el.style.display="none";}};var left=t0+L-now;if(left<=0)el.style.display="none";else window.setTimeout(hide,left);}catch(e){}})();</script>`;
 function layout(req, title, body, opts) {
   opts = opts || {};
   const m = member(req);
@@ -1604,6 +1605,7 @@ function layout(req, title, body, opts) {
     modelsNav(),
     '<a class="btn small" href="/search">Search</a>',
     m ? '<a class="btn small" href="/profile">My Reel (' + esc(m.name.split(' ')[0]) + ')</a>' : '<a class="btn small" href="/signin">Sign in</a>',
+    '<a class="btn small" href="/my-membership" data-mm>My Membership</a>',
     m ? '<a class="btn small" href="/signout">Sign out</a>' : '<a class="btn small brass" href="/join">Join free</a>'
   ].join('');
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
@@ -1611,13 +1613,18 @@ function layout(req, title, body, opts) {
     '<meta name="robots" content="noindex,nofollow">' +
     '<meta name="rating" content="adult">' +
     '<meta name="rating" content="RTA-5042-1996-1400-1577-RTA">' +
+    '<link rel="icon" type="image/png" href="/favicon.png">' +
+    '<link rel="icon" type="image/x-icon" href="/favicon.ico">' +
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">' +
+    '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">' +
+    '<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">' +
     '<title>' + esc(title) + ' · The Velvet Reel</title><style>' + CSS + '</style></head><body><div class="wrap">' +
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     (opts.bare ? '' : memberSidebar(req, m)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small"></span><br><span class=\"small\"><a href=\"mailto:steven@hallsenterprise.com\">Contact me</a></span><br><span class=\"small\">Adults only. If you are under 18, please leave.</span></footer>') +
     (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
-    '</div>' + GK_BADGE + '</body></html>';
+    '</div>' + mmSnippet(req, opts) + GK_BADGE + '</body></html>';
 }
 /* The Models dropdown (build 2026.11.29.12, Steven's order:
    "Replace with the models and a click drop down menu site wide").
@@ -1834,7 +1841,7 @@ function gatePage() {
     '<p class="lede" style="margin:0 auto">The Velvet Reel is an 18+ house of adult film, scouted and curated for grown-ups. Confirm you are of legal age to enter.</p>' +
     '<form method="POST" action="/age/enter" style="margin-top:22px"><button class="btn primary" style="width:100%" type="submit">I am 18 or older — Enter</button></form>' +
     '<p style="margin-top:16px"><a href="https://www.google.com/">I am under 18 — take me out</a></p>' +
-    '<p class="small">Membership is free. This house hosts no video; films play in their sources\u2019 own players.</p></div>';
+    '<p class="small">Membership is free. This house hosts no video; films play in their sources\u2019 own players.</p><p class=\"small\"><a href=\"mailto:steven@hallsenterprise.com\">Contact me</a></p></div>';
 }
 
 /* ---------- pages ---------- */
@@ -3058,6 +3065,70 @@ function deckPage(req, msg) {
   return layout(req, 'Keeper\u2019s Deck', body, {});
 }
 
+
+/* ================= MY MEMBERSHIP (build .58) =================
+   Steven's order (2026-12-20): every house carries a My Membership
+   button in the same place, opening a panel that answers three
+   things in plain words — your standing in THIS house, what
+   membership here is, and how to join. The standing is read from
+   the house's own roll at the moment the panel is served (the
+   member record and the Gatekeeper rank it carries); the Reel is
+   free and unmetered and says so. A visitor with no session is
+   told plainly they are not a member here yet. Nothing here is
+   cached or guessed. The age gate stands in front of this page
+   like every page of the house (Steven's decision 2). */
+const MM_SNIPPET_A = `<style>
+.mm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:99990;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto}
+.mm-overlay[hidden]{display:none}
+.mm-card{background:#171310;color:#f3ead8;max-width:560px;width:100%;border:1px solid #8a6d1d;border-radius:12px;padding:20px 22px;box-shadow:0 18px 60px rgba(0,0,0,.55);position:relative;text-align:left}
+.mm-x{position:absolute;top:8px;right:12px;background:none;border:0;color:#cbbd97;font-size:20px;cursor:pointer}
+.mm-panel h2{margin:0 24px 10px 0;font-size:22px;color:#f3ead8}
+.mm-sec{border-top:1px solid #3a3227;padding:10px 0 2px}
+.mm-sec h3{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#d8b25c}
+.mm-sec p{margin:0 0 10px;line-height:1.55;color:#f3ead8}
+.mm-sec a{color:#ffd98a}
+.mm-foot{border-top:1px solid #3a3227;padding-top:10px;font-size:13px;color:#cbbd97;line-height:1.5}
+.mm-foot a{color:#ffd98a}
+</style>
+<div id="mmOverlay" class="mm-overlay" hidden><div class="mm-card" role="dialog" aria-modal="true" aria-label="My Membership"><button class="mm-x" type="button" aria-label="Close">&times;</button><div id="mmBody" data-mm-state="filled">`;
+const MM_SNIPPET_B = `</div></div></div>
+<script>(function(){try{var ov=document.getElementById('mmOverlay');if(!ov)return;var body=document.getElementById('mmBody');var FB='<p><b>The house could not read the roll just now.</b></p><p>Nothing about your membership has changed — the read simply did not come back. <a href=/my-membership>Open the full My Membership page</a>, or close this panel and try again in a moment.</p>';function close(){ov.hidden=true}ov.addEventListener('click',function(e){if(e.target===ov)close()});var x=ov.querySelector('.mm-x');if(x)x.addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});var t=null;function rescue(){if(!ov.hidden&&body.getAttribute('data-mm-state')==='loading'){body.innerHTML=FB;body.setAttribute('data-mm-state','fallback')}}function arm(){if(t)clearTimeout(t);t=setTimeout(rescue,8000)}if(window.MutationObserver){new MutationObserver(function(){if(!ov.hidden)arm()}).observe(ov,{attributes:true,attributeFilter:['hidden']})}if(!ov.hidden)arm()}catch(e){}})();</script>
+<script>(function(){try{var ov=document.getElementById('mmOverlay');if(!ov)return;var body=document.getElementById('mmBody');var FB='<p><b>The house could not read the roll just now.</b></p><p>Nothing about your membership has changed — the read simply did not come back. <a href=/my-membership>Open the full My Membership page</a>, or close this panel and try again in a moment.</p>';function open(e){if(e)e.preventDefault();if(body.getAttribute('data-mm-state')==='filled'){ov.hidden=false;return}body.setAttribute('data-mm-state','loading');body.innerHTML='<p>One moment — the house is checking the roll…</p>';ov.hidden=false;var done=false;function fin(h){if(done)return;done=true;body.innerHTML=h;body.setAttribute('data-mm-state','filled')}function fail(){if(done)return;done=true;body.innerHTML=FB;body.setAttribute('data-mm-state','fallback')}var ctl=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){try{if(ctl)ctl.abort()}catch(e){}fail()},8000);fetch('/my-membership?frag=1',{signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('read');return r.text()}).then(function(h){clearTimeout(to);fin(h)}).catch(function(){clearTimeout(to);fail()})}var bs=document.querySelectorAll('[data-mm]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',open)}catch(e){}})();</script>`;
+const MM_SNIPPET_FETCH = `<style>
+.mm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:99990;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto}
+.mm-overlay[hidden]{display:none}
+.mm-card{background:#171310;color:#f3ead8;max-width:560px;width:100%;border:1px solid #8a6d1d;border-radius:12px;padding:20px 22px;box-shadow:0 18px 60px rgba(0,0,0,.55);position:relative;text-align:left}
+.mm-x{position:absolute;top:8px;right:12px;background:none;border:0;color:#cbbd97;font-size:20px;cursor:pointer}
+.mm-panel h2{margin:0 24px 10px 0;font-size:22px;color:#f3ead8}
+.mm-sec{border-top:1px solid #3a3227;padding:10px 0 2px}
+.mm-sec h3{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#d8b25c}
+.mm-sec p{margin:0 0 10px;line-height:1.55;color:#f3ead8}
+.mm-sec a{color:#ffd98a}
+.mm-foot{border-top:1px solid #3a3227;padding-top:10px;font-size:13px;color:#cbbd97;line-height:1.5}
+.mm-foot a{color:#ffd98a}
+</style>
+<div id="mmOverlay" class="mm-overlay" hidden><div class="mm-card" role="dialog" aria-modal="true" aria-label="My Membership"><button class="mm-x" type="button" aria-label="Close">&times;</button><div id="mmBody" data-mm-state="loading"><p>One moment — the house is checking the roll…</p></div></div></div>
+<script>(function(){try{var ov=document.getElementById('mmOverlay');if(!ov)return;var body=document.getElementById('mmBody');var FB='<p><b>The house could not read the roll just now.</b></p><p>Nothing about your membership has changed — the read simply did not come back. <a href=/my-membership>Open the full My Membership page</a>, or close this panel and try again in a moment.</p>';function close(){ov.hidden=true}ov.addEventListener('click',function(e){if(e.target===ov)close()});var x=ov.querySelector('.mm-x');if(x)x.addEventListener('click',close);document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});var t=null;function rescue(){if(!ov.hidden&&body.getAttribute('data-mm-state')==='loading'){body.innerHTML=FB;body.setAttribute('data-mm-state','fallback')}}function arm(){if(t)clearTimeout(t);t=setTimeout(rescue,8000)}if(window.MutationObserver){new MutationObserver(function(){if(!ov.hidden)arm()}).observe(ov,{attributes:true,attributeFilter:['hidden']})}if(!ov.hidden)arm()}catch(e){}})();</script>
+<script>(function(){try{var ov=document.getElementById('mmOverlay');if(!ov)return;var body=document.getElementById('mmBody');var FB='<p><b>The house could not read the roll just now.</b></p><p>Nothing about your membership has changed — the read simply did not come back. <a href=/my-membership>Open the full My Membership page</a>, or close this panel and try again in a moment.</p>';function open(e){if(e)e.preventDefault();if(body.getAttribute('data-mm-state')==='filled'){ov.hidden=false;return}body.setAttribute('data-mm-state','loading');body.innerHTML='<p>One moment — the house is checking the roll…</p>';ov.hidden=false;var done=false;function fin(h){if(done)return;done=true;body.innerHTML=h;body.setAttribute('data-mm-state','filled')}function fail(){if(done)return;done=true;body.innerHTML=FB;body.setAttribute('data-mm-state','fallback')}var ctl=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){try{if(ctl)ctl.abort()}catch(e){}fail()},8000);fetch('/my-membership?frag=1',{signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('read');return r.text()}).then(function(h){clearTimeout(to);fin(h)}).catch(function(){clearTimeout(to);fail()})}var bs=document.querySelectorAll('[data-mm]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',open)}catch(e){}})();</script>`;
+function mmSnippet(req, opts) { if (opts && opts.bare) return MM_SNIPPET_FETCH; return MM_SNIPPET_A + mmPanelHtml(member(req)) + MM_SNIPPET_B; }
+
+function mmPanelHtml(m) {
+  let standing;
+  if (m && m.role === 'admin') standing = 'Your standing: <b>ADMIN</b> — you hold the keeper\u2019s standing on this house; your signed-in session opens the Keeper\u2019s Deck. The Reel itself is free and unmetered for every member.';
+  else if (m && m.gkRank) standing = 'Your standing: <b>MEMBER</b> of The Velvet Reel — and your one Gatekeeper membership carries the rank <b>' + esc(m.gkRank) + '</b>, read from your record here. The Reel itself is free and unmetered: your rank changes nothing here, and this house charges nothing.';
+  else if (m) standing = 'Your standing: <b>MEMBER</b> of The Velvet Reel — a free member of this house' + (m.createdAt ? ' since ' + esc(String(m.createdAt).slice(0, 10)) : '') + '. The Reel is free and unmetered.';
+  else standing = 'You are <b>not a member of The Velvet Reel</b> yet — no account here carries your name. The shelves are open to every age-confirmed visitor, member or not.';
+  const what = 'Membership here is <b>FREE</b> — there is no paid tier in this house, no meter and no charge, ever. A member\u2019s Reel holds their keeps and favourites, their collections and follows, their continue-watching, and the taste the Reel learns from what they keep. Browsing the shelves costs nothing whether you join or not — joining is the free road, and it is the only road this house has.';
+  const join = m
+    ? 'You are already in — this panel is your standing, read from the roll just now. Your master membership lives at the Gatekeeper: <a href="https://gatekeeper.hallsenterprise.com/__gk/me">My Gatekeeper</a> shows everything you belong to, in every house.'
+    : 'Join on this house\u2019s own door: <a href="/join">Join free</a> — a name and an email, and the house makes your member key. Already a member? <a href="/signin">Sign in</a>. New to everything? One free account at the Gatekeeper opens every house: <a href="https://gatekeeper.hallsenterprise.com/#opengate">join free at the Gatekeeper</a>.';
+  return '<div class="mm-panel"><h2>My Membership — The Velvet Reel</h2>'
+    + '<div class="mm-sec"><h3>Your standing here</h3><p>' + standing + '</p></div>'
+    + '<div class="mm-sec"><h3>What membership here is</h3><p>' + what + '</p></div>'
+    + '<div class="mm-sec"><h3>How to join</h3><p>' + join + '</p></div>'
+    + '<p class="mm-foot">One account opens every house — free to join, and every house shows its price on its own door. This panel was read from the house roll at the moment you opened it.</p></div>';
+}
+
 /* ---------- server ---------- */
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -3080,6 +3151,19 @@ const server = http.createServer(async (req, res) => {
       const ans = gkStandingAnswer(req, url);
       if (!ans) return json(401, { ok: false, error: 'house secret required' });
       return json(200, ans);
+    }
+
+    /* Site icons (2026-12-16): served BEFORE the age gate -- a browser
+       asks for the favicon while it is still looking at the gate page.
+       Files live in icons/ beside this server; long cache like the
+       house's other static assets. */
+    const ICON_FILES = { '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/favicon.ico': ['favicon.ico', 'image/x-icon'], '/favicon.png': ['favicon.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'] };
+    if (req.method === 'GET' && ICON_FILES[path]) {
+      try {
+        const ibuf = fs.readFileSync(__dirname + '/icons/' + ICON_FILES[path][0]);
+        res.writeHead(200, { 'Content-Type': ICON_FILES[path][1], 'Content-Length': ibuf.length, 'Cache-Control': 'public, max-age=604800' });
+        return res.end(ibuf);
+      } catch (e) { /* fall through to the normal handlers */ }
     }
 
     // age gate
@@ -3151,6 +3235,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     // auth
+    if (path === '/my-membership' && req.method === 'GET') {
+      const mm = member(req);
+      if (url.searchParams.get('frag')) return send(200, mmPanelHtml(mm));
+      return send(200, layout(req, 'My Membership', mmPanelHtml(mm), {}));
+    }
     if (path === '/join' && req.method === 'GET') return send(200, authPage(req, 'join'));
     if (path === '/signin' && req.method === 'GET') return send(200, authPage(req, 'signin'));
     if (path === '/join' && req.method === 'POST') {

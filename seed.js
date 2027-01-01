@@ -384,7 +384,24 @@ const path = require('path');
    under which the records carry different studio codes per
    film). Twistys stands at exactly five — the keeper's own
    screenshot film among them. */
-const BUILD = '2026.12.18.57';
+/* Build 2026.12.20.58 — MY MEMBERSHIP ON THE DOOR (Steven's order,
+   2026-12-20 — a My Membership button on every house): the top nav
+   now carries the My Membership button in the same place on every
+   page, opening a panel that answers three things in plain words —
+   your standing in THIS house (read from the house roll at the
+   moment the panel is served: the member record and the Gatekeeper
+   rank it carries, in the house's own words — the Reel is free and
+   unmetered), what membership here is (free — there is no paid tier
+   in this house; what a member's Reel holds), and how to join (this
+   house's own join and sign-in doors, and the one free Gatekeeper
+   account that opens every house). The panel is served by the house
+   itself at /my-membership (a full page with no script, a fragment
+   for the overlay), behind the age gate like every page of this
+   house — Steven's decision 2 stands: the age gate stands first for
+   everyone. A visitor with no session is told plainly they are not
+   a member here yet. Nothing else moved: no film, series, member
+   record or setting changed. */
+const BUILD = '2026.12.20.58';
 
 /* Build 2026.12.01.40 — THE DEC 1 GATING (Steven's orders of
    2026-12-01: "Aprove all videos in the reel and update it,"
