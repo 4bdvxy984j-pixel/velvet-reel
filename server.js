@@ -222,7 +222,7 @@ function isOwner(req) {
    holds: with no secret configured, no pass is trusted, no key is
    carried to the hub, and the house behaves exactly as before.
    Keys and passes are never stored, logged, or echoed. */
-const GK_HUB_URL = String(process.env.GK_HUB_URL || 'https://gatekeeper-gd3n.onrender.com').replace(/\/+$/, '');
+const GK_HUB_URL = String(process.env.GK_HUB_URL || 'https://gatekeeper.hallsenterprise.com').replace(/\/+$/, '');
 /* Browser-facing hub address: landing/check/begin URLs a visitor's
    browser is handed use the public name; GK_HUB_URL stays loopback for
    the server-to-server membership calls only. */
@@ -1622,7 +1622,7 @@ function layout(req, title, body, opts) {
     (opts.bare ? '' : '<header class="top"><div><div class="wordmark">THE VELVET <b>REEL</b></div><div class="tagline">' + esc(S().settings.tagline) + '</div></div><nav class="main">' + nav + '</nav></header>' + (opts.homeSearch ? '' : SEARCH_FORM)) +
     (opts.bare ? '' : memberSidebar(req, m)) +
     body +
-    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember-date-site-amx8.onrender.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small"></span><br><span class=\"small\"><a href=\"mailto:steven@hallsenterprise.com\">Contact me</a></span><br><span class=\"small\">Adults only. If you are under 18, please leave.</span></footer>') +
+    (opts.bare ? '' : '<footer>The Velvet Reel is an 18+ discovery house. It hosts no video: every film plays in its source\u2019s own player, found by the Scout and approved by the keeper. Membership is free. <a href="/links">Links</a> — friendly directories.<br><span class="small">Sister house: <a href="https://ember.hallsenterprise.com">Ember</a> — the candlelit dating house.</span><br><span class="small">Partner directory: <a href="https://toppornsites.net">TopPornSites</a>.</span><br><span class="small"><a href="/contact">Contact</a> — takedowns, corrections, questions: write to the keeper.</span><br><span class="small"></span><br><span class=\"small\"><a href=\"mailto:steven@hallsenterprise.com\">Contact me</a></span><br><span class=\"small\">Adults only. If you are under 18, please leave.</span></footer>') +
     (opts.bare ? '' : DROP_JS + SIDEBAR_JS) +
     '</div>' + mmSnippet(req, opts) + GK_BADGE + '</body></html>';
 }
@@ -1885,7 +1885,7 @@ const EMBER_DOOR = '<div class="card emberdoor">' +
   '<div class="small" style="letter-spacing:.16em;color:var(--brass2)">A SISTER HOUSE</div>' +
   '<h3>Ember</h3>' +
   '<p class="lede" style="margin:0 auto 16px;max-width:560px">The candlelit dating house — where adults meet, from the same keeper.</p>' +
-  '<a class="btn brass" href="https://ember-date-site-amx8.onrender.com">Visit Ember</a></div>';
+  '<a class="btn brass" href="https://ember.hallsenterprise.com">Visit Ember</a></div>';
 /* Build 2026.11.30.28: the Rare Finds door — the keeper's order
    that all the rare movies have an easy-to-find place. It stands
    directly under the Ember door, in the same prominence class
